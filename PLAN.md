@@ -48,7 +48,7 @@ Your phase list is a 4-role product with auth, RLS, four dashboards, recommendat
 That is ~3–3.5 days of focused work **before** review rounds, bug fixes and deployment debugging. It does not fit comfortably. My recommendation:
 
 - **Protect the spine:** Phase 1 → 2 → 3 → 5 (tests + security review + README + demo script). A gorgeous public site with a genuinely tight RLS story and one working end-to-end flow beats four half-built dashboards. Interviewers test the claim they can poke at.
-- **Phase 4 is negotiable.** Agent dashboard can be a read-only referral list plus a client-side, rule-based match score with a visible explanation — no new tables beyond one nullable `agent_id` column. If time is short, cut the agent dashboard entirely and keep recommendations (they are pure functions and cheap to unit test).
+- **Phase 4 is negotiable in scope, not in substance.** The agent dashboard stays (see §4: assigned leads, status, notes) because BoardingEdu serves agents; what can shrink is the recommendation engine and any referral/commission bookkeeping. If time is short, cut the recommendation tool and keep the agent lead view (it reuses Phase 3 code, so it is cheap).
 - **Cut order if the clock bites:** agent dashboard → school "visits" scheduling → admin write actions → compare table beyond 3 schools. Never cut: RLS, the enquiry flow, tests, the security review.
 
 I would rather show you four finished things than five unfinished ones. Tell me if you disagree.
@@ -81,7 +81,7 @@ Phase 1 also ships the app shell: header with mobile menu, footer, skip link, `D
 | `/app/parent` | My enquiries, shortlist | 3 |
 | `/app/parent/enquiries/:id` | Enquiry detail + status history | 3 |
 | `/app/school` | Enquiry inbox for my school, status changes | 3 |
-| `/app/agent` | Referrals, recommendation tool | 4 |
+| `/app/agent` | Assigned leads, status updates, notes, recommendation tool | 4 |
 | `/app/admin` | All schools (read), all enquiries (read), demo users list (read) | 3 |
 | `/enquiry/:schoolSlug` | Enquiry form (also reachable from the profile page) | 3 |
 
@@ -96,13 +96,24 @@ Postgres on Supabase. Enum `app_role`: `parent | school | agent | admin`. Enum `
 | Table | Key columns | Purpose |
 |---|---|---|
 | `profiles` | `id` (= `auth.users.id`), `full_name`, `role` (default `parent`), `phone`, `city`, `created_at` | One row per user. Created by trigger on signup. |
+| `agent_profiles` | `user_id` (PK, = `profiles.id`), `agency_name`, `base_city`, `focus_states text[]`, `languages text[]`, `active`, `created_at` | The education-agent half of an agent account. 1:1 with `profiles`; only agents and admins have a row. |
 | `schools` | `id`, `slug` (unique), `name`, `city`, `state`, `boarding_type`, `gender`, `boards text[]`, `grades_from`, `grades_to`, `annual_fee_min`, `annual_fee_max`, `founded_year`, `student_teacher_ratio`, `scholarships`, `summary`, `highlights jsonb`, `is_demo`, `published` | The 8–12 fictional schools. Also seeded so search can later move server-side. |
 | `school_staff` | `school_id`, `user_id`, `title` | Maps a partner account to **its** school. Drives partner RLS. |
-| `enquiries` | `id`, `school_id`, `parent_id`, `student_name`, `student_grade`, `message`, `contact_email`, `contact_phone`, `status` (default `new`), `agent_id` (nullable), `created_at`, `updated_at` | The one real write path. |
-| `enquiry_events` | `id`, `enquiry_id`, `actor_id`, `from_status`, `to_status`, `note`, `created_at` | Audit trail. Makes the security review and the parent's status timeline real, not cosmetic. |
+| `enquiries` | `id`, `school_id`, `parent_id`, **`assigned_agent_id`** (nullable), **`assigned_at`**, `student_name`, `student_grade`, `message`, `contact_email`, `contact_phone`, `status` (default `new`), `created_at`, `updated_at` | The one real write path. `assigned_agent_id` is the lead-assignment pointer. |
+| `enquiry_events` | `id`, `enquiry_id`, `actor_id`, `actor_role`, `from_status`, `to_status`, **`assignee_id`**, `note`, `created_at` | Audit trail: status changes, notes and assignments. Makes the security review and the parent's timeline real, not cosmetic. |
 | `shortlists` | `parent_id`, `school_id`, `created_at` | Saved/compared schools for signed-in parents. |
 
-Agent referral codes live as a nullable `agent_id` on `enquiries` — no extra table until the feature earns one. `auth.users` is never queried directly.
+`auth.users` is never queried directly.
+
+### The agent role and lead assignment (Phase 4)
+
+You were right that my earlier table list did not carry the agent role properly — it was one nullable column and a promise. It is now explicit, because BoardingEdu's business depends on agents and an interviewer will ask who can see a lead.
+
+- **`role = 'agent'` is a first-class role**, with `agent_profiles` holding what an agency actually is (agency name, base city, states they place students in, languages). Public signup can never create one: the trigger hardcodes `parent`, and `agent_profiles` rows are inserted only by an admin.
+- **Assignment is the only mechanism that connects an agent to a family.** `enquiries.assigned_agent_id` plus `assigned_at`; every change writes an `enquiry_events` row with `assignee_id`. There is no separate junction table: one lead has one agent at a time, and the history lives in the audit table, which is the honest place for it.
+- **Who assigns:** admin, or school staff for their own school's enquiries. Nobody else, and not through a raw table write — see below.
+- **What an agent can actually do** (exactly the three things you asked for): read the leads assigned to them, move the status, add a note with their name on it. They cannot reassign, cannot create enquiries, cannot see unassigned leads, cannot read another agent's leads, and cannot read any family's details outside their assignments.
+- **Deliberately not in this prototype:** referral codes and commission attribution, a public agent directory, and a multi-agent bookkeeping table. Each needs a product decision you have not made yet; guessing would put fiction in the schema. If referral attribution is wanted, it is one immutable `referred_by_agent_id` column plus an insert-time trigger, and I will add it the day it is asked for.
 
 ### Permissions (all enforced in RLS, not just in the UI)
 
@@ -112,19 +123,27 @@ Default deny. Every table has RLS **enabled** plus explicit policies; no table i
 |---|---|---|---|---|---|
 | `schools` | read (published) | read | read | read | read + write |
 | `profiles` | — | read/update **own**, excluding `role` | read own | read own | read all |
+| `agent_profiles` | — | — | — | read/update **own** (agency details only) | read all, write all |
 | `school_staff` | — | — | read own rows | — | read all |
-| `enquiries` | **insert only** (public form, `parent_id` nullable) | insert own, read own, update own while `status = 'new'` | read only rows for their school; update `status` + append event | read rows where `agent_id = auth.uid()` | read all, write all |
-| `enquiry_events` | — | read for own enquiries | read + insert for their school | read for their referrals | read all |
+| `enquiries` | — | insert own, read own, cancel own while `status = 'new'` | read rows for **their** school only; update `status`; append event | read rows where `assigned_agent_id = auth.uid()`; update `status`; append event | read all, write all |
+| `enquiry_events` | — | read for own enquiries | read + insert for their school | read + insert for their assigned leads | read all |
 | `shortlists` | — | own rows only | — | — | read all |
+
+Changes I am making to what I wrote in Phase 0, and why:
+
+- **Anonymous enquiry insert is gone.** Phase 0 allowed `anon` to insert an enquiry. That is an unauthenticated write into a table of children's names and parents' phone numbers, with no rate limit and no account to hold the follow-up. An enquiry now requires a signed-in parent (`parent_id = auth.uid()`). The cost is one signup step before enquiring; the gain is a closed permission surface. If a public form is ever wanted it belongs behind rate limiting and a captcha, not in the base policy.
+- **Assignment and status are not raw UPDATE grants.** `authenticated` gets a **column-level** grant on exactly `enquiries.status`. Assignment runs through `assign_enquiry(p_enquiry_id, p_agent_id)`, a `security definer` function that re-checks `is_admin()` or `has_school_access(school_id)`, verifies the target profile really has `role = 'agent'`, writes the pointer and the audit event in one transaction. Nobody can move a lead by writing a column they were never granted.
+- **One definition of "can I see this lead".** `get_enquiry_detail(p_enquiry_id)` is the only path to a family's contact details, and its guard is the same predicate used everywhere: `is_admin()`, or `has_school_access(school_id)`, or `assigned_agent_id = auth.uid()`, or `parent_id = auth.uid()`. A `security definer` function that re-implements visibility differently from the policies is how leaks happen, so there is one implementation.
 
 Specific hardening I plan, because "role" fields are the classic escalation hole:
 
-- Signup trigger hardcodes `role = 'parent'`. The email signup form never accepts a role field.
+- Signup trigger hardcodes `role = 'parent'`. The email signup form never accepts a role field. No client path can insert into `agent_profiles` for itself: the insert policy requires `private.is_admin()`.
 - `role` is protected **twice**: column-level grant (`grant update (full_name, phone, city)` for `authenticated`, so `role` is not even updatable at the privilege layer) **and** a `before update` trigger that rejects any role change made outside an admin context.
-- Helper functions (`is_admin()`, `has_school_access(school_id)`) live in a non-exposed `private` schema and are `security definer` with `set search_path = ''`. This is deliberate: a policy on `profiles` that selects from `profiles` recurses and breaks. Every reviewer who has done this before will look for exactly this.
-- Partner-facing parent contact details are exposed through one RPC that returns only the columns a partner legitimately needs for their own enquiries — never a raw `profiles` join.
+- Helper functions (`is_admin()`, `has_school_access(school_id)`, `is_agent()`) live in a non-exposed `private` schema and are `security definer` with `set search_path = ''`. This is deliberate: a policy on `profiles` that selects from `profiles` recurses and breaks. Every reviewer who has done this before will look for exactly this.
+- `security definer` functions are `revoke execute from anon, public` and granted to `authenticated` only — the default grant to `public` is the quiet bug in most Supabase projects.
+- Partner- and agent-facing parent contact details are exposed through that one RPC, never a raw `profiles` join.
 - `updated_at` maintained by trigger, not by clients.
-- Column-level `insert` grants on `enquiries` so a parent cannot forge `status`, `agent_id` or `created_at`.
+- Column-level `insert` grants on `enquiries` so a parent cannot forge `status`, `assigned_agent_id` or `created_at`.
 
 Anyone with the anon key can call your API. So the plan treats RLS as *the* permission system and the UI as convenience only.
 
