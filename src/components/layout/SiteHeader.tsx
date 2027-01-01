@@ -1,0 +1,97 @@
+import { Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogClose, DialogTrigger } from '@/components/ui/dialog'
+import { useCompare } from '@/lib/useCompare'
+import { cn } from '@/lib/utils'
+import { HomeWordmarkLink } from '@/components/layout/Wordmark'
+
+const NAV_LINKS = [
+  { to: '/schools', label: 'Find schools' },
+  { to: '/compare', label: 'Compare' },
+  { to: '/about', label: 'About' },
+] as const
+
+export function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { slugs } = useCompare()
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-sand bg-ivory">
+      <div className="wrap flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
+        <HomeWordmarkLink />
+
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                cn(
+                  'inline-flex h-10 items-center gap-2 rounded-sm px-3 font-heading text-[0.9375rem] font-semibold transition-colors',
+                  isActive ? 'text-navy' : 'text-muted hover:text-navy',
+                )
+              }
+            >
+              {link.label}
+              {link.to === '/compare' && slugs.length > 0 ? (
+                <Badge variant="soft" className="px-1.5 py-0 text-[0.6875rem]">
+                  {slugs.length}
+                </Badge>
+              ) : null}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+            <Link to="/schools">Search all schools</Link>
+          </Button>
+
+          <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="Open menu"
+                aria-expanded={menuOpen}
+              >
+                <Menu aria-hidden="true" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent title="Menu" side="right" hideTitle>
+              <nav aria-label="Main" className="flex flex-col">
+                {NAV_LINKS.map((link) => (
+                  <DialogClose asChild key={link.to}>
+                    <NavLink
+                      to={link.to}
+                      className={({ isActive }) =>
+                        cn(
+                          'border-b border-sand py-4 font-heading text-lg font-semibold',
+                          isActive ? 'text-navy' : 'text-muted',
+                        )
+                      }
+                    >
+                      {link.label}
+                    </NavLink>
+                  </DialogClose>
+                ))}
+              </nav>
+              <div className="mt-6 space-y-3">
+                <Button asChild variant="primary" className="w-full">
+                  <Link to="/schools">Search all schools</Link>
+                </Button>
+                <p className="text-xs leading-relaxed text-muted">
+                  Demo prototype. Every school shown is fictional sample data.
+                </p>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+    </header>
+  )
+}

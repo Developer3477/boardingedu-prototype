@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource-variable/inter/index.css';
+
+/*
+  BoardingEdu One — design tokens.
+  Every colour used in the UI comes from here. Contrast ratios were measured
+  against the backgrounds they are actually used on (see PLAN.md §1):
+    ink   on ivory 13.2:1   navy  on ivory 13.4:1
+    forest on ivory  6.4:1   muted on ivory  5.9:1
+    gold  on ivory   2.4:1  -> gold is NEVER used for text on light surfaces.
+    gold  on navy    5.6:1  -> allowed for small accents and eyebrows on navy.
+    gold-deep on ivory 4.7:1 -> the accessible stand-in when gold text is needed.
+*/
+@theme {
+  --color-navy: #142b45;
+  --color-navy-deep: #0d1c2e;
+  --color-navy-soft: #1d3b5c;
+  --color-forest: #1e6653;
+  --color-forest-deep: #174f41;
+  --color-ivory: #f8f7f2;
+  --color-ivory-deep: #f1efe6;
+  --color-sand: #e3ded1;
+  --color-sand-deep: #cfc8b6;
+  --color-gold: #c49b58;
+  --color-gold-deep: #8a6a33;
+  --color-ink: #202c39;
+  --color-muted: #55616e;
+  --color-mist: #b9c3ce;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(20 43 69 / 0.04), 0 12px 32px -20px rgb(20 43 69 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(20 43 69 / 0.06), 0 24px 48px -28px rgb(20 43 69 / 0.3);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+    color: var(--color-navy);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* Focus rings must stay visible on navy and forest surfaces. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+
+  ::selection {
+    background: var(--color-navy);
+    color: var(--color-ivory);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1220px;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-heading);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .display-1 {
+    font-family: var(--font-heading);
+    font-size: clamp(2.35rem, 5.4vw, 4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  .display-2 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .display-3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .lede {
+    font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+    line-height: 1.65;
+  }
+
+  .rule-gold {
+    height: 2px;
+    width: 3rem;
+    background: var(--color-gold);
+    border: 0;
+  }
+
+  /* Editorial hairline divider used between page sections. */
+  .hairline {
+    border-top: 1px solid var(--color-sand);
+  }
+
+  .link-quiet {
+    color: var(--color-navy);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-sand-deep);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .link-quiet:hover {
+    text-decoration-color: var(--color-forest);
+  }
+}
+
+@layer utilities {
+  @keyframes be-overlay-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes be-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes be-sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  .anim-overlay[data-state='open'] {
+    animation: be-overlay-in 160ms ease-out;
+  }
+
+  .anim-panel[data-state='open'] {
+    animation: be-panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .anim-sheet[data-state='open'] {
+    animation: be-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Motion is decoration only; it must never be required to use the site. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

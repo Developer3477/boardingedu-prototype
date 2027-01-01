@@ -1,0 +1,54 @@
+import { Link } from 'react-router-dom'
+import { DEMO_NOTICE, NON_AFFILIATION_NOTICE, SITE_NAME } from '@/lib/constants'
+import { Wordmark } from '@/components/layout/Wordmark'
+
+export function SiteFooter() {
+  return (
+    <footer className="on-dark mt-20 bg-navy text-ivory">
+      <div className="wrap py-14">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Wordmark tone="dark" />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">{DEMO_NOTICE}</p>
+          </div>
+
+          <nav aria-label="Footer" className="text-sm">
+            <h2 className="eyebrow text-gold">Explore</h2>
+            <ul className="mt-4 space-y-2.5">
+              {[
+                { to: '/schools', label: 'Find a school' },
+                { to: '/compare', label: 'Compare schools' },
+                { to: '/about', label: 'About this prototype' },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="rounded-sm text-mist underline-offset-4 transition-colors hover:text-ivory hover:underline"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="text-sm">
+            <h2 className="eyebrow text-gold">Status</h2>
+            <ul className="mt-4 space-y-2.5 text-mist">
+              <li>Phase 1 — public site</li>
+              <li>Search, profiles and compare work.</li>
+              <li>Sign-in and enquiries are not built yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-mist sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-xl">{NON_AFFILIATION_NOTICE}</p>
+          <p className="whitespace-nowrap">
+            {SITE_NAME} · built as a Web Developer interview assignment
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}
