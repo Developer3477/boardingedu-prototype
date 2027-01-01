@@ -23,7 +23,7 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 | `/` | Editorial home page: search entry, how the flow works, board shortcuts, three sample schools, role overview. |
 | `/schools` | Search and filter 11 fictional schools by board, boarding type, gender, state, annual fee band, class offered and scholarships. Sort by fee, name or year founded. |
 | `/schools/:slug` | Full profile: fees, grades, boards, campus life, facilities, admissions notes, key dates, location. |
-| `/compare` | Compare up to three schools side by side (real `<table>` on desktop, stacked cards on mobile). |
+| `/compare` | Compare up to three schools in a single responsive table: a sticky header keeps the school names on screen while you read down, and three schools fit a 320px phone without sideways scrolling. |
 | `/about` | What this is, what works, what does not, privacy, stack. |
 | anything else | A real 404 page. |
 
@@ -32,6 +32,7 @@ Also working:
 - Every filter, sort and chip is reflected in the URL (`#/schools?board=IB&fee=under-3`), so a
   filtered view can be shared, refreshed or bookmarked.
 - The compare list persists in `localStorage` and syncs across tabs.
+- An empty result set names the filters that are actually on, works out which single filter is costing the most results, and offers to remove exactly that one ("Removing the fee filter (₹3–5 lakh) would show 4 schools").
 - Mobile navigation, filter sheet and dialog are keyboard accessible and trap focus (Radix).
 - Skip link, semantic landmarks, one `<h1>` per page, labelled controls, `aria-live` result counts,
   `prefers-reduced-motion` support, and colour contrast that was measured rather than assumed.
@@ -45,8 +46,11 @@ Stated plainly, because a prototype that pretends otherwise is useless:
 - **No database.** The directory reads from a typed TypeScript module.
 - **No Playwright end-to-end suite and no security review yet.** Phase 5.
 - Compare is per-browser only; it is not saved to an account.
-- No school photographs are used. Profiles use drawn line motifs instead, because inventing campus
-  photography for fictional schools would be dishonest.
+- No school photographs are used. Each school gets a full-bleed geometric "plate" drawn in the brand
+  palette (colonnade, jaali lattice, terraces, lake, river), because inventing campus photography for
+  fictional schools would be dishonest. Plates are drawn to bleed past every edge and scaled with
+  `xMidYMid slice`, so the same artwork fills a 56px compare thumb and a 176px profile header without
+  letterboxing or stretched shapes.
 - No embedded map: it would require a third-party key and an external request.
 - Only 11 demo schools, and only the facts a demo can honestly state.
 - Not yet audited with a real screen reader.
@@ -92,16 +96,18 @@ Phase 1.
 
 ## Test coverage so far
 
-`npm test` currently runs 47 tests across five files:
+`npm test` currently runs 57 tests across five files:
 
 - `src/lib/filters.test.ts` — query matching, fee-band overlap, AND/OR filter behaviour, grade
   coverage, sorting without mutation, URL round-trips, junk-parameter tolerance, filter counting.
 - `src/lib/compare.test.ts` — add/remove, the three-school cap, corrupt `localStorage` recovery,
   fee formatting.
 - `src/pages/SchoolsPage.test.tsx` — renders the full list from the URL, filters by checkbox and by
-  search, recovers from an empty result set, adds a school to compare.
+  search, adds a school to compare, and checks that an empty result set names only the filters that
+  are on and offers to remove the one that is actually costing results.
 - `src/pages/SchoolProfileCompare.test.tsx` — profile renders the right school, an unknown slug gets
-  a real "not found" screen, compare table renders and removes entries, stale slugs are dropped.
+  a real "not found" screen, compare renders three schools as one table with a column each (and no
+  scroll container), entries can be removed, stale slugs are dropped.
 - `src/App.test.tsx` — mounts the real router, layout, header, footer and the lazy home page, so a
   missing provider or a throwing route fails the suite.
 

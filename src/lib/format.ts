@@ -14,6 +14,12 @@ export function formatFeeRange(min: number, max: number): string {
   return `₹${toLakh(min)}–${toLakh(max)} lakh / year`
 }
 
+/** Compact fee band for narrow columns: "₹8.4–11.2L". */
+export function formatFeeCompact(min: number, max: number): string {
+  if (min === max) return `₹${toLakh(min)}L`
+  return `₹${toLakh(min)}–${toLakh(max)}L`
+}
+
 export function formatClassRange(from: number, to: number): string {
   return `Class ${from} to ${to}`
 }

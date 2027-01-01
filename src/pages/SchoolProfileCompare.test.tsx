@@ -51,6 +51,26 @@ describe('ComparePage', () => {
     expect(within(table).getByRole('link', { name: SCHOOLS[1]!.name })).toBeInTheDocument()
   })
 
+  it('lays three schools out as one table with a column each, no sideways scroll', () => {
+    const three = [SCHOOLS[0]!.slug, SCHOOLS[1]!.slug, SCHOOLS[2]!.slug]
+    window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(three))
+    renderPage('/compare', <ComparePage />, '/compare')
+
+    const table = screen.getByRole('table')
+    const rows = within(table).getAllByRole('row')
+    // One sticky header row plus one row per attribute.
+    expect(rows.length).toBe(15)
+
+    const [, ...bodyRows] = rows
+    for (const row of bodyRows) {
+      expect(within(row).getAllByRole('cell').length).toBe(3)
+    }
+    expect(within(table).getAllByRole('columnheader').length).toBe(4)
+    expect(within(table).getAllByRole('button', { name: /Remove .* from comparison/ })).toHaveLength(3)
+    // The table must be laid out by the browser, never inside a scroller.
+    expect(table.closest('[class*="overflow-x"]')).toBeNull()
+  })
+
   it('drops a school that is no longer in the dataset', () => {
     window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(['deleted-school']))
     renderPage('/compare', <ComparePage />, '/compare')

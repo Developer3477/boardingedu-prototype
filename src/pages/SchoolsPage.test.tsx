@@ -44,6 +44,36 @@ describe('SchoolsPage', () => {
     expect(screen.getByText(`${SCHOOLS.length} of ${SCHOOLS.length} schools`)).toBeInTheDocument()
   })
 
+  it('names only the filters that are on when nothing matches', async () => {
+    render('/schools?q=shillong&board=IB')
+
+    expect(screen.getByText('No schools match those filters')).toBeInTheDocument()
+
+    // The explanation names the search term and the board filter — and nothing else.
+    const explanation = screen.getByText(/^Filters on:/)
+    expect(explanation).toHaveTextContent('the search “shillong”')
+    expect(explanation).toHaveTextContent('the board filter (IB)')
+    expect(explanation).not.toHaveTextContent('fee filter')
+    expect(explanation).not.toHaveTextContent('class filter')
+    expect(explanation).not.toHaveTextContent('state filter')
+  })
+
+  it('offers to remove the filter that is actually costing results', async () => {
+    const user = userEvent.setup()
+    render('/schools?q=shillong&board=IB')
+
+    const ibCount = SCHOOLS.filter((school) => school.boards.includes('IB')).length
+    await user.click(screen.getByRole('button', { name: /Remove the search/ }))
+
+    expect(screen.getByText(`${ibCount} of ${SCHOOLS.length} schools`)).toBeInTheDocument()
+  })
+
+  it('says so when removing one filter would not be enough', () => {
+    render('/schools?q=shillong&state=Goa')
+    expect(screen.getByText(/Removing any single one still leaves nothing/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Remove the/ })).not.toBeInTheDocument()
+  })
+
   it('shows an empty state with a way out when nothing matches', async () => {
     const user = userEvent.setup()
     render('/schools?q=nothing-matches-this')

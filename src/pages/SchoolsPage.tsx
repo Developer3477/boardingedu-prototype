@@ -13,13 +13,16 @@ import { SCHOOLS } from '@/data/schools'
 import {
   EMPTY_FILTERS,
   SORT_OPTIONS,
+  activeFilterGroups,
   countActiveFilters,
   filterSchools,
   getFeeBand,
   filtersToParams,
+  joinLabels,
   parseFilters,
   parseSort,
   sortSchools,
+  suggestRelaxation,
   type SchoolFilters,
   type SortId,
 } from '@/lib/filters'
@@ -114,6 +117,21 @@ export function SchoolsPage() {
   )
   const activeCount = countActiveFilters(filters)
   const chips = buildChips(filters)
+  const activeGroups = useMemo(() => activeFilterGroups(filters), [filters])
+  const relaxation = useMemo(() => suggestRelaxation(SCHOOLS, filters), [filters])
+
+  // Only name the filters that are actually on. Naming them is the whole point:
+  // "no results" alone leaves the visitor guessing which of eight controls did it.
+  const emptyDescription = useMemo(() => {
+    if (activeGroups.length === 0) {
+      return 'Nothing in the demo set matches this view.'
+    }
+    const lead = `Filter${activeGroups.length === 1 ? '' : 's'} on: ${joinLabels(activeGroups.map((group) => group.label))}.`
+    if (relaxation) {
+      return `${lead} Removing ${relaxation.label} would show ${pluralise(relaxation.remaining, 'school')}.`
+    }
+    return `${lead} Removing any single one still leaves nothing, so relax two of them or start again.`
+  }, [activeGroups, relaxation])
 
   const feeRange = useMemo(() => {
     if (results.length === 0) return null
@@ -267,11 +285,18 @@ export function SchoolsPage() {
               <EmptyState
                 className="mt-6"
                 title="No schools match those filters"
-                description="Nothing in the demo set fits this combination. Removing one filter usually helps — the fee band and the class filter are the two that narrow things fastest."
+                description={emptyDescription}
                 action={
-                  <Button variant="outline" onClick={clearAll}>
-                    Show all schools
-                  </Button>
+                  <div className="flex flex-wrap gap-3">
+                    {relaxation ? (
+                      <Button onClick={() => updateFilters(relaxation.without)}>
+                        Remove {relaxation.label}
+                      </Button>
+                    ) : null}
+                    <Button variant="outline" onClick={clearAll}>
+                      Show all schools
+                    </Button>
+                  </div>
                 }
               />
             ) : (

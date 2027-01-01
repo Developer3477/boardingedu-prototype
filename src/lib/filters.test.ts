@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { SCHOOLS } from '@/data/schools'
 import {
   EMPTY_FILTERS,
+  activeFilterGroups,
   countActiveFilters,
   coversGrade,
   filterSchools,
   filtersToParams,
+  joinLabels,
   matchesFeeBand,
   matchesQuery,
   parseFilters,
   parseSort,
   sortSchools,
+  suggestRelaxation,
   toggleValue,
 } from '@/lib/filters'
 
@@ -195,5 +198,59 @@ describe('toggleValue', () => {
     expect(toggleValue(original, 'CBSE')).toEqual(['IB', 'CBSE'])
     expect(toggleValue(original, 'IB')).toEqual([])
     expect(original).toEqual(['IB'])
+  })
+})
+
+describe('empty-result guidance', () => {
+  it('lists only the filters that are on, in a readable order', () => {
+    const groups = activeFilterGroups({
+      ...EMPTY_FILTERS,
+      q: ' panchgani ',
+      boards: ['ICSE'],
+      feeBand: '3-5',
+      scholarshipsOnly: true,
+    })
+    expect(groups.map((group) => group.key)).toEqual(['q', 'board-ICSE', 'fee', 'scholarship'])
+    expect(groups[0]!.label).toBe('the search “panchgani”')
+    expect(groups[1]!.label).toBe('the board filter (ICSE)')
+    expect(groups[2]!.label).toBe('the fee filter (₹3–5 lakh)')
+    expect(groups[3]!.label).toBe('the scholarships-only filter')
+  })
+
+  it('produces no groups when nothing is filtered', () => {
+    expect(activeFilterGroups(EMPTY_FILTERS)).toEqual([])
+  })
+
+  it('removes exactly one value from the removed group', () => {
+    const filters = {
+      ...EMPTY_FILTERS,
+      boards: ['IB' as const, 'CBSE' as const],
+      genders: ["Girls' school" as const],
+    }
+    const groups = activeFilterGroups(filters)
+    const ib = groups.find((group) => group.key === 'board-IB')!
+    expect(ib.without.boards).toEqual(['CBSE'])
+    expect(ib.without.genders).toEqual(["Girls' school"])
+  })
+
+  it('suggests the filter whose removal shows the most schools', () => {
+    // "shillong" matches nothing; the board filter alone still leaves schools.
+    const filters = { ...EMPTY_FILTERS, q: 'shillong', boards: ['IB' as const] }
+    const relaxation = suggestRelaxation(SCHOOLS, filters)
+    expect(relaxation).not.toBeNull()
+    expect(relaxation!.label).toBe('the search “shillong”')
+    expect(relaxation!.remaining).toBe(SCHOOLS.filter((s) => s.boards.includes('IB')).length)
+  })
+
+  it('returns null rather than lying when no single removal helps', () => {
+    const filters = { ...EMPTY_FILTERS, q: 'shillong', state: 'Goa' }
+    expect(suggestRelaxation(SCHOOLS, filters)).toBeNull()
+  })
+
+  it('joins labels for a sentence', () => {
+    expect(joinLabels([])).toBe('')
+    expect(joinLabels(['a'])).toBe('a')
+    expect(joinLabels(['a', 'b'])).toBe('a and b')
+    expect(joinLabels(['a', 'b', 'c'])).toBe('a, b and c')
   })
 })

@@ -187,3 +187,128 @@ export function filtersToParams(filters: SchoolFilters, sort: SortId = 'default'
 export function parseSort(raw: string | null): SortId {
   return SORT_OPTIONS.some((option) => option.id === raw) ? (raw as SortId) : 'default'
 }
+
+/* ------------------------------------------------------------------ *
+ * Guidance when a search returns nothing
+ *
+ * An empty page that says "no results" is a dead end. These helpers name the
+ * filters that are actually on, and work out which single filter is costing the
+ * most results — computed from the data, not guessed.
+ * ------------------------------------------------------------------ */
+
+export interface ActiveFilterGroup {
+  key: string
+  /** Reads naturally inside a sentence: "Removing board IB would show 4 schools." */
+  label: string
+  /** The same filters with just this one value removed. */
+  without: SchoolFilters
+}
+
+export function activeFilterGroups(filters: SchoolFilters): ActiveFilterGroup[] {
+  const groups: ActiveFilterGroup[] = []
+
+  if (filters.q.trim() !== '') {
+    groups.push({
+      key: 'q',
+      label: `the search “${filters.q.trim()}”`,
+      without: { ...filters, q: '' },
+    })
+  }
+
+  for (const board of filters.boards) {
+    groups.push({
+      key: `board-${board}`,
+      label: `the board filter (${board})`,
+      without: { ...filters, boards: filters.boards.filter((value) => value !== board) },
+    })
+  }
+
+  for (const type of filters.boardingTypes) {
+    groups.push({
+      key: `boarding-${type}`,
+      label: `the boarding filter (${type})`,
+      without: {
+        ...filters,
+        boardingTypes: filters.boardingTypes.filter((value) => value !== type),
+      },
+    })
+  }
+
+  for (const gender of filters.genders) {
+    groups.push({
+      key: `gender-${gender}`,
+      label: `the gender filter (${gender === "Girls' school" ? 'girls only' : gender === "Boys' school" ? 'boys only' : 'co-educational'})`,
+      without: { ...filters, genders: filters.genders.filter((value) => value !== gender) },
+    })
+  }
+
+  if (filters.state !== '') {
+    groups.push({
+      key: 'state',
+      label: `the state filter (${filters.state})`,
+      without: { ...filters, state: '' },
+    })
+  }
+
+  if (filters.feeBand !== '') {
+    const band = getFeeBand(filters.feeBand)
+    groups.push({
+      key: 'fee',
+      label: `the fee filter (${band?.label ?? filters.feeBand})`,
+      without: { ...filters, feeBand: '' },
+    })
+  }
+
+  if (filters.grade !== null) {
+    groups.push({
+      key: 'grade',
+      label: `the class filter (Class ${filters.grade})`,
+      without: { ...filters, grade: null },
+    })
+  }
+
+  if (filters.scholarshipsOnly) {
+    groups.push({
+      key: 'scholarship',
+      label: 'the scholarships-only filter',
+      without: { ...filters, scholarshipsOnly: false },
+    })
+  }
+
+  return groups
+}
+
+export interface Relaxation {
+  label: string
+  /** How many schools would show if only this filter were removed. */
+  remaining: number
+  without: SchoolFilters
+}
+
+/**
+ * The single filter whose removal would show the most schools, or `null` when
+ * removing any one filter still leaves nothing (in which case advice to remove
+ * one would be a lie).
+ */
+export function suggestRelaxation(
+  schools: readonly School[],
+  filters: SchoolFilters,
+): Relaxation | null {
+  let best: Relaxation | null = null
+
+  for (const group of activeFilterGroups(filters)) {
+    const remaining = filterSchools(schools, group.without).length
+    if (remaining > 0 && (best === null || remaining > best.remaining)) {
+      best = { label: group.label, remaining, without: group.without }
+    }
+  }
+
+  return best
+}
+
+/** "a, b and c" — used to list active filters in one sentence. */
+export function joinLabels(labels: readonly string[]): string {
+  if (labels.length === 0) return ''
+  if (labels.length === 1) return labels[0] ?? ''
+  return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`
+}

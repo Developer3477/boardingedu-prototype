@@ -7,31 +7,61 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SCHOOLS } from '@/data/schools'
 import { MAX_COMPARE } from '@/lib/compare'
-import { formatClassRange, formatFeeRange } from '@/lib/format'
+import { formatClassRange, formatFeeCompact, formatFeeRange } from '@/lib/format'
 import { useCompare } from '@/lib/useCompare'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
+import { cn } from '@/lib/utils'
 import type { School } from '@/types/school'
 
 interface CompareRow {
+  /** Full label, used from `sm` up. */
   label: string
+  /** Short label for phones, where the attribute column is ~76px. */
+  shortLabel: string
   value: (school: School) => string
+  /** Shorter value for phones, when the full one would wrap into a wall of text. */
+  compactValue?: (school: School) => string
 }
 
 const ROWS: CompareRow[] = [
-  { label: 'Location', value: (school) => `${school.city}, ${school.state}` },
-  { label: 'Boarding type', value: (school) => school.boardingType },
-  { label: 'Gender', value: (school) => school.gender },
-  { label: 'Boards', value: (school) => school.boards.join(' · ') },
-  { label: 'Grades offered', value: (school) => formatClassRange(school.gradesFrom, school.gradesTo) },
-  { label: 'Annual fees', value: (school) => formatFeeRange(school.annualFeeMin, school.annualFeeMax) },
-  { label: 'Founded', value: (school) => String(school.foundedYear) },
-  { label: 'Students per teacher', value: (school) => school.studentTeacherRatio },
-  { label: 'Max class size', value: (school) => String(school.maxClassSize) },
-  { label: 'Campus', value: (school) => `${school.campusAcres} acres` },
-  { label: 'Languages', value: (school) => school.languages.join(', ') },
-  { label: 'Scholarships', value: (school) => (school.scholarships ? 'Fee remissions offered' : 'Not stated') },
-  { label: 'Nearest airport', value: (school) => school.nearestAirport },
-  { label: 'Facilities', value: (school) => school.facilities.join(', ') },
+  { label: 'Location', shortLabel: 'Where', value: (s) => `${s.city}, ${s.state}` },
+  { label: 'Boarding type', shortLabel: 'Boarding', value: (s) => s.boardingType },
+  { label: 'Gender', shortLabel: 'Gender', value: (s) => s.gender },
+  { label: 'Boards', shortLabel: 'Boards', value: (s) => s.boards.join(' · ') },
+  {
+    label: 'Grades offered',
+    shortLabel: 'Grades',
+    value: (s) => formatClassRange(s.gradesFrom, s.gradesTo),
+    compactValue: (s) => `${s.gradesFrom}–${s.gradesTo}`,
+  },
+  {
+    label: 'Annual fees',
+    shortLabel: 'Fees',
+    value: (s) => formatFeeRange(s.annualFeeMin, s.annualFeeMax),
+    compactValue: (s) => formatFeeCompact(s.annualFeeMin, s.annualFeeMax),
+  },
+  { label: 'Founded', shortLabel: 'Founded', value: (s) => String(s.foundedYear) },
+  {
+    label: 'Students per teacher',
+    shortLabel: 'Ratio',
+    value: (s) => s.studentTeacherRatio,
+  },
+  { label: 'Max class size', shortLabel: 'Class', value: (s) => String(s.maxClassSize) },
+  { label: 'Campus', shortLabel: 'Campus', value: (s) => `${s.campusAcres} acres` },
+  { label: 'Languages', shortLabel: 'Lang.', value: (s) => s.languages.join(', ') },
+  {
+    label: 'Scholarships',
+    shortLabel: 'Scholar.',
+    value: (s) => (s.scholarships ? 'Fee remissions offered' : 'Not stated'),
+    compactValue: (s) => (s.scholarships ? 'Remissions' : 'Not stated'),
+  },
+  { label: 'Nearest airport', shortLabel: 'Airport', value: (s) => s.nearestAirport },
+  {
+    label: 'Facilities',
+    shortLabel: 'Facilities',
+    value: (s) => s.facilities.join(', '),
+    compactValue: (s) => `${s.facilities.length} listed`,
+  },
 ]
 
 export function ComparePage() {
@@ -40,7 +70,10 @@ export function ComparePage() {
 
   // Stale slugs (an old link, a school removed from the demo set) are ignored.
   const schools = useMemo(
-    () => slugs.map((slug) => SCHOOLS.find((school) => school.slug === slug)).filter((school) => school !== undefined),
+    () =>
+      slugs
+        .map((slug) => SCHOOLS.find((school) => school.slug === slug))
+        .filter((school) => school !== undefined),
     [slugs],
   )
 
@@ -51,8 +84,8 @@ export function ComparePage() {
           <p className="eyebrow text-gold-deep">Shortlist</p>
           <h1 className="display-1 mt-3">Compare schools</h1>
           <p className="lede mt-4 max-w-2xl text-muted">
-            Up to {MAX_COMPARE} schools side by side on the facts that decide a boarding choice. Your
-            list is saved in this browser only — it is not an account and it is not sent anywhere.
+            Up to {MAX_COMPARE} schools on the facts that decide a boarding choice. Your list is saved
+            in this browser only — it is not an account and it is not sent anywhere.
           </p>
         </div>
       </section>
@@ -94,112 +127,102 @@ export function ComparePage() {
               </div>
             </div>
 
-            {/* Wide screens: a real table, so rows line up and screen readers get the structure. */}
-            <div className="mt-6 hidden overflow-x-auto lg:block">
-              <table className="w-full border-collapse text-left text-sm">
-                <caption className="sr-only">
-                  Comparison of {schools.map((school) => school.name).join(', ')}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" className="w-48 border-b border-sand p-3 align-bottom">
-                      <span className="eyebrow text-gold-deep">Compare</span>
-                    </th>
-                    {schools.map((school) => (
-                      <th
-                        key={school.slug}
-                        scope="col"
-                        className="min-w-[15rem] border-b border-sand p-3 align-bottom"
-                      >
-                        <div className="mb-3 h-14 overflow-hidden border border-sand bg-ivory-deep">
-                          <Motif index={school.motif} />
-                        </div>
-                        <Link
-                          to={`/schools/${school.slug}`}
-                          className="font-heading text-base font-bold text-navy hover:underline hover:decoration-sand-deep hover:underline-offset-4"
-                        >
-                          {school.name}
-                        </Link>
-                        <div className="mt-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Remove ${school.name} from comparison`}
-                            onClick={() => remove(school.slug)}
-                          >
-                            <X aria-hidden="true" />
-                            <span aria-hidden="true">Remove</span>
-                          </Button>
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {ROWS.map((row, index) => (
-                    <tr key={row.label} className={index % 2 === 1 ? 'bg-white/60' : undefined}>
-                      <th scope="row" className="border-b border-sand p-3 align-top font-medium text-muted">
-                        {row.label}
-                      </th>
-                      {schools.map((school) => (
-                        <td key={school.slug} className="border-b border-sand p-3 align-top text-ink">
-                          {row.value(school)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Phones and tablets: a scrolling table would be unusable, so compare cards stack. */}
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:hidden">
-              {schools.map((school) => (
-                <article key={school.slug} className="border border-sand bg-white">
-                  <div className="h-16 overflow-hidden border-b border-sand bg-ivory-deep">
-                    <Motif index={school.motif} />
-                  </div>
-                  <div className="p-5">
-                    <Badge variant="demo">Demo data</Badge>
-                    <h2 className="display-3 mt-2 text-[1.125rem]">
+            {/*
+              One table for every width. On a phone the attribute column is 76px
+              and the two or three school columns share what is left, so three
+              schools always fit without sideways scrolling. The header row is
+              sticky, so the school names stay on screen while you read down.
+              No overflow container: an overflow-x wrapper would silently break
+              `position: sticky` and reintroduce sideways scrolling.
+            */}
+            <table className="mt-6 w-full table-fixed border-separate border-spacing-0 text-left">
+              <caption className="sr-only">
+                Comparison of {schools.map((school) => school.name).join(', ')}
+              </caption>
+              <thead>
+                <tr>
+                  <th
+                    scope="col"
+                    className="sticky top-16 z-20 w-[4.75rem] border-b border-sand bg-ivory py-2 pr-2 align-bottom sm:top-[4.5rem] sm:w-44 sm:py-3 sm:pr-4"
+                  >
+                    <span className="eyebrow text-[0.5625rem] text-gold-deep sm:text-[0.6875rem]">
+                      Compare
+                    </span>
+                  </th>
+                  {schools.map((school, index) => (
+                    <th
+                      key={school.slug}
+                      scope="col"
+                      className={cn(
+                        'sticky top-16 z-20 border-b border-sand bg-ivory px-1.5 py-2 align-bottom sm:top-[4.5rem] sm:px-3 sm:py-3',
+                        index === 0 && 'border-l',
+                      )}
+                    >
+                      <div className="mb-2 hidden h-12 overflow-hidden border border-sand sm:block">
+                        <Motif index={school.motif} />
+                      </div>
                       <Link
                         to={`/schools/${school.slug}`}
-                        className="hover:underline hover:decoration-sand-deep hover:underline-offset-4"
+                        className="block break-words font-heading text-[0.6875rem] font-bold leading-tight text-navy hover:underline hover:decoration-sand-deep hover:underline-offset-2 sm:text-base sm:leading-snug"
                       >
                         {school.name}
                       </Link>
-                    </h2>
-                    <dl className="mt-4">
-                      {ROWS.map((row) => (
-                        <div
-                          key={row.label}
-                          className="flex items-baseline justify-between gap-3 border-b border-sand py-2 last:border-b-0"
-                        >
-                          <dt className="text-xs uppercase tracking-wide text-muted">{row.label}</dt>
-                          <dd className="text-right text-sm text-ink">{row.value(school)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-4 w-full"
-                      aria-label={`Remove ${school.name} from comparison`}
-                      onClick={() => remove(school.slug)}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Remove ${school.name} from comparison`}
+                        onClick={() => remove(school.slug)}
+                        className="mt-1 h-7 w-7 px-0 sm:mt-2 sm:h-9 sm:w-auto sm:px-3"
+                      >
+                        <X aria-hidden="true" />
+                        <span aria-hidden="true" className="hidden sm:inline">
+                          Remove
+                        </span>
+                      </Button>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {ROWS.map((row, rowIndex) => (
+                  <tr key={row.label} className={rowIndex % 2 === 1 ? 'bg-white/60' : undefined}>
+                    <th
+                      scope="row"
+                      className="border-b border-sand py-2 pr-2 text-left align-top text-[0.6875rem] font-medium uppercase leading-snug tracking-wide text-muted sm:py-3 sm:pr-4 sm:text-sm sm:normal-case sm:tracking-normal"
                     >
-                      <X aria-hidden="true" />
-                      <span aria-hidden="true">Remove</span>
-                    </Button>
-                  </div>
-                </article>
-              ))}
-            </div>
+                      <span className="sm:hidden">{row.shortLabel}</span>
+                      <span className="hidden sm:inline">{row.label}</span>
+                    </th>
+                    {schools.map((school, index) => (
+                      <td
+                        key={school.slug}
+                        className={cn(
+                          'break-words border-b border-sand px-1.5 py-2 align-top text-[0.6875rem] leading-snug text-ink sm:px-3 sm:py-3 sm:text-sm',
+                          index === 0 && 'border-l',
+                        )}
+                      >
+                        {row.compactValue ? (
+                          <>
+                            <span className="sm:hidden">{row.compactValue(school)}</span>
+                            <span className="hidden sm:inline">{row.value(school)}</span>
+                          </>
+                        ) : (
+                          row.value(school)
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
-            <p className="mt-8 max-w-2xl text-xs leading-relaxed text-muted">
-              Every value above comes from the fictional demo dataset. Comparison deliberately omits
-              rankings, reviews and pass rates — none of that exists for these schools, and inventing
-              it would make the prototype useless as a decision tool.
-            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Badge variant="demo">Demo data</Badge>
+              <p className="max-w-2xl text-xs leading-relaxed text-muted">
+                Every value comes from the fictional demo dataset. Comparison deliberately omits
+                rankings, reviews and pass rates — none of that exists for these schools.
+              </p>
+            </div>
           </>
         )}
       </div>
