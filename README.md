@@ -92,7 +92,7 @@ Phase 1.
 
 ## Test coverage so far
 
-`npm test` currently runs 46 tests across four files:
+`npm test` currently runs 47 tests across five files:
 
 - `src/lib/filters.test.ts` — query matching, fee-band overlap, AND/OR filter behaviour, grade
   coverage, sorting without mutation, URL round-trips, junk-parameter tolerance, filter counting.
@@ -102,10 +102,16 @@ Phase 1.
   search, recovers from an empty result set, adds a school to compare.
 - `src/pages/SchoolProfileCompare.test.tsx` — profile renders the right school, an unknown slug gets
   a real "not found" screen, compare table renders and removes entries, stale slugs are dropped.
+- `src/App.test.tsx` — mounts the real router, layout, header, footer and the lazy home page, so a
+  missing provider or a throwing route fails the suite.
 
-The component tests found a genuine accessibility bug: an `sr-only` span appended to a button label
-produced the accessible name `RemoveKaveri Valley…` with no space. Those buttons now take an explicit
-`aria-label`, and the tests assert against the accessible name rather than the visible text.
+The tests have already earned their keep:
+
+- An `sr-only` span appended to a button label produced the accessible name `RemoveKaveri Valley…`
+  with no space. Those buttons now take an explicit `aria-label`, and the tests assert against the
+  accessible name rather than the visible text.
+- The whole-app smoke test exposed that Motion's `whileInView` throws when `IntersectionObserver` is
+  missing. `Reveal` now falls back to plain rendering instead of letting a decoration crash a page.
 
 ## Project structure
 
