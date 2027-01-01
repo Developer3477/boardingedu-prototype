@@ -1,0 +1,81 @@
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CompareToggle } from '@/components/CompareToggle'
+import { Motif } from '@/components/Motif'
+import { Badge } from '@/components/ui/badge'
+import { formatClassRange, formatFeeRange } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import type { School } from '@/types/school'
+
+export function SchoolCard({ school, className }: { school: School; className?: string }) {
+  return (
+    <article
+      className={cn(
+        'group flex flex-col border border-sand bg-white transition-shadow duration-200 hover:shadow-card',
+        className,
+      )}
+    >
+      <div className="relative h-24 overflow-hidden border-b border-sand bg-ivory-deep">
+        <Motif index={school.motif} />
+        <Badge variant="demo" className="absolute right-3 top-3 bg-ivory/90">
+          Demo data
+        </Badge>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <p className="eyebrow text-gold-deep">
+          {school.city} · {school.state}
+        </p>
+
+        <h3 className="display-3 mt-2">
+          <Link
+            to={`/schools/${school.slug}`}
+            className="rounded-sm decoration-sand-deep underline-offset-4 transition-colors hover:underline hover:decoration-forest"
+          >
+            {school.name}
+          </Link>
+        </h3>
+
+        <p className="mt-1.5 text-sm text-muted">
+          {school.gender} · {school.boardingType}
+        </p>
+
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-sand pt-4 text-sm">
+          <div>
+            <dt className="text-[0.75rem] uppercase tracking-wide text-muted">Fees</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {formatFeeRange(school.annualFeeMin, school.annualFeeMax)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[0.75rem] uppercase tracking-wide text-muted">Boards</dt>
+            <dd className="mt-0.5 font-medium text-ink">{school.boards.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt className="text-[0.75rem] uppercase tracking-wide text-muted">Grades</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {formatClassRange(school.gradesFrom, school.gradesTo)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[0.75rem] uppercase tracking-wide text-muted">Scholarships</dt>
+            <dd className="mt-0.5 font-medium text-ink">
+              {school.scholarships ? 'Fee remissions offered' : 'Not stated'}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+          <Link
+            to={`/schools/${school.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-sm font-heading text-sm font-semibold text-navy underline decoration-transparent underline-offset-4 transition-colors hover:decoration-forest"
+          >
+            View profile
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+          <CompareToggle slug={school.slug} schoolName={school.name} />
+        </div>
+      </div>
+    </article>
+  )
+}
