@@ -31,11 +31,19 @@ test.describe('with motion enabled', () => {
 
   test('a filter applies while entrance animations are running', async ({ page }) => {
     await page.goto('schools')
+    // Let the entrance animation finish before measuring: this test is about a
+    // click landing, not about how many cards exist a frame into a reveal.
+    await page.locator('a[href*="/schools/"]').first().waitFor()
     const before = await page.locator('a[href*="/schools/"]').count()
-    await page.getByRole('checkbox', { name: /boys/i }).first().check()
-    await expect(page).toHaveURL(/boys|gender/i)
-    // The count may equal the previous one if every school matched; what must be
-    // true is that the list settled and the results are still rendered.
+
+    const box = page.getByRole('checkbox', { name: /boys/i }).first()
+    await box.click()
+
+    // The URL is where the filter state lives, so it is the honest assertion:
+    // if the click was swallowed by a transition, this never updates.
+    await expect(box).toHaveAttribute('aria-checked', 'true')
+    await expect(page).toHaveURL(/gender=/i)
+
     const after = await page.locator('a[href*="/schools/"]').count()
     expect(after).toBeGreaterThan(0)
     expect(before).toBeGreaterThanOrEqual(after)
@@ -43,12 +51,16 @@ test.describe('with motion enabled', () => {
 
   test('compare still works with FLIP enabled', async ({ page }) => {
     await page.goto('schools')
-    const toggles = page.getByRole('button', { name: /compare/i })
-    await toggles.nth(0).click()
-    await toggles.nth(1).click()
-    await page.getByRole('link', { name: /^compare/i }).first().click()
+    // Accessible names come from the toggles themselves: "Add <school> to
+    // comparison". Matching /compare/ would never resolve, because the label is
+    // "comparison" — a mistake this spec made once, and CI caught.
+    const add = page.getByRole('button', { name: /add .* to comparison/i })
+    await add.first().click()
+    await add.nth(1).click()
+
+    await page.getByRole('link', { name: /compare now/i }).click()
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/compare/i)
-    await expect(page.locator('table')).toBeVisible()
+    await expect(page.getByRole('table')).toBeVisible()
   })
 
   test('the quiz can be completed and shows a result', async ({ page }) => {
