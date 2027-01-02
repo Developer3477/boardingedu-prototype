@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AlertTriangle, LogOut } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { AlertTriangle } from 'lucide-react'
 import { AuthCard, FormAlert, FormNotice } from '@/components/auth/AuthCard'
+import { SignOutButton } from '@/components/auth/SignOutButton'
 import { FormField } from '@/components/auth/FormField'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,8 +21,7 @@ import { useDocumentTitle } from '@/lib/useDocumentTitle'
  */
 export function AccountPage() {
   useDocumentTitle('Your account')
-  const { session, profile, profileError, reloadProfile, applyProfile, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { session, profile, profileError, reloadProfile, applyProfile } = useAuth()
 
   const [fullName, setFullName] = useState(profile?.full_name ?? '')
   const [phone, setPhone] = useState(profile?.phone ?? '')
@@ -30,7 +30,6 @@ export function AccountPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
 
   if (profileError) {
     return (
@@ -92,13 +91,6 @@ export function AccountPage() {
     setNotice('Saved.')
   }
 
-  async function handleSignOut() {
-    setSigningOut(true)
-    await signOut()
-    setSigningOut(false)
-    navigate('/', { replace: true })
-  }
-
   return (
     <div className="wrap py-12 sm:py-16">
       <div className="mx-auto w-full max-w-2xl">
@@ -157,17 +149,23 @@ export function AccountPage() {
               <Button type="submit" variant="primary" disabled={busy} aria-busy={busy}>
                 {busy ? 'Saving…' : 'Save changes'}
               </Button>
-              <Button
-                variant="outline"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                aria-busy={signingOut}
-              >
-                <LogOut aria-hidden="true" />
-                {signingOut ? 'Signing out…' : 'Sign out'}
-              </Button>
             </div>
           </form>
+        </div>
+
+        {/*
+          Sign-out sits outside the details form, on purpose. Inside it, a button
+          with no type attribute is a submit button, so signing out also saved
+          the form — and the two raced.
+        */}
+        <div className="mt-6 flex flex-col gap-2 border border-sand bg-white px-6 py-5 sm:px-8">
+          <h2 className="display-3">Sign out</h2>
+          <p className="text-[0.9375rem] leading-relaxed text-muted">
+            Signs this browser out. If you opened the site on another device, sign out there too.
+          </p>
+          <div className="mt-2">
+            <SignOutButton variant="outline" size="md" showNotice />
+          </div>
         </div>
 
         <div className="mt-8 border border-dashed border-sand-deep bg-white/60 px-6 py-6">
