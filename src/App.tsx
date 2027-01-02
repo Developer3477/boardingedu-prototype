@@ -1,10 +1,11 @@
 import { lazy } from 'react'
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AuthProvider } from '@/lib/auth'
 import { CompareProvider } from '@/lib/useCompare'
+import { BASE_PATH } from '@/lib/constants'
 
 /**
  * Pages are split into their own chunks. That keeps the first paint small and
@@ -69,15 +70,19 @@ const AdminDashboardPage = lazy(() =>
 )
 
 /**
- * HashRouter is deliberate: GitHub Pages serves static files with no rewrite
- * rules, so path-based routes would 404 on refresh. It is also why Supabase Auth
- * must use the PKCE flow, which puts its callback in the query string rather
- * than the URL fragment that the router owns.
+ * Path-based routing, with the deploy base as the router's basename so the same
+ * build works at a domain root (Vercel) and under a repo sub-path (GitHub Pages).
+ *
+ * Deep links work because the build ships prerendered HTML for every public
+ * route plus a 404.html copy of the shell, and Vercel rewrites unknown paths to
+ * index.html. Supabase Auth still uses PKCE: its callback arrives as a ?code=
+ * query string, which no router owns.
  */
+const routerBasename = BASE_PATH === '/' ? undefined : BASE_PATH.replace(/\/$/, '')
 export function App() {
   return (
     <AuthProvider>
-      <HashRouter>
+      <BrowserRouter basename={routerBasename}>
         <CompareProvider>
           <ErrorBoundary>
             <Routes>
@@ -118,7 +123,7 @@ export function App() {
             </Routes>
           </ErrorBoundary>
         </CompareProvider>
-      </HashRouter>
+      </BrowserRouter>
     </AuthProvider>
   )
 }

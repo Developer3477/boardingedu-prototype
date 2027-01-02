@@ -15,7 +15,7 @@ import { useDocumentTitle } from '@/lib/useDocumentTitle'
 /**
  * The one signed-in screen that Phase 2 owns: who you are, what role you have,
  * and your name. Every control here really saves something. The dashboards that
- * use the role arrive in Phase 3 — saying so is better than shipping a screen
+ * use the role arrive in the role dashboards — saying so is better than shipping a screen
  * that only looks finished.
  */
 export function AccountPage() {
@@ -173,14 +173,14 @@ export function AccountPage() {
         <div className="mt-8 border border-dashed border-sand-deep bg-white/60 px-6 py-6">
           <h2 className="display-3">What is next for your role</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-            The role you see here already decides what the database lets you read and write. The
-            screens that use it land in Phase 3: parents send an enquiry and follow its status, school
-            staff work the enquiries for their school, education agents work the leads assigned to
-            them, and administrators see everything.
+            Your role decides what the database lets you read and write, and the screens below simply
+            follow it: parents send an enquiry and follow its status, school staff work the enquiries
+            for their own school, education agents work the leads assigned to them, and administrators
+            see everything.
           </p>
           <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-            Until then this page does one real job — your name and contact details — and the public
-            directory stays exactly as it was.
+            The button below opens your area. The public directory stays exactly as it is, whether or
+            not you are signed in.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild variant="primary" size="sm">

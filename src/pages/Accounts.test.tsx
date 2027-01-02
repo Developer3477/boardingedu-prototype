@@ -9,8 +9,9 @@ import { App } from '@/App'
  * account route has to explain itself instead of showing a form that cannot
  * work, and the public site has to be untouched.
  */
+/** The app routes with BrowserRouter, so a test navigates with real history. */
 function goTo(path: string) {
-  window.location.hash = `#${path}`
+  window.history.pushState({}, '', path)
 }
 
 describe('accounts with no Supabase configuration', () => {
@@ -27,7 +28,7 @@ describe('accounts with no Supabase configuration', () => {
     expect(screen.getByText(/VITE_SUPABASE_URL/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Browse the schools/i })).toHaveAttribute(
       'href',
-      '#/schools',
+      '/schools',
     )
     expect(screen.queryByLabelText('Email address')).not.toBeInTheDocument()
   })

@@ -36,9 +36,9 @@ export function SiteFooter() {
           <div className="text-sm">
             <h2 className="eyebrow text-gold">Status</h2>
             <ul className="mt-4 space-y-2.5 text-mist">
-              <li>Phase 1 — public site</li>
-              <li>Search, profiles and compare work.</li>
-              <li>Sign-in and enquiries are not built yet.</li>
+              <li>Search, profiles, quiz and compare work without an account.</li>
+              <li>Sign-in, enquiries and four dashboards run on Postgres.</li>
+              <li>Every school is fictional demo data.</li>
             </ul>
           </div>
         </div>

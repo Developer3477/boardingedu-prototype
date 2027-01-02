@@ -33,7 +33,7 @@ vi.mock('@/lib/supabase', () => ({
 }))
 
 function goToSignIn() {
-  window.location.hash = '#/signin'
+  window.history.pushState({}, '', '/signin')
 }
 
 describe('sign in form', () => {

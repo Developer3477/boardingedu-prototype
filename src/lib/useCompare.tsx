@@ -36,6 +36,8 @@ function dedupeCapped(slugs: readonly string[]): string[] {
 }
 
 function readStored(): string[] {
+  // The prerenderer runs these components in Node, where there is no storage.
+  if (typeof window === 'undefined') return []
   try {
     return parseStoredCompare(window.localStorage.getItem(COMPARE_STORAGE_KEY))
   } catch {

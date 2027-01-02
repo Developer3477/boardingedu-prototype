@@ -1,8 +1,9 @@
-import { ArrowRight, Compass, ListChecks, Search, Send } from 'lucide-react'
+import { ArrowRight, Compass, Search } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Reveal } from '@/components/Reveal'
+import { JourneyStory } from '@/components/motion/JourneyStory'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SCHOOLS } from '@/data/schools'
@@ -17,24 +18,6 @@ function schoolsHref(patch: Partial<SchoolFilters>): string {
   const query = params.toString()
   return query ? `/schools?${query}` : '/schools'
 }
-
-const STEPS = [
-  {
-    icon: Search,
-    title: 'Search with filters that matter',
-    text: 'Board, boarding type, gender, grades offered, annual fee band and scholarships. Filters live in the URL, so a shortlist can be sent to a partner or a parent.',
-  },
-  {
-    icon: ListChecks,
-    title: 'Compare up to three schools',
-    text: 'Put three profiles side by side on the facts that actually decide a boarding choice: fees, boards, grades covered and campus facilities.',
-  },
-  {
-    icon: Send,
-    title: 'Enquire, then track it',
-    text: 'Phase 3 adds a saved enquiry that a parent, the school and an agent can all see — with an audit trail, not a lost email.',
-  },
-] as const
 
 const ROLES = [
   {
@@ -196,25 +179,10 @@ export function HomePage() {
         <Reveal>
           <p className="eyebrow text-gold-deep">How this works</p>
           <h2 id="how-heading" className="display-2 mt-3 max-w-2xl">
-            Three steps, and no enquiry leaves the building until it is saved
+            Five steps, and no enquiry leaves the building until it is saved
           </h2>
         </Reveal>
-        <ol className="mt-10 grid gap-px border border-sand bg-sand sm:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <Reveal as="li" key={step.title} delay={index * 0.06} className="bg-ivory p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-sm bg-navy text-ivory">
-                  <step.icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="font-heading text-sm font-bold text-sand-deep">
-                  0{index + 1}
-                </span>
-              </div>
-              <h3 className="display-3 mt-5">{step.title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{step.text}</p>
-            </Reveal>
-          ))}
-        </ol>
+        <JourneyStory />
       </section>
 
       {/* Browse by board */}

@@ -1,9 +1,11 @@
 import { Suspense, useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { PageMeta } from '@/components/layout/PageMeta'
 import { PageLoading } from '@/components/states'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { CompareBar } from '@/components/CompareBar'
+import { OpeningSequence } from '@/components/motion/OpeningSequence'
 import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 
@@ -50,7 +52,10 @@ export function SiteLayout() {
       >
         Skip to content
       </a>
+      <PageMeta />
       <ScrollToTop />
+      {/* Once per session, on the landing page only, and never with reduced motion. */}
+      {pathname === '/' ? <OpeningSequence /> : null}
       <DemoStrip />
       <SiteHeader />
       <main

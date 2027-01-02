@@ -87,10 +87,10 @@ export function validatePasswordConfirmation(password: string, confirmation: str
 /**
  * The URL Supabase sends people back to.
  *
- * The app currently routes with HashRouter, so the route goes after the `#`:
- * `…/?code=…` on the way back, with `#/reset-password` still intact behind it.
- * When the route moves to BrowserRouter this becomes `…/reset-password`, and the
- * Supabase redirect allow-list has to change with it.
+ * The app routes with BrowserRouter, so the route is a real path:
+ * `…/reset-password?code=…`, which is also the URL that has to be added to the
+ * Supabase redirect allow-list. PKCE keeps the code in the query string, so no
+ * hash is involved anywhere in the flow.
  *
  * `base` is a parameter so the two deployments (root on Vercel, subfolder on
  * Pages) can be tested without depending on the current build.
@@ -98,5 +98,6 @@ export function validatePasswordConfirmation(password: string, confirmation: str
 export function authRedirectUrl(hashPath: string, base: string = BASE_PATH): string {
   const origin = typeof window === 'undefined' ? '' : window.location.origin
   const route = hashPath.startsWith('/') ? hashPath : `/${hashPath}`
-  return `${origin}${base}#${route}`
+  const prefix = base.endsWith('/') ? base.slice(0, -1) : base
+  return `${origin}${prefix}${route}`
 }

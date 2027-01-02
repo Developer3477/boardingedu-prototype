@@ -154,7 +154,10 @@ export function SchoolProfilePage() {
             </ul>
           </div>
 
-          <div className="relative h-36 overflow-hidden border border-sand bg-ivory-deep lg:h-44">
+          <div
+            className="relative h-36 overflow-hidden border border-sand bg-ivory-deep lg:h-44"
+            style={{ viewTransitionName: `plate-${school.slug}` }}
+          >
             <Motif index={school.motif} />
             <p className="absolute bottom-3 left-4 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory">
               {school.city} · est. {school.foundedYear}
@@ -263,8 +266,8 @@ export function SchoolProfilePage() {
                 {school.admissionNote}
               </p>
               <p className="mt-4 text-xs leading-relaxed text-muted">
-                The enquiry form is not part of this phase. It arrives in Phase 3, saved to the
-                database with a permission model rather than sent as an email.
+                The enquiry is saved to the database with a permission model, not sent as an email:
+                only this school, the agent who referred you and the site administrator can read it.
               </p>
             </Section>
 

@@ -205,6 +205,20 @@
   }
 }
 
+/* The opening sequence: a gold rule that draws itself once, then leaves. */
+@keyframes be-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.opening-rule {
+  animation: be-rule 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Motion is decoration only; it must never be required to use the site. */
 @media (prefers-reduced-motion: reduce) {
   html {

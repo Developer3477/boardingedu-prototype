@@ -42,8 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <Button
               variant="outline"
               onClick={() => {
-                window.location.hash = '#/'
-                window.location.reload()
+                window.location.href = import.meta.env.BASE_URL
               }}
             >
               Go to the home page
