@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
 import { Motif } from '@/components/Motif'
+import { photoSrcSet, photoUrl } from '@/lib/media'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -154,15 +155,40 @@ export function SchoolProfilePage() {
             </ul>
           </div>
 
-          <div
-            className="relative h-36 overflow-hidden border border-sand bg-ivory-deep lg:h-44"
-            style={{ viewTransitionName: `plate-${school.slug}` }}
-          >
-            <Motif index={school.motif} />
-            <p className="absolute bottom-3 left-4 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory">
-              {school.city} · est. {school.foundedYear}
-            </p>
-          </div>
+          <figure>
+            <div
+              className="relative aspect-[3/2] w-full overflow-hidden border border-sand bg-ivory-deep"
+              style={{ viewTransitionName: `plate-${school.slug}` }}
+            >
+              {school.photo ? (
+                <img
+                  src={photoUrl(school.photo.stem, 1200)}
+                  srcSet={photoSrcSet(school.photo.stem)}
+                  sizes="(min-width: 1024px) 30rem, 92vw"
+                  width={1200}
+                  height={800}
+                  alt={school.photo.alt}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Motif index={school.motif} />
+              )}
+              <p className="absolute bottom-3 left-4 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory drop-shadow">
+                {school.city} · est. {school.foundedYear}
+              </p>
+            </div>
+            {/*
+              A visible caption, not just alt text. The photograph shows what a
+              campus of this kind looks like; it is not this school, and nobody
+              should have to inspect the accessibility tree to find that out.
+            */}
+            {school.photo ? (
+              <figcaption className="mt-2 text-xs leading-relaxed text-muted">
+                Illustrative photograph — not this school’s campus.
+              </figcaption>
+            ) : null}
+          </figure>
         </div>
       </header>
 

@@ -22,6 +22,21 @@ export const REGIONS = ['North', 'South', 'East', 'West'] as const
 
 export type Region = (typeof REGIONS)[number]
 
+/**
+ * A photograph for a listing.
+ *
+ * `alt` must begin with "Illustrative photograph" while the listing is fictional:
+ * the picture shows a place that looks like the school, not the school. Naming
+ * the actual subject ("...of a courtyard with sandstone arches") after that
+ * prefix is what makes it useful to a screen reader without implying more than
+ * the image can support.
+ */
+export interface SchoolPhoto {
+  /** File stem in `public/images/schools/`, without the `-640`/`-1200` suffix. */
+  stem: string
+  alt: string
+}
+
 export interface Highlight {
   title: string
   text: string
@@ -65,6 +80,8 @@ export interface School {
   keyDates: KeyDate[]
   /** Index of the abstract line motif drawn on cards and profile headers. */
   motif: 0 | 1 | 2 | 3 | 4
+  /** Illustrative photograph. Absent means the card falls back to its motif plate. */
+  photo?: SchoolPhoto
   isDemo: true
 }
 

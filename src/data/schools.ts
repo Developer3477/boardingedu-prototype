@@ -54,6 +54,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'February' },
     ],
     motif: 0,
+    photo: {
+      stem: 'kaveri-valley-international-school',
+      alt: 'Illustrative photograph of a low stone campus with deep verandas in a green valley, mountains behind',
+    },
     isDemo: true,
   },
   {
@@ -103,6 +107,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'March' },
     ],
     motif: 1,
+    photo: {
+      stem: 'ratanbagh-girls-school',
+      alt: 'Illustrative photograph of a sandstone courtyard with carved arches and patterned shadows',
+    },
     isDemo: true,
   },
   {
@@ -152,6 +160,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'January' },
     ],
     motif: 2,
+    photo: {
+      stem: 'northmoor-boys-academy',
+      alt: 'Illustrative photograph of a long stone school building with an arched colonnade under tall deodar trees',
+    },
     isDemo: true,
   },
   {
@@ -201,6 +213,10 @@ export const SCHOOLS: School[] = [
       { label: 'Confirmation', window: 'March, before the new session' },
     ],
     motif: 3,
+    photo: {
+      stem: 'sahyadri-ridge-school',
+      alt: 'Illustrative photograph of whitewashed classroom blocks stepping down a ridge above cloud',
+    },
     isDemo: true,
   },
   {
@@ -250,6 +266,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'March' },
     ],
     motif: 4,
+    photo: {
+      stem: 'brahmaputra-valley-school',
+      alt: 'Illustrative photograph of wide-roofed school buildings beside a wet green playing field and palms',
+    },
     isDemo: true,
   },
   {
@@ -299,6 +319,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'January' },
     ],
     motif: 0,
+    photo: {
+      stem: 'anvaya-forest-school',
+      alt: 'Illustrative photograph of timber school buildings among tall evergreen trees with a raised walkway',
+    },
     isDemo: true,
   },
   {
@@ -348,6 +372,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'April' },
     ],
     motif: 1,
+    photo: {
+      stem: 'sri-vedanta-vidyalaya',
+      alt: 'Illustrative photograph of whitewashed single-storey classrooms with a red-tiled veranda and palms',
+    },
     isDemo: true,
   },
   {
@@ -397,6 +425,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'February' },
     ],
     motif: 2,
+    photo: {
+      stem: 'marwar-heritage-school',
+      alt: 'Illustrative photograph of a honey-coloured sandstone school arcade facing a dusty courtyard',
+    },
     isDemo: true,
   },
   {
@@ -446,6 +478,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'March' },
     ],
     motif: 3,
+    photo: {
+      stem: 'nilgiri-lake-school',
+      alt: 'Illustrative photograph of stone school buildings on a slope above a misty hill lake',
+    },
     isDemo: true,
   },
   {
@@ -495,6 +531,10 @@ export const SCHOOLS: School[] = [
       { label: 'Offers released', window: 'February' },
     ],
     motif: 4,
+    photo: {
+      stem: 'eastwind-international-school',
+      alt: 'Illustrative photograph of a red-brick school building with shaded windows and a rain tree courtyard',
+    },
     isDemo: true,
   },
   {

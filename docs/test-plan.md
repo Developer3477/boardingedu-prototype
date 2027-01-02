@@ -24,7 +24,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **184 passed / 25 files**, 0 failed, 27 s |
+| Unit + component tests | `npx vitest run` | **189 passed / 26 files**, 0 failed, 26 s |
 | SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
@@ -38,7 +38,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 184 tests cover
+## 3. What the 189 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
