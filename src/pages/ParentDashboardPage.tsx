@@ -51,6 +51,7 @@ function ParentDashboard() {
       ) : null}
 
       {enquiries.length > 0 ? (
+        // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Tailwind's preflight removes list-style, and Safari then drops list semantics, so this role restores them for VoiceOver
         <ul role="list" className="space-y-4">
           {enquiries.map((enquiry) => (
             <li key={enquiry.id}>

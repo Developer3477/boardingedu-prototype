@@ -104,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase || !userId) {
+// eslint-disable-next-line react-hooks/set-state-in-effect -- the signed-out state has no profile, and the previous one must not linger
       setProfile(null)
       setProfileError(null)
       return

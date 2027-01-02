@@ -235,6 +235,7 @@ export function QuizPage() {
                   lists the facts that earned it points and the ones that cost it points.
                 </p>
               </div>
+              {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Tailwind's preflight removes list-style, and Safari then drops list semantics; this role restores them for VoiceOver. */}
               <ul role="list" className="mt-6 grid gap-3 sm:grid-cols-2">
                 {SCHOOLS.slice(0, 2).map((school) => (
                   <li key={school.slug} className="border border-sand bg-white p-4">
@@ -252,6 +253,7 @@ export function QuizPage() {
               </p>
             </div>
           ) : (
+            // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Tailwind's preflight removes list-style, and Safari then drops list semantics, so this role restores them for VoiceOver
             <ol role="list" className="mt-4 space-y-4">
               {results.map((result, index) => (
                 <li key={result.school.slug} className="border border-sand bg-white">

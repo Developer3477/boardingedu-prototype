@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SCHOOLS } from '@/data/schools'
-import { NON_AFFILIATION_NOTICE, SAMPLE_DATA_NOTICE } from '@/lib/constants'
+import { NON_AFFILIATION_NOTICE, SAMPLE_DATA_NOTICE, SITE_NAME } from '@/lib/constants'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 
 const BUILT = [
@@ -33,9 +33,10 @@ export function AboutPage() {
       <section className="border-b border-sand bg-white">
         <div className="wrap py-10 sm:py-14">
           <Badge variant="demo">Sample data</Badge>
-          <h1 className="display-1 mt-4 max-w-3xl">About BoardingEdu One</h1>
+          <h1 className="display-1 mt-4 max-w-3xl">About {SITE_NAME}</h1>
           <p className="lede mt-4 max-w-2xl text-muted">
-            Boarding-school discovery and admissions in one place: search on facts you can check,
+            Discover. Compare. Belong. Boarding-school discovery and admissions in one place: search
+            on facts you can check,
             put three schools side by side, and send one enquiry that a named person owns. What the
             site does with a family’s details is described below, in full.
           </p>
@@ -145,7 +146,7 @@ export function AboutPage() {
                   ['Motion', 'Motion, reduced-motion aware'],
                   ['Icons', 'Lucide'],
                   ['Backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
-                  ['Tests', 'Vitest (189 tests, 79 SQL access rules), Playwright in CI'],
+                  ['Tests', 'Vitest (205 tests, 79 SQL access rules), Playwright in CI'],
                   ['Delivery', 'Vercel (canonical) and a noindex GitHub Pages mirror'],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-sand pb-2 last:border-b-0 last:pb-0">

@@ -1,14 +1,19 @@
-# BoardingEdu One
+# Global Boardings
 
-A boarding-school discovery and admissions prototype, built as a Web Developer interview assignment.
-**Working name only** — not an official BoardingEdu product, and not affiliated with, endorsed by, or
-connected to BoardingEdu or any school mentioned here.
+**Discover. Compare. Belong.**
+
+A boarding-school discovery and admissions platform, built as a Web Developer interview assignment.
+The product name changed to Global Boardings in Stage 1 of the rebrand; the repository, the Vercel
+hostname, the Supabase project reference and every `VITE_*` variable kept their original names,
+because those are addresses rather than branding (see [docs/brand.md](./docs/brand.md)).
+
+Not affiliated with, endorsed by or connected to any school, school group or agency mentioned here.
 
 - **Canonical site:** https://boardingedu-prototype-five.vercel.app/ (Vercel, indexed, real rewrites)
 - **Mirror:** https://developer3477.github.io/boardingedu-prototype/ (noindex, kept live as a backup)
 - **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
-  [test plan](./docs/test-plan.md) · [deployment](./docs/deployment.md) ·
-  [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
+  [brand](./docs/brand.md) · [images](./docs/images.md) · [test plan](./docs/test-plan.md) ·
+  [deployment](./docs/deployment.md) · [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
 
 > **All school data in this repository is fictional.** Names, cities, fees, dates and facilities were
 > invented so the interface can be demonstrated without copying any real school. Every listing is
@@ -146,12 +151,13 @@ off. That is a supported state, not a broken one.
 | `npm test` | Vitest: unit and component tests |
 | `npm run test:e2e` | Playwright (needs `npx playwright install`) |
 | `npm run typecheck` | Strict TypeScript |
+| `npm run lint` | ESLint: React hooks, accessibility, and the runtime bug classes `tsc` cannot see |
 | `npm run verify:migrations` | The 79 SQL access rules in `pglite` |
 | `npm run seed:schools` | Regenerate `0004` from the TypeScript dataset |
 
 ## Test coverage so far
 
-`npx vitest run` → **189 passed / 26 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **205 passed / 29 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
@@ -202,7 +208,7 @@ canonical tags and the sitemap.
 https://developer3477.github.io/boardingedu-prototype/ is the noindex mirror of the same commit.
 
 **Workflow files:** both are running in the repository — [`ci.yml`](./docs/workflows/ci.yml) (typecheck,
-189 tests, 79 SQL rules, build, then Playwright on a desktop and a phone viewport) and
+205 tests, 79 SQL rules, lint, build, then Playwright in both motion modes) and
 [`deploy.yml`](./docs/workflows/deploy.yml) (Pages build and deploy). The copies under `docs/workflows/`
 are kept in step with the live files, minus their header comment; the CI and Deploy runs for the last
 merge into `main` both passed.

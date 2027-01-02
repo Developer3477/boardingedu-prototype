@@ -24,7 +24,8 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **189 passed / 26 files**, 0 failed, 26 s |
+| Unit + component tests | `npx vitest run` | **205 passed / 29 files**, 0 failed, 28 s |
+| Lint | `npm run lint` | **0 errors, 0 warnings** across `src`, `e2e`, `scripts` |
 | SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
@@ -38,7 +39,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 189 tests cover
+## 3. What the 205 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
@@ -164,3 +165,20 @@ place so the school, agent and admin boards are not empty:
 A phase is finished when: `tsc` is clean, `vitest` is green, `verify:migrations` is green (if SQL
 changed), `npm run build` succeeds, the changed routes were opened and used by hand, and the README
 describes the state honestly. Anything not done was reported as not done.
+
+## Both motion modes
+
+Playwright runs three projects, not two:
+
+| Project | Viewport | Motion | Files |
+|---|---|---|---|
+| `chromium` | Desktop Chrome | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts` |
+| `mobile` | Pixel 7 | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts` |
+| `motion-on` | Desktop Chrome | `no-preference` | `e2e/motion.spec.ts` only |
+
+The functional suite keeps reduced motion forced, which is what it was written for. `motion-on`
+re-walks the same journeys with the opening panel, page transitions, staggered reveals and FLIP moves
+live, and asserts three things that decoration must never break: content is visible while animations
+run, every interaction still completes, and no page scrolls sideways. If an animation ever blocks a
+click or leaves a region at opacity 0, `motion-on` fails while the reduced-motion projects still pass —
+which is exactly the bug that would otherwise ship.

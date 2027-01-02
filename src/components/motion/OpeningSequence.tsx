@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react'
+import { BrandMark } from '@/components/brand/BrandMark'
+import {
+  PRODUCT_NAME_FIRST,
+  PRODUCT_NAME_SECOND,
+  PRODUCT_TAGLINE,
+} from '@/lib/brand'
 import { useMotionEnabled } from '@/lib/motion'
 
 const SESSION_KEY = 'boardingedu-one:opening-shown:v1'
@@ -45,6 +51,7 @@ export function OpeningSequence() {
 
   useEffect(() => {
     if (reduceMotion || prefersReducedMotionNow() || alreadyShown()) {
+// eslint-disable-next-line react-hooks/set-state-in-effect -- deciding whether the overlay runs at all is the effect's purpose
       setPhase('done')
       return
     }
@@ -73,17 +80,26 @@ export function OpeningSequence() {
 
   if (phase !== 'playing') return null
 
+  // Tapping anywhere dismisses the panel. Keyboard users already have two ways
+  // out — Escape (bound on window above) and the Skip button below — so this
+  // handler is an extra for mouse and touch, not the only exit. Giving the
+  // overlay a tabIndex or an interactive role would add a focusable node, which
+  // the motion contract forbids, so the two rules are silenced for this element
+  // only, with the reason recorded here.
+  /* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
   return (
     <div
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-navy-deep px-6 text-ivory"
       data-testid="opening-sequence"
       onClick={() => setPhase('done')}
     >
-      <p className="eyebrow text-gold">Boarding school discovery</p>
+      <BrandMark className="size-16 text-ivory" />
 
-      <p className="mt-4 font-heading text-[2rem] font-extrabold leading-none tracking-[-0.02em] sm:text-[2.75rem]">
-        BoardingEdu
-        <span className="ml-3 align-middle eyebrow text-gold">One</span>
+      <p className="eyebrow mt-6 text-gold">{PRODUCT_TAGLINE}</p>
+
+      <p className="mt-4 font-heading text-[2rem] font-extrabold uppercase leading-none tracking-[0.08em] sm:text-[2.75rem]">
+        {PRODUCT_NAME_FIRST}
+        <span className="ml-3 text-gold">{PRODUCT_NAME_SECOND}</span>
       </p>
 
       <span
@@ -107,4 +123,5 @@ export function OpeningSequence() {
       </button>
     </div>
   )
+  /* eslint-enable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
 }

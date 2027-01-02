@@ -24,15 +24,34 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}${BASE}`,
     trace: 'on-first-retry',
-    // The site's animation layer is decoration and is switched off by this
-    // preference anyway, so the smoke suite reads pages instead of racing a
-    // 1.8s opening sequence. The motion itself is covered by
-    // components/motion/OpeningSequence.test.tsx and lib/viewTransition.test.ts.
-    reducedMotion: 'reduce',
   },
+  /**
+   * Both motion modes are exercised, in separate projects:
+   *
+   *  - `chromium` and `mobile` run the functional suite with reduced motion
+   *    forced. That predates the motion layer and keeps those specs about pages
+   *    rather than about decoration.
+   *  - `motion-on` runs the same journeys with animations enabled, including the
+   *    once-per-session opening panel. If an animation ever breaks navigation,
+   *    filtering, compare or the quiz, this project fails while the reduced-motion
+   *    ones still pass — which is the bug this project exists to catch.
+   */
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'chromium',
+      testIgnore: /motion\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
+    },
+    {
+      name: 'mobile',
+      testIgnore: /motion\.spec\.ts/,
+      use: { ...devices['Pixel 7'], reducedMotion: 'reduce' },
+    },
+    {
+      name: 'motion-on',
+      testMatch: /motion\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' },
+    },
   ],
   webServer: {
     command: `npm run dev -- --port ${PORT} --strictPort`,

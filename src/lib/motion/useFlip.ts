@@ -70,7 +70,6 @@ export function useFlipGrid(keys: readonly string[]) {
     }
     // `keySignature` is the dependency that matters: it changes exactly when the
     // visible list changes. `enabled` is read fresh on every pass.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keySignature, enabled])
 
   return containerRef

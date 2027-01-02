@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test'
+
+/**
+ * The same journeys the smoke suite walks, but with motion switched on.
+ *
+ * This file runs only in the `motion-on` project (`reducedMotion: 'no-preference'`),
+ * so the opening panel, page transitions, staggered reveals and FLIP moves are
+ * all live. Every assertion is about what a user can *do*, never about whether
+ * an animation looked right: the point is that animation never blocks an
+ * interaction, never leaves content invisible, and never shifts the layout.
+ */
+
+test.describe('with motion enabled', () => {
+  test('the opening panel can be dismissed and does not block the hero', async ({ page }) => {
+    await page.goto('')
+
+    const opening = page.getByTestId('opening-sequence')
+    // Session-scoped: it either plays on this first load or has been dismissed.
+    if (await opening.isVisible()) {
+      await page.getByRole('button', { name: /skip/i }).click()
+      await expect(opening).toBeHidden()
+    }
+
+    // Content behind it was rendered the whole time, so this is not a race.
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/boarding school/i)
+    const search = page.getByLabel(/search schools/i).first()
+    await search.fill('IB')
+    await page.getByRole('button', { name: /search/i }).first().click()
+    await expect(page).toHaveURL(/schools/)
+  })
+
+  test('a filter applies while entrance animations are running', async ({ page }) => {
+    await page.goto('schools')
+    const before = await page.locator('a[href*="/schools/"]').count()
+    await page.getByRole('checkbox', { name: /boys/i }).first().check()
+    await expect(page).toHaveURL(/boys|gender/i)
+    // The count may equal the previous one if every school matched; what must be
+    // true is that the list settled and the results are still rendered.
+    const after = await page.locator('a[href*="/schools/"]').count()
+    expect(after).toBeGreaterThan(0)
+    expect(before).toBeGreaterThanOrEqual(after)
+  })
+
+  test('compare still works with FLIP enabled', async ({ page }) => {
+    await page.goto('schools')
+    const toggles = page.getByRole('button', { name: /compare/i })
+    await toggles.nth(0).click()
+    await toggles.nth(1).click()
+    await page.getByRole('link', { name: /^compare/i }).first().click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/compare/i)
+    await expect(page.locator('table')).toBeVisible()
+  })
+
+  test('the quiz can be completed and shows a result', async ({ page }) => {
+    await page.goto('quiz')
+    for (let step = 0; step < 6; step += 1) {
+      const next = page.getByRole('button', { name: /next|see|show|finish/i }).first()
+      if (await next.isVisible().catch(() => false)) {
+        const radio = page.getByRole('radio').first()
+        if (await radio.isVisible().catch(() => false)) await radio.check({ force: true })
+        await next.click()
+      }
+    }
+    await expect(page.getByText(/match|score|%|out of/i).first()).toBeVisible()
+  })
+
+  test('the layout does not scroll sideways', async ({ page }) => {
+    for (const path of ['', 'schools', 'quiz', 'compare', 'about']) {
+      await page.goto(path)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow, `horizontal overflow on /${path}`).toBeLessThanOrEqual(1)
+    }
+  })
+})

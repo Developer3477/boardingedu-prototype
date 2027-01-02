@@ -92,6 +92,7 @@ export function ComparePage() {
     )
     if (!shared.length) return
     replaceAll(shared)
+// eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot acknowledgement that a shared link was applied
     setImported(shared.length)
   }, [searchParams, replaceAll])
 

@@ -45,7 +45,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-mist sm:flex-row sm:items-start sm:justify-between">
           <p className="max-w-xl">{NON_AFFILIATION_NOTICE}</p>
-          <p className="whitespace-nowrap">{SITE_NAME} · boarding school discovery for India</p>
+          <p className="whitespace-nowrap">{SITE_NAME} · boarding school discovery</p>
         </div>
       </div>
     </footer>

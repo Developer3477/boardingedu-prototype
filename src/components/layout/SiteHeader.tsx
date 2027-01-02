@@ -30,7 +30,7 @@ export function SiteHeader() {
       <div className="wrap flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
         <HomeWordmarkLink />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -76,7 +76,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden"
+                className="lg:hidden"
                 aria-label="Open menu"
                 aria-expanded={menuOpen}
               >

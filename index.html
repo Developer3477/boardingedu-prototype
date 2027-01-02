@@ -4,20 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <meta name="theme-color" content="#142B45" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%brand/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%brand/icon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <meta name="theme-color" content="#12263F" />
     <!-- seo:start — replaced per route by scripts/prerender.mjs -->
-    <title>BoardingEdu One — find a boarding school with fewer guesses</title>
+    <title>Global Boardings — find a boarding school with fewer guesses</title>
     <meta
       name="description"
-      content="Discover and compare boarding schools in India, then enquire in one place. Listings marked demo are fictional sample data."
+      content="Discover. Compare. Belong. Search and compare boarding schools on facts a family can check, then send one enquiry. Listings authored for this site are labelled as sample data."
     />
+    <meta property="og:site_name" content="Global Boardings" />
+    <meta property="og:image" content="%BASE_URL%brand/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- seo:end -->
   </head>
   <body>
     <div id="root"></div>
     <noscript>
       <p style="padding: 2rem; font-family: system-ui, sans-serif">
-        BoardingEdu One needs JavaScript to run. Please enable it and reload the page.
+        Global Boardings needs JavaScript to run. Please enable it and reload the page.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

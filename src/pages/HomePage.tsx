@@ -13,6 +13,7 @@ import { SplitHeading } from '@/components/motion/SplitHeading'
 import { TiltCard } from '@/components/motion/TiltCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PRODUCT_TAGLINE } from '@/lib/brand'
 import { SCHOOLS } from '@/data/schools'
 import { EMPTY_FILTERS, filtersToParams, type SchoolFilters } from '@/lib/filters'
 import { formatFeeRange } from '@/lib/format'
@@ -107,7 +108,7 @@ export function HomePage() {
           <div>
             <p className="eyebrow flex items-center gap-2 text-gold">
               <span className="inline-block h-px w-8 bg-gold" aria-hidden="true" />
-              Boarding school discovery · India
+              {PRODUCT_TAGLINE} · India
             </p>
             <SplitHeading
               className="display-1 mt-5 text-ivory"

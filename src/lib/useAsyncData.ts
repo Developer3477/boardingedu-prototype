@@ -30,13 +30,21 @@ export function useAsyncData<T>(
   const [lastLoadedAt, setLastLoadedAt] = useState<Date | null>(null)
   const [version, setVersion] = useState(0)
 
+  // The loader closure changes on every render; keep the newest one without
+  // writing a ref during the render phase (which React 19 treats as impure).
   const loadRef = useRef(load)
-  loadRef.current = load
+  useEffect(() => {
+    loadRef.current = load
+  }, [load])
 
   const reload = useCallback(() => setVersion((value) => value + 1), [])
 
   useEffect(() => {
     let alive = true
+    // A new key means new data, and the old data is no longer the answer. This
+    // is a deliberate synchronous reset, not a cascading render: it happens once
+    // per key change and the fetch below is what fills the state next.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate reset on key change
     setLoading(true)
 
     const run = async () => {
