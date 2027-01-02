@@ -187,13 +187,14 @@ src/
 Pages is already enabled for this repository with the **GitHub Actions** build type and `main` as the
 source branch.
 
-> **Known gap.** `.github/workflows/deploy.yml` currently has no `env:` block on its build step, so the
-> `VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY` repository variables — if they are set — are never passed to
-> `npm run build`. Until they are mapped, a production build has no Supabase configuration and the app
-> falls back to its static dataset, which is why the public site keeps working. Workflow files cannot be
-> pushed from this sandbox (its GitHub connection is a GitHub App without the `workflows` permission),
-> so this one edit has to be made in the GitHub web editor. `.github/workflows/ci.yml` is still missing
-> for the same reason.
+> **Variable names.** The build step maps the repository variables `VITE_SUPABASE_URL` and
+> `VITE_SUPABASE_ANON_KEY` into the build, so the app must read those two names exactly. `ANON_KEY` is
+> the publishable key — the only key that ever reaches the browser.
+>
+> **Two leftovers in `.github/`, both needing the web editor.** Workflow files cannot be pushed from the
+> sandbox this work is done in (its GitHub connection is a GitHub App without the `workflows`
+> permission): `.github/workflows/ci.yml` is still missing, and the misnamed
+> `.github/workflo.github/` folder still contains a stale copy of both files. Delete that folder.
 
 `.github/workflows/deploy.yml` runs on every push to `main` (and on manual dispatch):
 

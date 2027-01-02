@@ -78,7 +78,7 @@ its own dashboard.
 
 The public pages (`/`, `/schools`, `/schools/:slug`, `/compare`, `/about`) read
 `src/data/schools.ts` and never await a Supabase call. The Supabase client can be
-`null` — if `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` are missing, or the
+`null` — if `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are missing, or the
 project is paused or over quota — and the public site still renders, filters and
 compares. Only the signed-in dashboards need the database, and they show an
 error state instead of a blank screen.
