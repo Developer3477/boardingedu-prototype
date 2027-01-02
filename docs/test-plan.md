@@ -24,7 +24,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **305 passed / 40 files**, 0 failed |
+| Unit + component tests | `npx vitest run` | **330 passed / 41 files**, 0 failed |
 | Lint | `npm run lint` (local; CI job `ESLint` pending a paste — see `docs/workflows/ci.yml`) | **0 errors, 0 warnings** across `src`, `e2e`, `scripts` |
 | SQL access rules | `npm run verify:migrations` | **95 passed, 0 failed** — "Every access rule held." (seven files, `0001`–`0007`) |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
@@ -42,7 +42,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 305 tests cover
+## 3. What the 330 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
@@ -58,6 +58,7 @@ step that could not work on a clean checkout. That is fixed, and the step was re
 | Copy-link behaviour and clipboard fallback | `components/CopyLinkButton.test.tsx` | 3 |
 | Institute registration: field rules (website scheme, phone shape, message limit, the claim branch), the insert and its `submitted_by`, the refusal path, the signed-out page, the admin decision | `lib/instituteApplications.test.ts`, `pages/InstituteRegister.test.tsx`, `pages/InstituteRegisterSignedOut.test.tsx`, `pages/InstituteRequests.test.tsx` | 22 |
 | App shell, layout, not-found | `App.test.tsx`, others | 7 |
+| Deployed origin can serve every route: each route in `App.tsx` is prerendered or rewritten to `app.html`, no rewrite shadows a prerendered page, the prerender list has not drifted | `lib/deployRoutes.test.ts` | 25 |
 | Formatting helpers | `lib/format`, `pages/HomePage` | remaining |
 
 The SQL verifier is separate from Vitest: it spins up `pglite`, applies `0001`–`0007` in order, seeds

@@ -38,8 +38,10 @@ and the bands (strong ≥ 85, possible ≥ 60, stretch). Two rules:
 1. Add the page under `src/pages/`, and the route in `src/App.tsx` (`lazy()` for chunks).
 2. Public route? Add it to `PUBLIC_ROUTES` in `src/prerender/entry.tsx` **and** to the eager imports
    in `src/prerender/pages.ts`, then add a case in `metaForPath()`/`headTags()`.
-3. Private route? Make sure `metaForPath()` marks it `noindex` and that `vercel.json` has a rewrite
-   for it (or that a prerendered file exists).
+3. Session-dependent route? Make sure `metaForPath()` sets the right `noindex` value and that
+   `vercel.json` has a rewrite for it (or that a prerendered file exists). `npm test` fails on a
+   route with neither — `src/lib/deployRoutes.test.ts` walks `App.tsx` and checks `vercel.json`,
+   because the dev server answers every path and production does not.
 4. `npm run build`, then check `dist/<route>/index.html` has the right title.
 
 ### Change the database

@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
     { "source": "/app/(.*)", "destination": "/app.html" },
+    { "source": "/register-institute", "destination": "/app.html" },
     { "source": "/signin", "destination": "/app.html" },
     { "source": "/signup", "destination": "/app.html" },
     { "source": "/forgot-password", "destination": "/app.html" },
