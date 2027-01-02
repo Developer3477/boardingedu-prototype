@@ -33,6 +33,13 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 | `/forgot-password` | Sends a reset link. The wording is identical whether or not the address has an account. |
 | `/reset-password` | Chooses a new password after the emailed link; explains plainly when a link has expired. |
 | `/app` | Signed-in account page: your role, your name, phone and city (really saved), sign out. Requires a session. |
+| `/enquiry/:schoolSlug` | The enquiry form. Signed-in parents only — it carries a child's name, and the database refuses the insert from any other role. Shows the school's facts alongside. |
+| `/app/parent` | Parent dashboard: every enquiry they sent, with its status, refreshed every 20 seconds while open. |
+| `/app/parent/enquiries/:id` | One enquiry as a **visual timeline** of status changes and assignments. Internal staff notes are never sent to a parent by the database. |
+| `/app/school` | School lead board by status, with the single next step on each card, agent assignment and notes on the lead page. |
+| `/app/agent` | The leads a school has assigned to that agent, same board, status and notes, no reassignment. |
+| `/app/admin` | Every enquiry across every school, with counts by status. |
+| `/app/leads/:id` | One lead: status actions (forward only), agent picker (school/admin), internal notes, and the full timeline including notes. |
 | anything else | A real 404 page. |
 
 Also working:
@@ -49,8 +56,10 @@ Also working:
 
 Stated plainly, because a prototype that pretends otherwise is useless:
 
-- **No admission enquiry form and no role dashboards yet.** Phase 3–4. The role a database account has
-  already decides what it may read and write; the screens that use it come next.
+- **No "find my school" quiz, no shareable compare links, no motion or SEO work yet.** That is the
+  "Stand out and ship" phase.
+- **No agent recommendations.** The agent dashboard is real — assigned leads, status, notes — but the
+  rule-based matching and explained scores are Phase 4.
 - **No email template customisation.** Confirmation and reset emails use Supabase's default wording.
 - **The SQL migrations have not been run on the live Supabase project yet** — that is a manual step the
   project owner performs (instructions below). Until then the public directory still reads from a typed
@@ -70,7 +79,7 @@ Stated plainly, because a prototype that pretends otherwise is useless:
 
 ## Database (Phase 2)
 
-The whole schema is five SQL files in [`supabase/migrations/`](./supabase/migrations), written to be
+The whole schema is six SQL files in [`supabase/migrations/`](./supabase/migrations), written to be
 run by hand in the Supabase SQL Editor, in order:
 
 | File | What it creates |
@@ -80,6 +89,7 @@ run by hand in the Supabase SQL Editor, in order:
 | `0003_rls.sql` | grants and Row Level Security policies |
 | `0004_seed_schools.sql` | the 11 fictional demo schools, generated from `src/data/schools.ts` |
 | `0005_agent_lifecycle.sql` | deleting an agent account works and leaves an honest trail, a deactivated agent loses their leads, and a parent can follow their enquiry's status history but never read internal notes |
+| `0006_enquiry_queries.sql` | `list_enquiries()` and `enquiry_status_counts()` — the read models every dashboard uses, filtered through the same access rule as the policies |
 
 Step-by-step instructions, the four-role demo-account setup and the full permission table are in
 [`supabase/README.md`](./supabase/README.md). Nothing in this repository contains a password or a
@@ -185,7 +195,7 @@ project URL and publishable key, then restart `npm run dev`.
 
 ## Test coverage so far
 
-`npm test` currently runs 75 tests across eight files:
+`npm test` currently runs 94 tests across eleven files:
 
 - `src/lib/filters.test.ts` — query matching, fee-band overlap, AND/OR filter behaviour, grade
   coverage, sorting without mutation, URL round-trips, junk-parameter tolerance, filter counting.
@@ -207,9 +217,17 @@ project URL and publishable key, then restart `npm run dev`.
   before any request, the button is disabled and `aria-busy` while in flight, and a rejected sign-in
   shows a readable alert and leaves the form usable.
 
+- `src/types/enquiry.test.ts` — the status workflow: forward only, never reopens, never offers the
+  current status, and falls back safely on an unknown value from the database.
+- `src/components/enquiry/Timeline.test.tsx` — order, the from → to chips, who wrote a note, the empty
+  state, and a `<time>` element on every event.
+- `src/components/enquiry/LeadBoard.test.tsx` — one column per status in workflow order, each lead in
+  the right column, the empty column message, the single next step per card, the saving state, and a
+  link that is not nested inside a button.
+
 The database side has its own harness, outside `npm test` because PGlite is not a declared dependency:
-`node scripts/verify-migrations.mjs` runs all five migrations against Postgres 17 in WebAssembly and
-checks 68 access rules across six simulated accounts. See [`supabase/README.md`](./supabase/README.md).
+`node scripts/verify-migrations.mjs` runs all six migrations against Postgres 17 in WebAssembly and
+checks 79 access rules across seven simulated accounts. See [`supabase/README.md`](./supabase/README.md).
 
 The tests have already earned their keep:
 
@@ -296,8 +314,8 @@ header, because the preview is proxied.
 | 0 | Plan: pages, tables, permissions, risks | Done — [PLAN.md](./PLAN.md) |
 | 1 | Public site with demo data, deployed | Done |
 | 2 | Supabase schema, auth (PKCE), roles, RLS | Done — SQL verified against Postgres 17; migrations still to be run on the hosted project |
-| 3 | Enquiry saved to the database, parent/school/admin dashboards | Not started |
-| 4 | Agent dashboard and explained rule-based recommendations | Not started |
+| 3 | Enquiry saved to the database, parent/school/admin dashboards | Done — needs your `0006` run |
+| 4 | Agent dashboard and explained rule-based recommendations | Agent dashboard done; recommendations next |
 | 5 | Playwright, security review, README, 5-minute demo script | Not started |
 
 Security posture for Phases 2–5, decided up front (see PLAN.md §4–5): RLS is the permission system,

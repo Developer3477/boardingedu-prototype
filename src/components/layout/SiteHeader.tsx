@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogClose, DialogTrigger } from '@/components/ui/dialog'
 import { useAuth } from '@/lib/auth'
+import { roleHome } from '@/lib/roleRoutes'
 import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 import { HomeWordmarkLink } from '@/components/layout/Wordmark'
@@ -19,7 +20,8 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { slugs } = useCompare()
   // 'loading' renders nothing so the header does not flicker between states.
-  const { status } = useAuth()
+  const { status, profile } = useAuth()
+  const dashboardHref = roleHome(profile?.role)
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand bg-ivory">
@@ -51,7 +53,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           {status === 'signed-in' ? (
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link to="/app">Your account</Link>
+              <Link to={dashboardHref}>Dashboard</Link>
             </Button>
           ) : status === 'signed-out' ? (
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
@@ -100,11 +102,18 @@ export function SiteHeader() {
                   </DialogClose>
                 </Button>
                 {status === 'signed-in' ? (
-                  <Button asChild variant="outline" className="w-full">
-                    <DialogClose asChild>
-                      <Link to="/app">Your account</Link>
-                    </DialogClose>
-                  </Button>
+                  <>
+                    <Button asChild variant="outline" className="w-full">
+                      <DialogClose asChild>
+                        <Link to={dashboardHref}>Dashboard</Link>
+                      </DialogClose>
+                    </Button>
+                    <Button asChild variant="ghost" className="w-full">
+                      <DialogClose asChild>
+                        <Link to="/app">Account details</Link>
+                      </DialogClose>
+                    </Button>
+                  </>
                 ) : status === 'signed-out' ? (
                   <>
                     <Button asChild variant="outline" className="w-full">

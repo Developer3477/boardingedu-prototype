@@ -41,6 +41,29 @@ const ResetPasswordPage = lazy(() =>
 const AccountPage = lazy(() =>
   import('@/pages/AccountPage').then((module) => ({ default: module.AccountPage })),
 )
+const EnquiryPage = lazy(() =>
+  import('@/pages/EnquiryPage').then((module) => ({ default: module.EnquiryPage })),
+)
+const ParentDashboardPage = lazy(() =>
+  import('@/pages/ParentDashboardPage').then((module) => ({ default: module.ParentDashboardPage })),
+)
+const ParentEnquiryPage = lazy(() =>
+  import('@/pages/ParentEnquiryPage').then((module) => ({ default: module.ParentEnquiryPage })),
+)
+const LeadDetailPage = lazy(() =>
+  import('@/pages/LeadDetailPage').then((module) => ({ default: module.LeadDetailPage })),
+)
+// The three board dashboards share one component; each is a thin role gate.
+const dashboards = () => import('@/pages/dashboards')
+const SchoolDashboardPage = lazy(() =>
+  dashboards().then((module) => ({ default: module.SchoolDashboardPage })),
+)
+const AgentDashboardPage = lazy(() =>
+  dashboards().then((module) => ({ default: module.AgentDashboardPage })),
+)
+const AdminDashboardPage = lazy(() =>
+  dashboards().then((module) => ({ default: module.AdminDashboardPage })),
+)
 
 /**
  * HashRouter is deliberate: GitHub Pages serves static files with no rewrite
@@ -75,6 +98,16 @@ export function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="app/parent" element={<ParentDashboardPage />} />
+                <Route path="app/parent/enquiries/:id" element={<ParentEnquiryPage />} />
+                <Route path="app/school" element={<SchoolDashboardPage />} />
+                <Route path="app/agent" element={<AgentDashboardPage />} />
+                <Route path="app/admin" element={<AdminDashboardPage />} />
+                {/* One lead page for school staff, agents and admins: the role gate
+                    is inside the page, and the database decides what it returns. */}
+                <Route path="app/leads/:id" element={<LeadDetailPage />} />
+
+                <Route path="enquiry/:schoolSlug" element={<EnquiryPage />} />
 
                 <Route path="*" element={<NotFoundPage />} />
               </Route>

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PageLoading } from '@/components/states'
 import { ROLE_LABELS, useAuth } from '@/lib/auth'
+import { ROLE_AREA_LABEL, roleHome } from '@/lib/roleRoutes'
 import { describeAuthError } from '@/lib/authMessages'
 import { supabase } from '@/lib/supabase'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
@@ -182,6 +183,9 @@ export function AccountPage() {
             directory stays exactly as it was.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild variant="primary" size="sm">
+              <Link to={roleHome(profile.role)}>Go to {ROLE_AREA_LABEL[profile.role]}</Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link to="/schools">Browse schools</Link>
             </Button>
