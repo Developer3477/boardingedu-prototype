@@ -194,6 +194,8 @@ test('reduced motion stops the loop and still leaves the content in place', asyn
   // This project runs with `reducedMotion: 'reduce'`, which is the visitor's
   // own setting — the harder of the two off switches to honour, because it can
   // not be caught at build time.
+  await page.setViewportSize({ width: 390, height: 844 })
+
   for (const path of ['', 'schools', 'quiz', 'compare']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -209,11 +211,14 @@ test('reduced motion stops the loop and still leaves the content in place', asyn
         .map((animation) => (animation as CSSAnimation).animationName ?? 'unnamed')
 
       // A faint decorative overlay is fine; a headline stuck part-way through a
-      // fade is not. These are the elements a visitor actually reads.
+      // fade is not. These are the elements a visitor actually reads. A disabled
+      // control is dimmed on purpose, so it is not mid-fade and is skipped.
       const faint = [...document.querySelectorAll<HTMLElement>('h1, h2, main a[href], main button')]
         .filter((element) => {
           const rect = element.getBoundingClientRect()
           if (rect.width === 0 || rect.height === 0) return false
+          if (element.matches(':disabled, [aria-disabled="true"]')) return false
+          if (element.closest('[aria-hidden="true"]')) return false
           return Number.parseFloat(getComputedStyle(element).opacity) < 0.99
         })
         .map((element) => `${element.tagName.toLowerCase()} ${(element.textContent ?? '').trim().slice(0, 30)}`)
