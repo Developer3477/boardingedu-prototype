@@ -39,7 +39,7 @@ this report) is what you are reading. What has *not* been verified is listed, wi
 | `/` | Editorial home page, opening sequence (once per session, skippable), search entry, scroll-driven admission journey, board shortcuts, sample schools, role overview. |
 | `/schools` | Search and filter 11 fictional schools by board, boarding type, gender, state, annual fee band, classes offered and scholarships, sorted by fee, name or year founded. Filters live in the URL. |
 | `/schools/:slug` | Full profile: fees, grades, boards, campus life, facilities, admissions note, key dates, location, plus a working **Send an enquiry** button. |
-| `/quiz` | *Find my school*: five questions, every school scored on the same rules, each result listing the facts that earned it points and the ones that cost it. Answers live in the URL. |
+| `/quiz` | *Find my school* (“Get matched free”): class, boarding, fee ceiling, board, school type, state and class size, plus four priorities — every school scored on the same rules, each result listing the facts that earned it points and the ones that cost it. Answers live in the URL; the results carry a photograph, a compare toggle and a direct enquiry link, and the top three can be sent to the compare table in one click. |
 | `/compare` | Up to three schools in one table, a sticky header, no sideways scrolling at 320px, and a shareable link that reopens the same comparison. |
 | `/about` | What this is, what works, what does not, privacy, stack. |
 | anything else | A real 404 page. |
@@ -163,7 +163,7 @@ off. That is a supported state, not a broken one.
 
 ## Test coverage so far
 
-`npx vitest run` → **282 passed / 38 files**, 0 failed. `npm run verify:migrations` → **95 passed, 0
+`npx vitest run` → **304 passed / 40 files**, 0 failed. `npm run verify:migrations` → **95 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
@@ -173,6 +173,7 @@ failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` 
 | Rule-based matching and quiz URL round-trip | `src/lib/match.test.ts`, `src/lib/matchUrl.test.ts` |
 | Quiz page behaviour | `src/pages/QuizPage.test.tsx` |
 | Enquiry types, status workflow, timeline, lead board | `src/types/enquiry.test.ts`, `src/components/enquiry/*.test.tsx` |
+| Matching page: the plate (photograph, 404 fallback, no-photograph fallback), the photograph files themselves, the new state and class-size answers, the URL round-trip, and the results actions | `src/components/SchoolPlate.test.tsx`, `src/lib/media.test.ts`, `src/lib/match.test.ts`, `src/lib/matchUrl.test.ts`, `src/pages/QuizPage.test.tsx` |
 | Institute registration: field rules, the insert, the claim branch, the admin decision, the signed-out state | `src/lib/instituteApplications.test.ts`, `src/pages/InstituteRegister*.test.tsx`, `src/pages/InstituteRequests.test.tsx` |
 | Auth messages, redirect URLs, form states, "no Supabase" states | `src/lib/authMessages.test.ts`, `src/pages/SignInSubmit.test.tsx`, `src/pages/Accounts.test.tsx` |
 | SEO: unique titles, canonicals, noindex, escaping, no rating claims | `src/lib/seo.test.ts` |

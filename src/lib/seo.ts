@@ -100,7 +100,7 @@ export function metaForPath(pathname: string): PageMeta {
     return {
       title: `Find my school — ${SITE_NAME}`,
       description:
-        'Answer five questions and see every school scored against your answers, with the arithmetic shown. No ratings, no sponsored placement, and the answers stay in the URL rather than an account.',
+        'Answer a few questions — class, boarding type, fee ceiling, board, state, class size — and see every school scored against them, with the arithmetic shown. No ratings, no sponsored placement, and the answers stay in the URL rather than an account.',
       path,
       noindex: false,
     }

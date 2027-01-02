@@ -24,7 +24,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **282 passed / 38 files**, 0 failed |
+| Unit + component tests | `npx vitest run` | **304 passed / 40 files**, 0 failed |
 | Lint | `npm run lint` (local; CI job `ESLint` pending a paste — see `docs/workflows/ci.yml`) | **0 errors, 0 warnings** across `src`, `e2e`, `scripts` |
 | SQL access rules | `npm run verify:migrations` | **95 passed, 0 failed** — "Every access rule held." (seven files, `0001`–`0007`) |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
@@ -42,14 +42,15 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 282 tests cover
+## 3. What the 304 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
 | Filtering, sorting, URL round-trip, "remove the filter that costs results" | `lib/filters.test.ts`, `pages/SchoolsPage.test.tsx` | 18 |
 | Compare list, storage, share links, shared-link seeding, layout of three schools | `lib/compare.test.ts`, `pages/SchoolProfileCompare.test.tsx` | 26 |
-| Rule-based matching (weights, bands, misses) and quiz URL round-trip | `lib/match.test.ts`, `lib/matchUrl.test.ts` | 23 |
-| Quiz page behaviour (empty state, scoring, junk links, priorities) | `pages/QuizPage.test.tsx` | 6 |
+| Rule-based matching (weights, bands, misses, the state and class-size answers) and quiz URL round-trip | `lib/match.test.ts`, `lib/matchUrl.test.ts` | 29 |
+| Quiz page behaviour (empty state, scoring, junk links, priorities, the new answers, the strong-only filter, compare-the-top-three, the answer chips, the jump links) | `pages/QuizPage.test.tsx` | 12 |
+| School photographs: the generated files exist at both sizes and really are 3:2, no orphans, URLs respect the deploy base; the plate falls back to the drawn motif when a file 404s or a listing has none | `lib/media.test.ts`, `components/SchoolPlate.test.tsx` | 9 |
 | Enquiry types, status workflow helpers, timeline and lead board | `types/enquiry.test.ts`, `components/enquiry/*.test.tsx` | 15 |
 | Auth messaging, redirect URLs, sign-in form states | `lib/authMessages.test.ts`, `pages/SignInSubmit.test.tsx`, `pages/Accounts.test.tsx` | 18 |
 | SEO: per-route titles, canonicals, noindex, escaping, no rating claims | `lib/seo.test.ts` | 12 |

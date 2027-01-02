@@ -2,10 +2,9 @@ import { ArrowRight } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
-import { Motif } from '@/components/Motif'
+import { SchoolPlate } from '@/components/SchoolPlate'
 import { Badge } from '@/components/ui/badge'
 import { formatClassRange, formatFeeRange } from '@/lib/format'
-import { photoSrcSet, photoUrl } from '@/lib/media'
 import { useMotionEnabled } from '@/lib/motion'
 import { isPlainLeftClick, plateTransitionName, withViewTransition } from '@/lib/viewTransition'
 import { cn } from '@/lib/utils'
@@ -38,27 +37,9 @@ export function SchoolCard({ school, className }: { school: School; className?: 
         className="relative aspect-[3/2] w-full overflow-hidden border-b border-sand bg-ivory-deep"
         style={{ viewTransitionName: plateTransitionName(school.slug) }}
       >
-        {school.photo ? (
-          /*
-            Everything that can shift layout is fixed before the file arrives:
-            the box is 3:2, the image fills it with `object-cover`, and the
-            width/height attributes match the real 3:2 file. Lazy, because on a
-            phone the tenth card is 4,000px below the fold.
-          */
-          <img
-            src={photoUrl(school.photo.stem, 640)}
-            srcSet={photoSrcSet(school.photo.stem)}
-            sizes="(min-width: 640px) 45vw, 92vw"
-            width={640}
-            height={427}
-            alt={school.photo.alt}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <Motif index={school.motif} />
-        )}
+        {/* The box is 3:2 and the plate reserves it, so nothing shifts while the
+            file arrives; a missing photograph falls back to the drawn motif. */}
+        <SchoolPlate school={school} sizes="(min-width: 640px) 45vw, 92vw" />
         <Badge variant="demo" className="absolute right-3 top-3 bg-chip">
           Demo data
         </Badge>

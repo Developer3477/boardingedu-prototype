@@ -2,9 +2,8 @@ import { ArrowLeft, ArrowRight, MapPin, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
-import { Motif } from '@/components/Motif'
+import { SchoolPlate } from '@/components/SchoolPlate'
 import { CampusOrbit } from '@/components/motion/CampusOrbit'
-import { photoSrcSet, photoUrl } from '@/lib/media'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -161,20 +160,12 @@ export function SchoolProfilePage() {
               className="relative aspect-[3/2] w-full overflow-hidden border border-sand bg-ivory-deep"
               style={{ viewTransitionName: `plate-${school.slug}` }}
             >
-              {school.photo ? (
-                <img
-                  src={photoUrl(school.photo.stem, 1200)}
-                  srcSet={photoSrcSet(school.photo.stem)}
-                  sizes="(min-width: 1024px) 30rem, 92vw"
-                  width={1200}
-                  height={800}
-                  alt={school.photo.alt}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Motif index={school.motif} />
-              )}
+              <SchoolPlate
+                school={school}
+                width={1200}
+                sizes="(min-width: 1024px) 30rem, 92vw"
+                eager
+              />
               <p className="absolute bottom-3 left-4 rounded-sm bg-navy/70 px-2 py-1 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory">
                 {school.city} · est. {school.foundedYear}
               </p>

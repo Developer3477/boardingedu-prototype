@@ -20,8 +20,23 @@ export interface MatchAnswers {
   feeCeiling: number | null
   board: Board | 'any'
   gender: School['gender'] | 'either'
+  /** A state the family would move to, exactly as the dataset spells it. */
+  state: string | null
+  /** Ceiling on a school's maximum class size, or null for no opinion. */
+  maxClassSize: number | null
   priorities: Priority[]
 }
+
+/**
+ * The states the demo dataset actually contains, derived rather than typed out,
+ * so the options can never drift from the listings.
+ */
+export const MATCH_STATES: string[] = [...new Set(SCHOOLS.map((school) => school.state))].sort(
+  (a, b) => a.localeCompare(b),
+)
+
+/** Class-size ceilings offered in the quiz. Each one is a real ceiling, not a band. */
+export const CLASS_SIZE_CEILINGS = [20, 25, 30] as const
 
 export const PRIORITIES = ['scholarships', 'small-classes', 'languages', 'airport'] as const
 export type Priority = (typeof PRIORITIES)[number]
@@ -60,6 +75,8 @@ export const EMPTY_ANSWERS: MatchAnswers = {
   feeCeiling: null,
   board: 'any',
   gender: 'either',
+  state: null,
+  maxClassSize: null,
   priorities: [],
 }
 
@@ -69,6 +86,8 @@ const WEIGHT = {
   fee: 25,
   board: 15,
   gender: 10,
+  state: 15,
+  classSize: 12,
   priority: 8,
 } as const
 
@@ -136,6 +155,28 @@ export function scoreSchool(school: School, answers: MatchAnswers): MatchResult 
       label: answers.gender === 'Co-educational' ? 'Co-educational' : answers.gender,
       detail: school.gender,
       weight: WEIGHT.gender,
+      met,
+    })
+  }
+
+  if (answers.state !== null) {
+    const met = school.state === answers.state
+    factors.push({
+      id: 'state',
+      label: `In ${answers.state}`,
+      detail: `${school.city}, ${school.state}`,
+      weight: WEIGHT.state,
+      met,
+    })
+  }
+
+  if (answers.maxClassSize !== null) {
+    const met = school.maxClassSize <= answers.maxClassSize
+    factors.push({
+      id: 'class-size',
+      label: `At most ${answers.maxClassSize} per class`,
+      detail: `Maximum ${school.maxClassSize} students`,
+      weight: WEIGHT.classSize,
       met,
     })
   }
@@ -218,6 +259,8 @@ export function hasAnswers(answers: MatchAnswers): boolean {
     answers.feeCeiling !== null ||
     answers.board !== 'any' ||
     answers.gender !== 'either' ||
+    answers.state !== null ||
+    answers.maxClassSize !== null ||
     answers.priorities.length > 0
   )
 }

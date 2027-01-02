@@ -1,4 +1,11 @@
-import { EMPTY_ANSWERS, PRIORITIES, type MatchAnswers, type Priority } from '@/lib/match'
+import {
+  CLASS_SIZE_CEILINGS,
+  EMPTY_ANSWERS,
+  MATCH_STATES,
+  PRIORITIES,
+  type MatchAnswers,
+  type Priority,
+} from '@/lib/match'
 import { BOARDS, type Board, type BoardingType, type Gender } from '@/types/school'
 
 /**
@@ -43,6 +50,8 @@ export function answersToParams(answers: MatchAnswers): URLSearchParams {
   if (answers.feeCeiling !== null) params.set('fee', String(answers.feeCeiling))
   if (answers.board !== 'any') params.set('board', answers.board)
   if (answers.gender !== 'either') params.set('gender', SLUG_FROM_GENDER[answers.gender])
+  if (answers.state !== null) params.set('state', answers.state)
+  if (answers.maxClassSize !== null) params.set('classSize', String(answers.maxClassSize))
   if (answers.priorities.length) params.set('priorities', answers.priorities.join(','))
   return params
 }
@@ -52,6 +61,8 @@ export function answersFromParams(params: URLSearchParams): MatchAnswers {
   const gender = params.get('gender')
   const board = params.get('board')
   const fee = params.get('fee')
+  const state = params.get('state')
+  const classSize = params.get('classSize')
 
   const priorities = (params.get('priorities') ?? '')
     .split(',')
@@ -64,6 +75,13 @@ export function answersFromParams(params: URLSearchParams): MatchAnswers {
     feeCeiling: fee && /^\d+$/.test(fee) ? Number(fee) : null,
     board: board && (BOARDS as readonly string[]).includes(board) ? (board as Board) : 'any',
     gender: gender && GENDER_FROM_SLUG[gender] ? GENDER_FROM_SLUG[gender]! : 'either',
+    // A state that is not in the dataset is dropped rather than scored: an
+    // unknown value in a shared link must not silently change every result.
+    state: state && MATCH_STATES.includes(state) ? state : null,
+    maxClassSize:
+      classSize && (CLASS_SIZE_CEILINGS as readonly number[]).includes(Number(classSize))
+        ? Number(classSize)
+        : null,
     priorities: [...new Set(priorities)],
   }
 }

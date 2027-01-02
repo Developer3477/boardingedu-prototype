@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { SCHOOLS } from '@/data/schools'
 import {
+  CLASS_SIZE_CEILINGS,
   EMPTY_ANSWERS,
+  MATCH_STATES,
   PRIORITIES,
   hasAnswers,
   matchSchools,
@@ -29,6 +31,8 @@ describe('scoreSchool', () => {
       feeCeiling: school.annualFeeMax,
       board: school.boards[0]!,
       gender: school.gender,
+      state: school.state,
+      maxClassSize: school.maxClassSize,
       priorities: ['scholarships'],
     }
     const result = scoreSchool(school, answers)
@@ -146,5 +150,51 @@ describe('hasAnswers', () => {
     expect(hasAnswers(EMPTY_ANSWERS)).toBe(false)
     expect(hasAnswers({ ...EMPTY_ANSWERS, entryClass: 6 })).toBe(true)
     expect(hasAnswers({ ...EMPTY_ANSWERS, priorities: [PRIORITIES[0]!] })).toBe(true)
+  })
+})
+
+describe('the state and class-size answers', () => {
+  it('offers only states that a listing actually has', () => {
+    expect(MATCH_STATES.length).toBeGreaterThan(1)
+    for (const state of MATCH_STATES) {
+      expect(SCHOOLS.some((school) => school.state === state), state).toBe(true)
+    }
+    expect(new Set(MATCH_STATES).size).toBe(MATCH_STATES.length)
+    expect(MATCH_STATES).toEqual([...MATCH_STATES].sort((a, b) => a.localeCompare(b)))
+  })
+
+  it('scores the state as met only in that state, and says where the school is either way', () => {
+    const state = MATCH_STATES[0]!
+    const inside = SCHOOLS.find((school) => school.state === state)!
+    const outside = SCHOOLS.find((school) => school.state !== state)!
+
+    const hit = scoreSchool(inside, { ...EMPTY_ANSWERS, state }).factors.find((f) => f.id === 'state')
+    const miss = scoreSchool(outside, { ...EMPTY_ANSWERS, state }).factors.find((f) => f.id === 'state')
+
+    expect(hit?.met).toBe(true)
+    expect(hit?.detail).toContain(inside.city)
+    expect(miss?.met).toBe(false)
+    expect(miss?.detail).toContain(outside.state)
+    expect(miss?.weight).toBe(hit?.weight)
+  })
+
+  it('treats the class-size answer as a ceiling on the largest class, not a target', () => {
+    const ceiling = CLASS_SIZE_CEILINGS[1]!
+    const small = SCHOOLS.reduce((a, b) => (a.maxClassSize <= b.maxClassSize ? a : b))
+    const large = SCHOOLS.reduce((a, b) => (a.maxClassSize >= b.maxClassSize ? a : b))
+
+    const smallFactor = scoreSchool(small, { ...EMPTY_ANSWERS, maxClassSize: small.maxClassSize })
+      .factors.find((factor) => factor.id === 'class-size')
+    expect(smallFactor?.met).toBe(true)
+    expect(smallFactor?.detail).toContain(String(small.maxClassSize))
+
+    const largeFactor = scoreSchool(large, { ...EMPTY_ANSWERS, maxClassSize: ceiling })
+      .factors.find((factor) => factor.id === 'class-size')
+    expect(largeFactor?.met).toBe(large.maxClassSize <= ceiling)
+  })
+
+  it('counts both new answers as answers, so the list appears', () => {
+    expect(hasAnswers({ ...EMPTY_ANSWERS, state: MATCH_STATES[0]! })).toBe(true)
+    expect(hasAnswers({ ...EMPTY_ANSWERS, maxClassSize: CLASS_SIZE_CEILINGS[0]! })).toBe(true)
   })
 })

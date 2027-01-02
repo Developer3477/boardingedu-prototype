@@ -1,4 +1,4 @@
-import { photoSrcSet, photoUrl } from '@/lib/media'
+import { SchoolPlate } from '@/components/SchoolPlate'
 import type { School } from '@/types/school'
 import { cn } from '@/lib/utils'
 
@@ -42,19 +42,11 @@ export function MixedMediaStrip({
 
       {/* plane 2: the photograph */}
       <div className="relative aspect-[4/3] overflow-hidden rounded-sm border border-sand bg-ivory-deep shadow-card">
-        {school.photo ? (
-          <img
-            src={photoUrl(school.photo.stem, 640)}
-            srcSet={photoSrcSet(school.photo.stem)}
-            sizes="(min-width: 1024px) 42vw, 92vw"
-            width={640}
-            height={427}
-            alt={school.photo.alt}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-          />
-        ) : null}
+        <SchoolPlate
+          school={school}
+          sizes="(min-width: 1024px) 42vw, 92vw"
+          className="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
         <span
           aria-hidden="true"
           className="absolute -top-2 left-6 h-5 w-24 -rotate-3 bg-gold/80"
