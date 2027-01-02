@@ -33,6 +33,10 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # The mirror is built under the repo sub-path and kept out of search.
+          VITE_BASE_PATH: /boardingedu-prototype/
+          VITE_NOINDEX: '1'
+          VITE_SITE_ORIGIN: ${{ vars.VITE_SITE_ORIGIN }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
