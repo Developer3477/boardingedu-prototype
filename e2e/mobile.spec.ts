@@ -123,9 +123,19 @@ test('the filter drawer opens on a phone and applies a filter', async ({ page })
   expect(box.width).toBeLessThanOrEqual(390)
   expect(box.height).toBeLessThanOrEqual(844)
 
+  // Filters apply live while the drawer is open, and the drawer's own button
+  // carries the count — that is the confirmation, not a closed dialog.
   await dialog.getByRole('checkbox').first().click()
   await expect(page).toHaveURL(/gender=|board=|boarding=/)
+
+  const apply = dialog.getByRole('button', { name: /show \d+ schools?/i })
+  await expect(apply).toBeVisible()
+  await apply.click()
+  await expect(dialog).toBeHidden()
+
+  // The heading is only reachable again once the modal stops hiding the page.
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByTestId('result-count')).toBeVisible()
 })
 
 test('every control a thumb has to hit is at least 24px, at 390px wide', async ({ page }) => {
