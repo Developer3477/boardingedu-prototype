@@ -20,6 +20,7 @@ export function SiteFooter() {
                 { to: '/quiz', label: 'Find my school quiz' },
                 { to: '/compare', label: 'Compare schools' },
                 { to: '/about', label: 'About' },
+                { to: '/register-institute', label: 'Register your institute' },
               ].map((item) => (
                 <li key={item.to}>
                   <Link

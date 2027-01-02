@@ -54,7 +54,9 @@ this report) is what you are reading. What has *not* been verified is listed, wi
 | `/app/parent`, `/app/parent/enquiries/:id` | A parent's own enquiries with status, plus one enquiry as a timeline of status changes. Staff notes are never sent to a parent by the database. |
 | `/app/school` | Lead board by status for that school, with the next step on each card, agent assignment and notes. |
 | `/app/agent` | The leads assigned to that agent, with status changes and notes (no reassignment), plus a link to the quiz to score schools for a family. |
-| `/app/admin` | Every enquiry, counts by status, read-only. |
+| `/app/admin` | Every enquiry, counts by status, read-only, plus the link to the institute queue. |
+| `/app/admin/institutes` | Institute registration requests: contact details, the decision (`new` → `reviewing` → `approved`/`declined`) and the note the school reads back. Approval records a decision; it creates no account. |
+| `/register-institute` | A school office asks to be listed, or to claim a listing. Signed in only; the request is reviewed by a person. See [`docs/institute-registration.md`](./docs/institute-registration.md). |
 | `/app/leads/:id` | One lead: forward-only status actions, agent picker (school/admin), internal notes, full timeline. |
 
 ### Cross-cutting
@@ -80,7 +82,7 @@ Stated plainly, because a prototype that pretends otherwise is useless:
 
 - **No browser session has been driven through `/signin` → `/app/*`.** The build sandbox has no
   browser and no route to Supabase, so the UI half of the signed-in flow is unproven. The database
-  half is not: `0001`–`0006` are applied to the hosted project, and the policies were exercised
+  half is not: `0001`–`0007` are applied to the hosted project, and the policies were exercised
   there by impersonating each role (see [test plan](./docs/test-plan.md) §6). What is left is
   somebody typing the demo password into the real form.
 - **Playwright runs in CI, not on this machine.** The sandbox cannot download browsers
@@ -98,7 +100,7 @@ Stated plainly, because a prototype that pretends otherwise is useless:
 
 ## Database
 
-Six SQL files in [`supabase/migrations/`](./supabase/migrations), run by hand in the Supabase SQL
+Seven SQL files in [`supabase/migrations/`](./supabase/migrations), run by hand in the Supabase SQL
 Editor, in order:
 
 | File | What it creates |
@@ -109,6 +111,7 @@ Editor, in order:
 | `0004_seed_schools.sql` | the 11 fictional demo schools, generated from `src/data/schools.ts` |
 | `0005_agent_lifecycle.sql` | deleting an agent account works and leaves an honest trail; a deactivated agent loses their leads; a parent can follow their enquiry's status history but never read internal notes |
 | `0006_enquiry_queries.sql` | `list_enquiries()` and `enquiry_status_counts()` — the read models the dashboards use, filtered through the same access rule as the policies |
+| `0007_institute_registration.sql` | `institute_applications` and `application_status`: a school asks to be listed or to claim a listing, an administrator records the decision, and **no account is created** — see [`docs/institute-registration.md`](./docs/institute-registration.md) |
 
 Two defences back every rule: `GRANT` decides which **columns** a role may write, and RLS decides
 which **rows**. `enquiries.status` has no `UPDATE` grant at all — the only route to it is an RPC that
@@ -122,8 +125,8 @@ npm ci                      # PGlite is a devDependency, so nothing else to inst
 npm run verify:migrations
 ```
 
-It applies all six files in order, re-runs them to prove they are re-runnable, and checks **79 access
-rules** across six simulated accounts. Last run: **79 passed, 0 failed.**
+It applies all seven files in order, re-runs them to prove they are re-runnable, and checks **95
+access rules** across six simulated accounts. Last run: **95 passed, 0 failed.**
 
 Regenerate the seed after editing the demo dataset:
 
@@ -155,12 +158,12 @@ off. That is a supported state, not a broken one.
 | `npm run test:e2e` | Playwright (needs `npx playwright install`) |
 | `npm run typecheck` | Strict TypeScript |
 | `npm run lint` | ESLint: React hooks, accessibility, and the runtime bug classes `tsc` cannot see |
-| `npm run verify:migrations` | The 79 SQL access rules in `pglite` |
+| `npm run verify:migrations` | The 95 SQL access rules in `pglite` |
 | `npm run seed:schools` | Regenerate `0004` from the TypeScript dataset |
 
 ## Test coverage so far
 
-`npx vitest run` → **260 passed / 34 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **282 passed / 38 files**, 0 failed. `npm run verify:migrations` → **95 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
@@ -170,6 +173,7 @@ failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` 
 | Rule-based matching and quiz URL round-trip | `src/lib/match.test.ts`, `src/lib/matchUrl.test.ts` |
 | Quiz page behaviour | `src/pages/QuizPage.test.tsx` |
 | Enquiry types, status workflow, timeline, lead board | `src/types/enquiry.test.ts`, `src/components/enquiry/*.test.tsx` |
+| Institute registration: field rules, the insert, the claim branch, the admin decision, the signed-out state | `src/lib/instituteApplications.test.ts`, `src/pages/InstituteRegister*.test.tsx`, `src/pages/InstituteRequests.test.tsx` |
 | Auth messages, redirect URLs, form states, "no Supabase" states | `src/lib/authMessages.test.ts`, `src/pages/SignInSubmit.test.tsx`, `src/pages/Accounts.test.tsx` |
 | SEO: unique titles, canonicals, noindex, escaping, no rating claims | `src/lib/seo.test.ts` |
 | Motion: opening sequence, reduced motion, view transitions | `src/components/motion/OpeningSequence.test.tsx`, `src/lib/viewTransition.test.ts` |
@@ -194,7 +198,7 @@ src/
   lib/              pure logic: filters, compare, match, seo, auth, enquiries
   data/schools.ts   the fictional dataset — the only source of school facts
   prerender/        eager route list used by the prerenderer
-supabase/migrations 0001 → 0006
+supabase/migrations 0001 → 0007
 scripts/            prerender, mirror noindex, migration verifier, school seed
 e2e/                Playwright specs (run in CI, both viewports)
 docs/               requirements, design, test plan, deployment, maintenance, workflow copies
@@ -252,7 +256,7 @@ Auth redirect URLs must be updated in Supabase for path routing; the full list i
 | Phase | State |
 |---|---|
 | 1 — Public site | Done: directory, profiles, compare, about, 404 |
-| 2 — Schema, accounts, roles, RLS | Done: six migrations, PKCE auth, four roles |
+| 2 — Schema, accounts, roles, RLS | Done: seven migrations, PKCE auth, four roles |
 | 3 — Enquiries and dashboards | Done: enquiry form, parent/school/admin dashboards, status trail and notes |
 | 4 — Agents and recommendations | Done: agent dashboard, rule-based matching quiz with explained scores, shareable compare links |
 | 5 — Stand out and ship | Done: motion, path routing, prerendered pages, SEO, shareable links |

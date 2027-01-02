@@ -19,8 +19,8 @@
 # What the pipeline proves once pasted:
 #   * ESLint holds the JSX accessibility and React hook rules (job: ESLint)
 #   * TypeScript is clean under strict settings
-#   * 209 unit and component tests pass
-#   * the 79 SQL access rules still hold (pglite applies 0001-0006 in order)
+#   * 282 unit and component tests pass
+#   * the 95 SQL access rules still hold (pglite applies 0001-0007 in order)
 #   * the production build + prerender succeed
 #   * Playwright passes in both motion modes against a real browser
 #

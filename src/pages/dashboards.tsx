@@ -83,6 +83,18 @@ function Board({ variant }: { variant: 'school' | 'agent' | 'admin' }) {
       refreshing={board.loading && enquiries.length > 0}
       counts={counts.data}
     >
+      {variant === 'admin' ? (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-sand bg-ivory-deep px-4 py-3">
+          <p className="text-sm leading-relaxed text-muted">
+            Institutes asking to be listed wait on their own queue — a decision there does not create
+            an account.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/app/admin/institutes">Institute requests</Link>
+          </Button>
+        </div>
+      ) : null}
+
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <SearchField
           value={search}

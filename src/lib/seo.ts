@@ -138,6 +138,19 @@ export function metaForPath(pathname: string): PageMeta {
     }
   }
 
+  // A public "list your school" page: the copy is worth reading signed out, and
+  // the form behind it needs an account. Not prerendered, because its content
+  // depends on whether a session exists.
+  if (path === '/register-institute') {
+    return {
+      title: `Register your institute — ${SITE_NAME}`,
+      description:
+        'Ask to be listed on Global Boardings, or to take over a listing that is already here. A person reads every request, nobody\'s details are published without their say-so, and approval is a decision rather than an instant account.',
+      path,
+      noindex: false,
+    }
+  }
+
   if (PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
     return {
       title: `${SITE_NAME} — account`,

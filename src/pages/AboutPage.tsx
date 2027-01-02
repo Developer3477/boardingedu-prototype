@@ -83,6 +83,14 @@ export function AboutPage() {
                 The design, copy and code are original. No branding, content or layout was taken
                 from another school-listing service.
               </p>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/90">
+                A real institute that wants to be listed can{' '}
+                <Link to="/register-institute" className="underline underline-offset-4">
+                  send a registration request
+                </Link>
+                . A person reads it, and nothing goes on the site until the school has stated it
+                itself.
+              </p>
             </section>
 
             <section aria-labelledby="built">

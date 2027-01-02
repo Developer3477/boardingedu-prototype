@@ -24,14 +24,15 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **260 passed / 34 files**, 0 failed, 34 s |
+| Unit + component tests | `npx vitest run` | **282 passed / 38 files**, 0 failed |
 | Lint | `npm run lint` (local; CI job `ESLint` pending a paste — see `docs/workflows/ci.yml`) | **0 errors, 0 warnings** across `src`, `e2e`, `scripts` |
-| SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
+| SQL access rules | `npm run verify:migrations` | **95 passed, 0 failed** — "Every access rule held." (seven files, `0001`–`0007`) |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
 | Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; `sitemap.xml` carries the canonical origin; noindex on the mirror |
 | Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
-| Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | 6 rows in `supabase_migrations`; 11 seeded schools, 22 policies, 10 triggers (`pg_trigger`, non-internal, `public` + `auth`), 20 functions in `public`/`private`; four demo accounts with roles; auth and db reported healthy |
+| Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | 11 seeded schools, **25 policies** (3 of them on `institute_applications`), 10 triggers (`pg_trigger`, non-internal, `public` + `auth`), 20 functions in `public`/`private`; four demo accounts with roles; auth and db reported healthy |
+| Hosted database, `0007` | Catalogue queries against `kejgfsfqkpxdpavfwuvv` after applying it | Table exists, RLS on, 3 policies (`insert_self` INSERT, `select_own` SELECT, `update_admin` UPDATE), `authenticated` holds table `SELECT` plus column grants (`INSERT` 12 columns, `UPDATE` 5), `anon` holds nothing, no `DELETE` grant, **0 rows** |
 | Hosted database, row-level security | SQL impersonating each role on `kejgfsfqkpxdpavfwuvv` | **14 checks, all as intended** — see §6 |
 | Playwright smoke tests | CI run `53294836299` on `arena/b3b4bd52-boardingedu-prototype`, job "Playwright smoke tests" | **30 passed (54.0s)** across four projects — `chromium`, `mobile`, `motion-on`, `mobile-viewports`; the mobile viewport spec is described in `docs/mobile-audit.md` §7 |
 | Mobile viewport sweep | Same CI run, project `mobile-viewports` | Eight viewport sizes (320×568 … 768×1024) over six pages: no horizontal overflow; the 3-school comparison table fits 320px; menu locks scroll; filter drawer fits and applies; no control under 24px; no looping animation and no half-faded content under reduced motion |
@@ -41,7 +42,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 260 tests cover
+## 3. What the 282 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
@@ -54,13 +55,15 @@ step that could not work on a clean checkout. That is fixed, and the step was re
 | SEO: per-route titles, canonicals, noindex, escaping, no rating claims | `lib/seo.test.ts` | 12 |
 | Motion: opening sequence (duration, skip, once per session, reduced motion), view transitions, split heading (text, accessible name, reduced motion) | `components/motion/OpeningSequence.test.tsx`, `components/motion/SplitHeading.test.tsx`, `lib/viewTransition.test.ts` | 16 |
 | Copy-link behaviour and clipboard fallback | `components/CopyLinkButton.test.tsx` | 3 |
+| Institute registration: field rules (website scheme, phone shape, message limit, the claim branch), the insert and its `submitted_by`, the refusal path, the signed-out page, the admin decision | `lib/instituteApplications.test.ts`, `pages/InstituteRegister.test.tsx`, `pages/InstituteRegisterSignedOut.test.tsx`, `pages/InstituteRequests.test.tsx` | 22 |
 | App shell, layout, not-found | `App.test.tsx`, others | 7 |
 | Formatting helpers | `lib/format`, `pages/HomePage` | remaining |
 
-The SQL verifier is separate from Vitest: it spins up `pglite`, applies `0001`–`0006` in order, seeds
-two parents, two schools, an agent and an admin, and then asserts 79 rules — including that an
-anonymous visitor cannot call the dashboard queries, that a parent cannot read staff notes, and that a
-deactivated agent's `list_enquiries()` returns nothing.
+The SQL verifier is separate from Vitest: it spins up `pglite`, applies `0001`–`0007` in order, seeds
+two parents, two schools, an agent and an admin, and then asserts 95 rules — including that an
+anonymous visitor cannot call the dashboard queries, that a parent cannot read staff notes, that a
+deactivated agent's `list_enquiries()` returns nothing, and that a school office cannot approve its own
+registration request, edit the facts after filing, or delete it.
 
 ## 4. What was **not** run, and why
 
@@ -95,7 +98,8 @@ Nothing above is described as passing anywhere in this repository.
 ## 6. What the hosted database actually enforced
 
 The rule set was already verified in `pglite` (79 rules). This is the other half: the same policies
-running on the hosted project, `kejgfsfqkpxdpavfwuvv`, after `0001`–`0006` were applied.
+running on the hosted project, `kejgfsfqkpxdpavfwuvv`, after `0001`–`0006` were applied — `0007` was
+added later and checked by catalogue queries (§2), not by impersonation.
 
 **Method.** Each statement ran in one transaction that first set
 `request.jwt.claims = {"sub": "<that user>", "role": "authenticated"}` and then
@@ -160,6 +164,7 @@ place so the school, agent and admin boards are not empty:
 | A parent cannot read staff notes | 0004 policy + verifier; also checked against the hosted project (§6) |
 | A deactivated agent sees nothing | 0005 policy + verifier; also checked against the hosted project (§6) |
 | Anonymous users cannot call the read models | 0006 `revoke` + verifier, and no `SELECT` grant on `enquiries` at all on the hosted project (§6) |
+| A registration request cannot be filed in somebody else's name, approved by its submitter, edited after filing, or deleted | 0007 policies + column grants; verified in the verifier and checked on the hosted project (§2) |
 | Demo pages cannot be indexed as real schools | Every page labelled; `robots.txt` disallows app routes; pages mirror is `noindex` |
 
 ## 9. Definition of done used for each phase

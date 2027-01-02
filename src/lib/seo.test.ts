@@ -116,7 +116,7 @@ describe('headTags', () => {
 })
 
 describe('brand and share metadata', () => {
-  const PUBLIC_PATHS = ['/', '/schools', '/quiz', '/compare', '/about']
+  const PUBLIC_PATHS = ['/', '/schools', '/quiz', '/compare', '/about', '/register-institute']
 
   it('puts the product name in every public title and site_name tag', () => {
     for (const path of PUBLIC_PATHS) {
