@@ -184,7 +184,7 @@ failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` 
 Full detail, including what was *not* run and why, is in [`docs/test-plan.md`](./docs/test-plan.md).
 
 The browser-level suite is Playwright, in four projects (`chromium`, `mobile`,
-`motion-on`, `mobile-viewports`) — **59 checks in CI**. The last of those drives
+`motion-on`, `mobile-viewports`) — **67 checks in CI**. The last of those drives
 eight phone sizes from 320×568 to 768×1024 and is the reason the mobile report
 claims what it claims; see [`docs/mobile-audit.md`](./docs/mobile-audit.md) for
 what was measured, what was found, and what is still untested (no human has
