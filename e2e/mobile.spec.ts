@@ -189,3 +189,39 @@ test('every control a thumb has to hit is at least 24px, at 390px wide', async (
     expect(small, `under-24px controls on /${path}`).toEqual([])
   }
 })
+
+test('reduced motion stops the loop and still leaves the content in place', async ({ page }) => {
+  // This project runs with `reducedMotion: 'reduce'`, which is the visitor's
+  // own setting — the harder of the two off switches to honour, because it can
+  // not be caught at build time.
+  for (const path of ['', 'schools', 'quiz', 'compare']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForTimeout(400)
+
+    const report = await page.evaluate(() => {
+      const looping = document
+        .getAnimations()
+        .filter((animation) => {
+          const timing = animation.effect?.getTiming()
+          return timing?.iterations === Infinity || (timing?.iterations ?? 1) > 1
+        })
+        .map((animation) => (animation as CSSAnimation).animationName ?? 'unnamed')
+
+      // A faint decorative overlay is fine; a headline stuck part-way through a
+      // fade is not. These are the elements a visitor actually reads.
+      const faint = [...document.querySelectorAll<HTMLElement>('h1, h2, main a[href], main button')]
+        .filter((element) => {
+          const rect = element.getBoundingClientRect()
+          if (rect.width === 0 || rect.height === 0) return false
+          return Number.parseFloat(getComputedStyle(element).opacity) < 0.99
+        })
+        .map((element) => `${element.tagName.toLowerCase()} ${(element.textContent ?? '').trim().slice(0, 30)}`)
+
+      return { looping, faint }
+    })
+
+    expect(report.looping, `looping animation on /${path}`).toEqual([])
+    expect(report.faint, `half-faded content on /${path}`).toEqual([])
+  }
+})
