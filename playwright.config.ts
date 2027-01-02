@@ -21,6 +21,11 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}${BASE}`,
     trace: 'on-first-retry',
+    // The site's animation layer is decoration and is switched off by this
+    // preference anyway, so the smoke suite reads pages instead of racing a
+    // 1.8s opening sequence. The motion itself is covered by
+    // components/motion/OpeningSequence.test.tsx and lib/viewTransition.test.ts.
+    reducedMotion: 'reduce',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
