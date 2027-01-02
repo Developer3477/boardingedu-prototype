@@ -21,6 +21,32 @@ function ScrollToTop() {
   return null
 }
 
+/**
+ * The goo filter for effect 17, defined once for the whole document.
+ *
+ * Only surfaces that ask for `.gooey` reference it, and that class is declared
+ * inside a `min-width: 1024px` media query, so a phone never runs the filter.
+ * It is zero-size, aria-hidden and non-interactive.
+ */
+function GooFilter() {
+  return (
+    <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute size-0">
+      <defs>
+        <filter id="be-goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+            result="goo"
+          />
+          <feBlend in="SourceGraphic" in2="goo" />
+        </filter>
+      </defs>
+    </svg>
+  )
+}
+
 function DemoStrip() {
   return (
     <div className="on-dark bg-navy-deep text-ivory">
@@ -59,6 +85,7 @@ export function SiteLayout() {
       {/* Once per session, on the landing page only, and never with reduced motion. */}
       {pathname === '/' ? <OpeningSequence /> : null}
       <DemoStrip />
+      <GooFilter />
       <SiteHeader />
       {/* The compare bar is fixed, so the page reserves its height *and* its
           safe-area inset; otherwise the last row of content stays under it. */}

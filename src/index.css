@@ -696,6 +696,57 @@ html[data-motion='on'] .stopmo-step {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* --- 13. Character -------------------------------------------------------- */
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mascot-arm {
+  transform-box: fill-box;
+  transform-origin: 20% 90%;
+}
+
+.mascot-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+html[data-motion='on'] .mascot-eye {
+  animation: be-blink 5.6s steps(1, end) infinite;
+}
+
+html[data-motion='on'] .mascot-orbit {
+  animation: be-orbit 18s linear infinite;
+}
+
+html[data-motion='on'] .mascot-arm-wave {
+  animation: be-wave 2.6s ease-in-out infinite;
+}
+
+html[data-motion='on'] .mascot {
+  animation: be-breathe 6s ease-in-out infinite;
+}
+
+@keyframes be-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94%, 98% { transform: scaleY(0.12); }
+}
+
+@keyframes be-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes be-wave {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes be-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.015); }
+}
+
 /* --- 17. Liquid ----------------------------------------------------------- */
 /*
    The gooey filter is the one genuinely expensive effect: an SVG filter forces
@@ -703,7 +754,7 @@ html[data-motion='on'] .stopmo-step {
    declared only where there is a pointer and a wide viewport, and the buttons
    underneath stay perfectly usable without it.
 */
-@media (min-width: 768px) and (hover: hover) {
+@media (min-width: 1024px) and (hover: hover) {
   .gooey {
     filter: url('#be-goo');
   }

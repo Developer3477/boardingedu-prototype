@@ -17,16 +17,28 @@ import { cn } from '@/lib/utils'
 export function Aurora({
   tone = 'dark',
   className,
+  liquid = false,
 }: {
   tone?: 'dark' | 'light'
   className?: string
+  /**
+   * Effect 17: run the fields through an SVG goo filter so the overlapping
+   * blobs merge into one liquid shape. Desktop only — the filter is declared
+   * inside a `min-width: 1024px` media query in index.css, so a phone never
+   * pays for the extra full-resolution paint.
+   */
+  liquid?: boolean
 }) {
   const dark = tone === 'dark'
 
   return (
     <div
       aria-hidden="true"
-      className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}
+      className={cn(
+        'pointer-events-none absolute inset-0 overflow-hidden',
+        liquid && 'gooey',
+        className,
+      )}
     >
       <span
         className={cn(
