@@ -190,9 +190,36 @@ flowchart TD
   and a sticky "at a glance" rail on profiles.
 - **Illustration:** `Motif.tsx` draws opaque geometric plates with the palette only — no stock
   photography, so no image can imply a real campus.
-- **Motion:** one opening sequence (< 2 s, once per session, skippable), scroll-linked journey story,
-  `Reveal` for sections, view transitions from card plate to profile plate. Every one of them is
+- **Motion:** the opening sequence (< 2 s, once per session, skippable), `Reveal` for sections, view
+  transitions from card plate to profile plate, and the motion kit in §6.1. Every one of them is
   decoration: reduced motion turns them off, and no content depends on them.
+
+### 6.1 The motion kit
+
+Ten small components in `components/motion/`, each one doing a single effect, none of them a
+dependency. The rules they all follow are the interesting part:
+
+| Component | Effect | The rule it keeps |
+| --- | --- | --- |
+| `Aurora` | three soft colour fields drifting behind a dark section | gradients moved with `transform`, not `filter: blur()` — a 42rem blur repaints every frame on a phone, a gradient is painted once |
+| `Parallax`, `ParallaxDecor` | content and decoration drifting against the scroll | range capped at ±80px; past that it stops reading as depth and starts reading as broken |
+| `SplitHeading` | each word rising from behind its own mask | the sentence stays real text **and** keeps its accessible name — the spans lose the inter-word spaces in name computation, so the plain sentence rides along as `aria-label` |
+| `SelfDraw` | SVG line drawing itself when it scrolls into view | `pathLength`, so the same component draws a 12px hairline and a 700px path |
+| `HorizontalRail` | the pinned, scroll-driven horizontal journey on ≥1024px | still an `<ol>`, no links inside, so nothing drags a keyboard user sideways; phones, reduced motion and the prerender all get the vertical list |
+| `Magnetic` | primary buttons leaning ~6px toward the cursor | fine pointer + hover only; a touch has no hover, and a 20px pull fights the click it is asking for |
+| `TiltCard` | cards tilting ≤6° with a light following the pointer | transforms plus one custom property; the link inside stays exactly where it was |
+| `CountUp` | hero statistics counting up once | the final value is what the HTML contains, so the count is decoration, never the fact |
+| `PageTransition` | route arrival fading up 10px | no exit animation — holding a page so it can animate away delays the thing that was asked for |
+| `ScrollProgress` | 2px gold reading-progress line | `aria-hidden`; a screen reader already has the document length |
+
+Two of these were measured rather than assumed: the split heading's accessible name came back as
+`Chooseaboardingschoolwithfewerguesses.` before the `aria-label` was added (there is a test for it),
+and `SelfDraw` crashed a test DOM until it got the same `IntersectionObserver` guard the other
+in-view components already had.
+
+Deliberately **not** built, from the reference list that prompted this: WebGL/3D scenes, AR/VR, video
+mixed media, animated flipbooks and stop-motion. Each needs either a large asset or a GPU budget that a
+phone on a train does not have, and none of them would make the fee table easier to read.
 
 ## 7. Decisions and their reasons
 

@@ -24,7 +24,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **159 passed / 18 files**, 0 failed, 19 s |
+| Unit + component tests | `npx vitest run` | **162 passed / 19 files**, 0 failed, 21 s |
 | SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
@@ -38,7 +38,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 159 tests cover
+## 3. What the 162 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ step that could not work on a clean checkout. That is fixed, and the step was re
 | Enquiry types, status workflow helpers, timeline and lead board | `types/enquiry.test.ts`, `components/enquiry/*.test.tsx` | 15 |
 | Auth messaging, redirect URLs, sign-in form states | `lib/authMessages.test.ts`, `pages/SignInSubmit.test.tsx`, `pages/Accounts.test.tsx` | 18 |
 | SEO: per-route titles, canonicals, noindex, escaping, no rating claims | `lib/seo.test.ts` | 12 |
-| Motion: opening sequence (duration, skip, once per session, reduced motion), view transitions | `components/motion/OpeningSequence.test.tsx`, `lib/viewTransition.test.ts` | 13 |
+| Motion: opening sequence (duration, skip, once per session, reduced motion), view transitions, split heading (text, accessible name, reduced motion) | `components/motion/OpeningSequence.test.tsx`, `components/motion/SplitHeading.test.tsx`, `lib/viewTransition.test.ts` | 16 |
 | Copy-link behaviour and clipboard fallback | `components/CopyLinkButton.test.tsx` | 3 |
 | App shell, layout, not-found | `App.test.tsx`, others | 7 |
 | Formatting helpers | `lib/format`, `pages/HomePage` | remaining |

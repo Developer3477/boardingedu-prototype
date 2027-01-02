@@ -74,11 +74,11 @@ export function CardSkeletons({ count = 3 }: { count?: number }) {
     <div className="grid gap-5 sm:grid-cols-2" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="border border-sand bg-white">
-          <div className="h-24 animate-pulse bg-ivory-deep" />
+          <div className="skeleton h-24" />
           <div className="space-y-3 p-5">
-            <div className="h-4 w-2/3 animate-pulse rounded bg-sand" />
-            <div className="h-3 w-1/3 animate-pulse rounded bg-sand" />
-            <div className="h-3 w-full animate-pulse rounded bg-sand" />
+            <div className="skeleton h-4 w-2/3 rounded" />
+            <div className="skeleton h-3 w-1/3 rounded" />
+            <div className="skeleton h-3 w-full rounded" />
           </div>
         </div>
       ))}
@@ -93,9 +93,9 @@ export function PageLoading() {
       <p className="sr-only" role="status">
         Loading page
       </p>
-      <div className="h-3 w-24 animate-pulse rounded bg-sand" />
-      <div className="mt-4 h-10 w-2/3 max-w-xl animate-pulse rounded bg-sand" />
-      <div className="mt-3 h-4 w-1/2 max-w-md animate-pulse rounded bg-sand" />
+      <div className="skeleton h-3 w-24 rounded" />
+      <div className="skeleton mt-4 h-10 w-2/3 max-w-xl rounded" />
+      <div className="skeleton mt-3 h-4 w-1/2 max-w-md rounded" />
       <div className="mt-10">
         <CardSkeletons count={4} />
       </div>

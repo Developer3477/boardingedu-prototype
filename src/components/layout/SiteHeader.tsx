@@ -36,7 +36,7 @@ export function SiteHeader() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex h-10 items-center gap-2 rounded-sm px-3 font-heading text-[0.9375rem] font-semibold transition-colors',
+                  'link-sweep inline-flex h-10 items-center gap-2 rounded-sm px-3 font-heading text-[0.9375rem] font-semibold transition-colors',
                   isActive ? 'text-navy' : 'text-muted hover:text-navy',
                 )
               }
