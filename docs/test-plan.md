@@ -33,7 +33,9 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
 | Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | 6 rows in `supabase_migrations`; 11 seeded schools, 22 policies, 10 triggers (`pg_trigger`, non-internal, `public` + `auth`), 20 functions in `public`/`private`; four demo accounts with roles; auth and db reported healthy |
 | Hosted database, row-level security | SQL impersonating each role on `kejgfsfqkpxdpavfwuvv` | **14 checks, all as intended** — see §6 |
-| Playwright smoke tests | CI run `53269128299` on `main`, job "Playwright smoke tests" | **Passed on both projects** (Desktop Chrome and Pixel 7); CI and Deploy for that merge both green |
+| Playwright smoke tests | CI run `53294836299` on `arena/b3b4bd52-boardingedu-prototype`, job "Playwright smoke tests" | **30 passed (54.0s)** across four projects — `chromium`, `mobile`, `motion-on`, `mobile-viewports`; the mobile viewport spec is described in `docs/mobile-audit.md` §7 |
+| Mobile viewport sweep | Same CI run, project `mobile-viewports` | Eight viewport sizes (320×568 … 768×1024) over six pages: no horizontal overflow; the 3-school comparison table fits 320px; menu locks scroll; filter drawer fits and applies; no control under 24px; no looping animation and no half-faded content under reduced motion |
+| Enquiry workflow, live database | SQL impersonating parent, second parent, school staff, agent and admin on `kejgfsfqkpxdpavfwuvv` | **10 steps, all as intended** — parent insert → admin assign → agent status + note → parent sees status and not the private note; assignment and cross-agent status changes refused. Test rows deleted afterwards (count 2 → 3 → 2). See `docs/mobile-audit.md` §5 |
 
 `@electric-sql/pglite` is now a declared devDependency. It used to be an on-demand install, which meant
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
@@ -172,9 +174,10 @@ Playwright runs three projects, not two:
 
 | Project | Viewport | Motion | Files |
 |---|---|---|---|
-| `chromium` | Desktop Chrome | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts` |
-| `mobile` | Pixel 7 | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts` |
+| `chromium` | Desktop Chrome | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts`, `mobile.spec.ts` |
+| `mobile` | Pixel 7 | `reducedMotion: 'reduce'` | all specs except `motion.spec.ts`, `mobile.spec.ts` |
 | `motion-on` | Desktop Chrome | `no-preference` | `e2e/motion.spec.ts` only |
+| `mobile-viewports` | Desktop Chrome, viewport set per test | `reducedMotion: 'reduce'` | `e2e/mobile.spec.ts` only — eight phone sizes, so it runs once rather than once per device |
 
 The functional suite keeps reduced motion forced, which is what it was written for. `motion-on`
 re-walks the same journeys with the opening panel, page transitions, staggered reveals and FLIP moves

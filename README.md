@@ -13,7 +13,8 @@ Not affiliated with, endorsed by or connected to any school, school group or age
 - **Mirror:** https://developer3477.github.io/boardingedu-prototype/ (noindex, kept live as a backup)
 - **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
   [brand](./docs/brand.md) · [images](./docs/images.md) · [test plan](./docs/test-plan.md) ·
-  [deployment](./docs/deployment.md) · [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
+  [mobile audit](./docs/mobile-audit.md) · [deployment](./docs/deployment.md) ·
+  [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
 
 > **All school data in this repository is fictional.** Names, cities, fees, dates and facilities were
 > invented so the interface can be demonstrated without copying any real school. Every listing is
@@ -174,6 +175,13 @@ failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` 
 | App shell, layout, 404 | `src/App.test.tsx` |
 
 Full detail, including what was *not* run and why, is in [`docs/test-plan.md`](./docs/test-plan.md).
+
+The browser-level suite is Playwright, in four projects (`chromium`, `mobile`,
+`motion-on`, `mobile-viewports`) — **30 checks in CI**. The last of those drives
+eight phone sizes from 320×568 to 768×1024 and is the reason the mobile report
+claims what it claims; see [`docs/mobile-audit.md`](./docs/mobile-audit.md) for
+what was measured, what was found, and what is still untested (no human has
+looked at the site on a phone — there is no browser in the build sandbox).
 
 ## Project structure
 
