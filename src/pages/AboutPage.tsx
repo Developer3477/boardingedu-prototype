@@ -12,7 +12,7 @@ const BUILT = [
   `${SCHOOLS.length} fictional school profiles with fees, grades, facilities and admissions notes.`,
   'Compare up to three schools, saved in this browser only.',
   'Responsive from 360px up, keyboard navigable, with measured colour contrast and reduced-motion support.',
-  'Unit and component tests for filters, matching, permissions screens and the enquiry flow (Vitest).',
+  'Unit and component tests for filters, matching, permissions screens and the enquiry flow (Vitest), plus browser smoke tests on a desktop and a phone viewport in CI (Playwright).',
   'Accounts with PKCE sign-in, and row-level security enforced in Postgres rather than the interface.',
   'A saved admission enquiry with a status trail, and dashboards for parents, schools, agents and administrators.',
   'A rule-based matching quiz where every point is explained, and shareable compare links.',
@@ -145,7 +145,7 @@ export function AboutPage() {
                   ['Motion', 'Motion, reduced-motion aware'],
                   ['Icons', 'Lucide'],
                   ['Backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
-                  ['Tests', 'Vitest (159 tests, 79 SQL access rules), Playwright suite in the repo'],
+                  ['Tests', 'Vitest (159 tests, 79 SQL access rules), Playwright in CI'],
                   ['Delivery', 'Vercel (canonical) and a noindex GitHub Pages mirror'],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-sand pb-2 last:border-b-0 last:pb-0">

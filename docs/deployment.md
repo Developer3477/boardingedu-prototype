@@ -21,20 +21,20 @@ public by design; the service key must never exist here.
 
 ## 2. Vercel (canonical)
 
-1. Import `Developer3477/boardingedu-prototype` into Vercel.
-2. Framework preset: **Vite**. Build command `npm run build`, output `dist`.
-3. Environment variables (Production and Preview): `VITE_SUPABASE_URL`,
-   `VITE_SUPABASE_ANON_KEY`, `VITE_BASE_PATH=/`, and `VITE_SITE_ORIGIN` set to the final domain once
-   Vercel gives you one.
-4. Deploy. `vercel.json` takes care of:
-   - caching immutable `/assets/*`;
-   - `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`;
-   - rewrites for the app-only routes (`/app/*`, `/signin`, `/signup`, `/forgot-password`,
-     `/reset-password`, `/enquiry/*`) to `app.html`.
+**Current state.** The project is `boardingedu-prototype` in team `edu-ce9e`, framework Vite, Node 26.x,
+`npm ci` / `npm run build` / `dist`. Production is
+https://boardingedu-prototype-five.vercel.app/ — the alias that `VITE_SITE_ORIGIN`, the canonical tags
+and the sitemap all name. The environment variables are `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY`, `VITE_BASE_PATH=/` and `VITE_SITE_ORIGIN` (all targets).
 
-Prerendered public pages are written as real files (`dist/schools/index.html`,
-`dist/schools/<slug>/index.html`, …), so they are served as themselves. The rewrites list is explicit
-rather than a catch-all precisely so that no rewrite can ever shadow a prerendered page.
+Two settings are worth knowing before you look for a button:
+
+- **Git-triggered deployments are disabled on this project** (`createDeployments: disabled`), so a push
+  to `main` does not quietly publish anything. Each production deploy is created explicitly from the
+  `main` commit — which is why `/about` can honestly say what it says about the last merge.
+- **Deployment URLs sit behind Vercel Authentication** (`all_except_custom_domains`). The
+  `…-<hash>-edu-ce9e.vercel.app` hostname will ask you to log in; the `-five` custom domain is public.
+  Use the custom domain when checking anything.
 
 **First-deploy checklist:** open `/`, `/schools`, one school page, `/quiz`, `/compare`, `/about`,
 `/signin` and one deep link (paste the URL in a fresh tab). Confirm the school page's tab title names
@@ -86,6 +86,20 @@ Supabase dashboard → **Authentication → URL Configuration**:
 
 The code produces these URLs in `authRedirectUrl()` (`src/lib/authMessages.ts`) and there is a test
 asserting the shape for both a domain root and a sub-folder build.
+
+**What the hosted project holds today** (read back from the Auth configuration, not from memory):
+
+- **Site URL:** `https://boardingedu-prototype-five.vercel.app`
+- **Redirect URLs:** `https://boardingedu-prototype-five.vercel.app/**`, `…/app`, `…/reset-password`,
+  `https://boardingedu-prototype-edu-ce9e.vercel.app/**`, `https://*-edu-ce9e.vercel.app/**`,
+  `https://developer3477.github.io/boardingedu-prototype/**`, `…/app`, `…/reset-password`,
+  `http://localhost:5174/**`, `http://localhost:5173/**`
+- Email sign-in enabled, phone off, sign-up open (parents only, enforced by the database), email
+  auto-confirm **on** so the demo accounts and a reviewer's new account both work without a mailbox,
+  refresh-token rotation on, JWT lifetime 3600 s, password minimum 6 characters.
+
+If you move the site to a new domain, change **both** the Site URL and the `-five` entries in the
+redirect list: a stale Site URL is what makes a reset-password email land on the wrong host.
 
 **PKCE stays on** (`flowType: 'pkce'` in `src/lib/supabase.ts`): the code arrives in the query
 string, which no router owns.

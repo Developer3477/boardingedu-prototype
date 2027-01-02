@@ -58,7 +58,7 @@ src/
   prerender/        eager route table used only by scripts/prerender.mjs
 supabase/migrations six SQL files, in order
 scripts/            prerender, mirror noindex, migration verifier, school seed
-e2e/                Playwright specs (written; not run in the author's sandbox)
+e2e/                Playwright specs (CI-only: the sandbox cannot download browsers)
 ```
 
 Rules the code follows:
