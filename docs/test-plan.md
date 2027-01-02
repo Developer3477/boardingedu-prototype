@@ -24,7 +24,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Check | Command | Result |
 | --- | --- | --- |
 | TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
-| Unit + component tests | `npx vitest run` | **216 passed / 31 files**, 0 failed, 28 s |
+| Unit + component tests | `npx vitest run` | **240 passed / 33 files**, 0 failed, 28 s |
 | Lint | `npm run lint` (local; CI job `ESLint` pending a paste — see `docs/workflows/ci.yml`) | **0 errors, 0 warnings** across `src`, `e2e`, `scripts` |
 | SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
 | Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
@@ -41,7 +41,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
 step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
-## 3. What the 216 tests cover
+## 3. What the 240 tests cover
 
 | Area | File(s) | Count |
 | --- | --- | --- |

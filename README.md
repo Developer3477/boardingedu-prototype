@@ -14,6 +14,7 @@ Not affiliated with, endorsed by or connected to any school, school group or age
 - **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
   [brand](./docs/brand.md) · [images](./docs/images.md) · [test plan](./docs/test-plan.md) ·
   [mobile audit](./docs/mobile-audit.md) · [hyper-dynamic layer](./docs/hyper-dynamic.md) ·
+  [theme](./docs/theme.md) ·
   [deployment](./docs/deployment.md) ·
   [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
 
@@ -159,7 +160,7 @@ off. That is a supported state, not a broken one.
 
 ## Test coverage so far
 
-`npx vitest run` → **216 passed / 31 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **240 passed / 33 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
