@@ -1,5 +1,5 @@
 import { ArrowRight, Compass, Search } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Reveal } from '@/components/Reveal'
@@ -10,6 +10,7 @@ import { Flipbook } from '@/components/motion/Flipbook'
 import { IsoScene } from '@/components/motion/IsoScene'
 import { KineticHeadline } from '@/components/motion/KineticHeadline'
 import { MeshGradient } from '@/components/motion/MeshGradient'
+import { SchoolTicker } from '@/components/motion/SchoolTicker'
 import { WebGLAmbient } from '@/components/motion/WebGLAmbient'
 import { CountUp } from '@/components/motion/CountUp'
 import { JourneyStory } from '@/components/motion/JourneyStory'
@@ -218,8 +219,12 @@ export function HomePage() {
                   label: 'Annual fee range',
                   value: formatFeeRange(data.minFee, data.maxFee).replace(' / year', ''),
                 },
-              ].map((row) => (
-                <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
+              ].map((row, rowIndex) => (
+                <div
+                  key={row.label}
+                  className="stopmo-step flex items-baseline justify-between gap-4 py-3"
+                  style={{ '--stopmo-delay': `${rowIndex * 140}ms` } as CSSProperties}
+                >
                   <dt className="text-sm text-mist">{row.label}</dt>
                   <dd className="font-heading text-lg font-bold text-ivory">
                     {/^\d+$/.test(row.value) ? <CountUp value={Number(row.value)} /> : row.value}
@@ -260,6 +265,8 @@ export function HomePage() {
         </Reveal>
         <JourneyStory />
       </section>
+
+      <SchoolTicker />
 
       {/* Browse by board */}
       <section className="border-y border-sand bg-ivory-deep py-12" aria-labelledby="board-heading">

@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
  */
 export function Wordmark({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="logo-live inline-flex items-center gap-2.5">
       <BrandMark
         className={cn('size-8 shrink-0', tone === 'light' ? 'text-navy' : 'text-ivory')}
       />

@@ -792,6 +792,52 @@ html[data-motion='on'] .marquee-track {
   font-variation-settings: 'wght' 640;
 }
 
+/* --- 10. Animated logo ---------------------------------------------------- */
+/*
+   The mark draws itself once on load and again on hover: the ring sweeps round,
+   then the two pages settle into place. Both are `stroke-dashoffset` and
+   `opacity`, so nothing reflows, and both are absent without motion.
+*/
+.logo-live svg path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+html[data-motion='on'] .logo-live svg circle {
+  animation: be-logo-ring 1000ms var(--ease-out-quart) both;
+}
+
+html[data-motion='on'] .logo-live svg path {
+  animation: be-logo-page 720ms var(--ease-spring) 260ms both;
+}
+
+html[data-motion='on'] a:hover .logo-live svg circle,
+html[data-motion='on'] .logo-live:hover svg circle {
+  animation: be-logo-ring 1000ms var(--ease-out-quart) both;
+}
+
+@keyframes be-logo-ring {
+  from {
+    stroke-dasharray: 59;
+    stroke-dashoffset: 59;
+  }
+  to {
+    stroke-dasharray: 59;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes be-logo-page {
+  from {
+    opacity: 0;
+    transform: translateY(1.6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* --- 11/26. Icon and hover draw ----------------------------------------- */
 .icon-draw .lucide {
   stroke-dasharray: 90;
