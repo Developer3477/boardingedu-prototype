@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_ANSWERS, type MatchAnswers } from '@/lib/match'
+import { CLASS_SIZE_CEILINGS, EMPTY_ANSWERS, MATCH_STATES, type MatchAnswers } from '@/lib/match'
 import { answersFromParams, answersToParams, buildQuizShareUrl } from '@/lib/matchUrl'
 
 const full: MatchAnswers = {
@@ -8,6 +8,8 @@ const full: MatchAnswers = {
   feeCeiling: 500_000,
   board: 'Cambridge International',
   gender: "Girls' school",
+  state: 'Tamil Nadu',
+  maxClassSize: 20,
   priorities: ['scholarships', 'small-classes'],
 }
 
@@ -63,5 +65,27 @@ describe('quiz share links', () => {
   it('produces a bare URL when nothing has been answered', () => {
     const url = buildQuizShareUrl(EMPTY_ANSWERS, 'https://example.test')
     expect(url.includes('?')).toBe(false)
+  })
+})
+
+describe('the state and class-size answers in a link', () => {
+  it('keeps a state the dataset contains', () => {
+    const state = MATCH_STATES[0]!
+    const parsed = answersFromParams(answersToParams({ ...EMPTY_ANSWERS, state }))
+    expect(parsed.state).toBe(state)
+  })
+
+  it('drops a state nobody has, rather than scoring every school against it', () => {
+    expect(answersFromParams(new URLSearchParams('state=Atlantis')).state).toBeNull()
+    expect(answersFromParams(new URLSearchParams('state=')).state).toBeNull()
+  })
+
+  it('keeps only the class-size ceilings the quiz offers', () => {
+    const ceiling = CLASS_SIZE_CEILINGS[1]!
+    expect(answersFromParams(new URLSearchParams(`classSize=${ceiling}`)).maxClassSize).toBe(ceiling)
+    // 22 is a plausible number and still not one of our ceilings.
+    expect(answersFromParams(new URLSearchParams('classSize=22')).maxClassSize).toBeNull()
+    expect(answersFromParams(new URLSearchParams('classSize=ten')).maxClassSize).toBeNull()
+    expect(answersFromParams(new URLSearchParams('classSize=-5')).maxClassSize).toBeNull()
   })
 })

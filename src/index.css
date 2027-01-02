@@ -3,7 +3,7 @@
 @import '@fontsource-variable/inter/index.css';
 
 /*
-  BoardingEdu One — design tokens.
+  Global Boardings — design tokens.
   Every colour used in the UI comes from here. Contrast ratios were measured
   against the backgrounds they are actually used on (see PLAN.md §1):
     ink   on ivory 13.2:1   navy  on ivory 13.4:1
@@ -24,6 +24,21 @@
   schools while a child is in the room.
 */
 :root {
+  /*
+   * Device safe areas.
+   *
+   * `viewport-fit=cover` in index.html is what makes these non-zero on a notched
+   * phone. Without that meta tag `env()` resolves to 0px everywhere, which is why
+   * the bottom compare bar sat under the home indicator: the geometry was right,
+   * the coordinates were wrong.
+   */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Header height in one place: sticky offsets and full-height panes read it. */
+  --header-h: 4rem;
+
   /* Durations */
   --dur-instant: 120ms;   /* press states, toggles */
   --dur-fast: 220ms;      /* hover, focus, small reveals */
@@ -58,10 +73,57 @@
   --color-sand: #e3ded1;
   --color-sand-deep: #cfc8b6;
   --color-gold: #c49b58;
-  --color-gold-deep: #8a6a33;
+  --color-gold-deep: #7f6029;
   --color-ink: #202c39;
   --color-muted: #55616e;
+  /*
+    `mist` is a *on-dark* text token: it is only ever used inside the navy
+    sections, where it sits at 8:1. It is not a quiet grey for the ivory page.
+  */
   --color-mist: #b9c3ce;
+
+  /*
+    Semantic tokens. These exist because `navy` means two things — the strong
+    text colour on ivory, and the background of the dark sections — so a theme
+    that flips it would invert the hero. Each of these says one thing:
+
+      heading      the colour of h1–h6 that carry no utility class
+      line         a border that has to stay visible on the surface it crosses
+      line-strong  the same border in a hover or focus state
+      primary      the filled button
+      cta-bg/fg    the light button that sits on the dark sections
+
+    Every one of them is redefined in the dark block below, and Tailwind turns
+    each into a utility (`text-heading`, `border-line`, `bg-primary`, …) that
+    reads the variable at paint time, so no per-utility override is needed.
+  */
+  --color-heading: #142b45;
+  --color-line: #cfc8b6;
+  --color-line-strong: #8d9aa8;
+  --color-primary: #142b45;
+  --color-primary-deep: #0d1c2e;
+  --color-cta-bg: #f8f7f2;
+  --color-cta-fg: #142b45;
+  /* The surface a row or a menu item takes under the pointer. */
+  --color-hover-surface: #f1efe6;
+  /*
+    Two surfaces that used to borrow the *text* tokens (`bg-ivory/90`,
+    `from-ivory-deep`). An opacity modifier or a gradient stop reads the token
+    directly, and `ivory` has to stay light for text, so those combinations went
+    pale in the dark theme. These carry the surface meaning instead.
+  */
+  --color-band: #f1efe6;
+  --color-chip: #ffffff;
+
+  /*
+    Hyper-dynamic accents. These are decoration only: they appear in gradients,
+    glows and strokes, never as body text on a light surface. The contrast table
+    above still governs every word on the page.
+  */
+  --color-lagoon: #0e7c86;
+  --color-lilac: #7b6cf6;
+  --color-sunset: #e0673f;
+  --color-lime: #b9d94a;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-heading: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -89,10 +151,28 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
     text-wrap: balance;
-    color: var(--color-navy);
+    /*
+      Not `--color-navy`. In the dark theme navy stays dark because it is also
+      the hero's background, so a heading that read it directly was navy on
+      navy: the "Five steps…" and "Four kinds of user…" titles, and every card
+      title that carried no colour class of its own.
+    */
+    color: var(--color-heading);
+  }
+
+  /*
+    Inside a dark section the heading follows the section, not the page: the
+    hero and the footer set `text-ivory` on the section and expect their titles
+    to inherit it. This lives in the base layer on purpose — a utility such as
+    `.text-gold` on a footer eyebrow must still be able to win.
+  */
+  .on-dark :where(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
   }
 
   p {
@@ -184,7 +264,7 @@
   }
 
   .link-quiet {
-    color: var(--color-navy);
+    color: var(--color-heading);
     text-decoration-line: underline;
     text-decoration-color: var(--color-sand-deep);
     text-decoration-thickness: 1px;
@@ -237,6 +317,33 @@
 
   .anim-sheet[data-state='open'] {
     animation: be-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes be-menu-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
+   * The mobile menu's links arrive in reading order, 35ms apart — the tight
+   * stagger, because anything slower makes the menu feel like it is loading.
+   *
+   * Declared only under `data-motion='on'` *and* a no-preference media query.
+   * The global kill switch shortens durations but cannot remove a delay, so an
+   * `animation-delay` on an element that starts at opacity 0 would leave the menu
+   * briefly empty for exactly the people who asked for no motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion='on'] .anim-menu-item {
+      animation: be-menu-item-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--menu-index, 0) * 35ms);
+    }
   }
 }
 
@@ -408,6 +515,721 @@
   transform: scaleX(1);
 }
 
+@media (min-width: 40rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+
+/* ============================================================================
+   Hyper-dynamic layer
+   ----------------------------------------------------------------------------
+   Thirty-one effect families, all built from transform, opacity, stroke-dash
+   and gradient stops — the four things a compositor can animate without
+   repainting layout. Two rules hold everywhere in this block:
+
+   1. Nothing here is required to read the page. Every effect is decoration on
+      top of content that is already in its final position.
+   2. Infinite animations are declared only when motion is on *and* the visitor
+      has not asked for less. The kill switch further below is the backstop, not
+      the plan.
+   ========================================================================== */
+
+/* --- 18. Animated gradient / 20. background motion ------------------------- */
+/*
+   A mesh gradient built from three wide radial fields that rotate and drift on
+   different clocks. Painted once, then moved with transform: no blur filter, no
+   repaint per frame.
+*/
+.mesh-field {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  opacity: var(--mesh-opacity, 0.75);
+}
+
+.mesh-layer {
+  position: absolute;
+  border-radius: 9999px;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.mesh-layer-a {
+  inset: 8% 40% 30% 10%;
+  background: radial-gradient(closest-side, rgb(123 108 246 / 0.55), transparent 70%);
+}
+
+.mesh-layer-b {
+  inset: 30% 10% 12% 38%;
+  background: radial-gradient(closest-side, rgb(14 124 134 / 0.5), transparent 70%);
+}
+
+.mesh-layer-c {
+  inset: 48% 34% 4% 4%;
+  background: radial-gradient(closest-side, rgb(224 103 63 / 0.4), transparent 70%);
+}
+
+.mesh-layer-d {
+  inset: 4% 6% 52% 44%;
+  background: radial-gradient(closest-side, rgb(185 217 74 / 0.28), transparent 70%);
+}
+
+html[data-motion='on'] .mesh-layer-a {
+  animation: be-mesh-a 21s ease-in-out infinite alternate;
+}
+
+html[data-motion='on'] .mesh-layer-b {
+  animation: be-mesh-b 27s ease-in-out infinite alternate;
+}
+
+html[data-motion='on'] .mesh-layer-c {
+  animation: be-mesh-c 33s ease-in-out infinite alternate;
+}
+
+html[data-motion='on'] .mesh-layer-d {
+  animation: be-mesh-d 39s ease-in-out infinite alternate;
+}
+
+@keyframes be-mesh-a {
+  from { transform: translate3d(-4%, 2%, 0) scale(1); }
+  to { transform: translate3d(6%, -5%, 0) scale(1.14); }
+}
+
+@keyframes be-mesh-b {
+  from { transform: translate3d(3%, -3%, 0) scale(1.06); }
+  to { transform: translate3d(-7%, 4%, 0) scale(0.94); }
+}
+
+@keyframes be-mesh-c {
+  from { transform: translate3d(2%, 4%, 0) scale(0.96); }
+  to { transform: translate3d(-5%, -6%, 0) scale(1.1); }
+}
+
+@keyframes be-mesh-d {
+  from { transform: translate3d(-3%, -2%, 0) scale(1.02); }
+  to { transform: translate3d(5%, 6%, 0) scale(0.92); }
+}
+
+/* A drifting dot lattice for ambient sections. Two layers at different speeds
+   read as depth without a single filter. */
+.dot-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: var(--dots-opacity, 0.16);
+  mask-image: radial-gradient(ellipse at 50% 40%, black, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black, transparent 78%);
+  will-change: transform;
+}
+
+html[data-motion='on'] .dot-field {
+  animation: be-dots-drift 24s linear infinite;
+}
+
+@keyframes be-dots-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-22px, -22px, 0); }
+}
+
+/* --- 9. Morphing ---------------------------------------------------------- */
+/*
+   A silhouette that keeps changing. SVG path morphing needs equal command counts
+   on both sides; a `border-radius` keyframe reads just as liquid on a small
+   element and costs a paint of a few hundred pixels, not a frame budget.
+*/
+.morph-blob {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+
+html[data-motion='on'] .morph-blob {
+  animation-name: be-morph;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes be-morph {
+  0% {
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 63% 37% 41% 59% / 58% 63% 37% 42%;
+    transform: rotate(12deg) scale(1.06);
+  }
+  100% {
+    border-radius: 35% 65% 55% 45% / 62% 38% 62% 38%;
+    transform: rotate(-8deg) scale(0.97);
+  }
+}
+
+/* --- 7. Line animation ---------------------------------------------------- */
+.draw-rule {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 900ms var(--ease-out-expo);
+}
+
+.draw-rule[data-drawn='true'] {
+  transform: scaleX(1);
+}
+
+/* --- 21. Doodle / 8. self-drawing ----------------------------------------- */
+.doodle-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--doodle-length, 600);
+  stroke-dashoffset: var(--doodle-length, 600);
+  transition: stroke-dashoffset 1100ms var(--ease-out-quart) var(--doodle-delay, 0ms);
+}
+
+.doodle-path[data-drawn='true'] {
+  stroke-dashoffset: 0;
+}
+
+/* --- 19. Isometric -------------------------------------------------------- */
+.iso-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    opacity 420ms ease var(--iso-delay, 0ms),
+    transform 620ms var(--ease-spring) var(--iso-delay, 0ms);
+  transform: translateY(10px) scale(0.92);
+}
+
+.iso-tile[data-drawn='true'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* --- 30/31. Flipbook and stop-motion -------------------------------------- */
+/*
+   A sprite strip stepped at 12 frames per second. `steps()` is what makes it
+   read as drawn frames rather than a cross-fade.
+*/
+.flipbook {
+  width: var(--frame, 88px);
+  height: var(--frame, 88px);
+  background-repeat: no-repeat;
+  background-size: calc(var(--frame, 88px) * var(--frames, 6)) 100%;
+  background-position: 0 0;
+}
+
+html[data-motion='on'] .flipbook {
+  animation: be-flipbook var(--flip-duration, 1200ms) steps(var(--frames, 6)) infinite;
+}
+
+@keyframes be-flipbook {
+  to { background-position-x: calc(var(--frame, 88px) * var(--frames, 6) * -1); }
+}
+
+/*
+   The frame strip. One frame visible at a time: each frame's animation is the
+   full cycle long and its keyframes are "visible for the first sixth, then
+   nothing", with `steps(1, end)` so there is no cross-dissolve between frames.
+   A positive per-frame delay walks the strip in order.
+*/
+.flip-frame {
+  opacity: 0;
+}
+
+.flip-frame[data-frame='0'] {
+  opacity: 1;
+}
+
+html[data-motion='on'] .flip-frame {
+  animation-name: be-flip-6;
+  animation-timing-function: steps(1, end);
+  animation-iteration-count: infinite;
+}
+
+html[data-motion='on'] .flip-frame[data-frame='0'] {
+  opacity: 0;
+}
+
+@keyframes be-flip-6 {
+  0% { opacity: 1; }
+  16.6% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes be-presence-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.stopmo-step {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+html[data-motion='on'] .stopmo-step {
+  animation: be-stopmo 1ms steps(1, end) var(--stopmo-delay, 0ms) forwards;
+}
+
+@keyframes be-stopmo {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 2. Scrollytelling: the walking figure -------------------------------- */
+/*
+   The legs swing on a loop while the figure itself is positioned by scroll
+   progress (in the component). Two transforms, both on one tiny SVG.
+*/
+.walker-leg,
+.walker-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+html[data-motion='on'] .walker-leg-a {
+  animation: be-step 560ms ease-in-out infinite;
+}
+
+html[data-motion='on'] .walker-leg-b {
+  animation: be-step 560ms ease-in-out 280ms infinite;
+}
+
+html[data-motion='on'] .walker-arm {
+  animation: be-swing 560ms ease-in-out infinite;
+}
+
+@keyframes be-step {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes be-swing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* --- 13. Character -------------------------------------------------------- */
+.mascot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mascot-arm {
+  transform-box: fill-box;
+  transform-origin: 20% 90%;
+}
+
+.mascot-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+html[data-motion='on'] .mascot-eye {
+  animation: be-blink 5.6s steps(1, end) infinite;
+}
+
+html[data-motion='on'] .mascot-orbit {
+  animation: be-orbit 18s linear infinite;
+}
+
+html[data-motion='on'] .mascot-arm-wave {
+  animation: be-wave 2.6s ease-in-out infinite;
+}
+
+html[data-motion='on'] .mascot {
+  animation: be-breathe 6s ease-in-out infinite;
+}
+
+@keyframes be-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94%, 98% { transform: scaleY(0.12); }
+}
+
+@keyframes be-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes be-wave {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes be-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.015); }
+}
+
+/* --- 17. Liquid ----------------------------------------------------------- */
+/*
+   The gooey filter is the one genuinely expensive effect: an SVG filter forces
+   the layer through a full-resolution pass on every frame. It is therefore
+   declared only where there is a pointer and a wide viewport, and the buttons
+   underneath stay perfectly usable without it.
+*/
+@media (min-width: 1024px) and (hover: hover) {
+  .gooey {
+    filter: url('#be-goo');
+  }
+}
+
+/* --- 27/28/29. Neumorphic, glass, clay surfaces --------------------------- */
+.glass-surface {
+  background-color: color-mix(in srgb, var(--color-ivory) 62%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in srgb, white 55%, transparent);
+  box-shadow: 0 18px 40px -28px rgb(20 43 69 / 0.5);
+}
+
+.on-dark .glass-surface {
+  background-color: color-mix(in srgb, var(--color-navy-deep) 52%, transparent);
+  border-color: color-mix(in srgb, white 12%, transparent);
+}
+
+/* On a phone a 14px blur over a scrolling list is the single easiest way to
+   drop below 60fps, so touch devices get a solid surface instead. */
+@media (hover: none) {
+  .glass-surface {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in srgb, var(--color-ivory) 94%, transparent);
+  }
+
+  .on-dark .glass-surface {
+    background-color: color-mix(in srgb, var(--color-navy-deep) 92%, transparent);
+  }
+}
+
+.neu-surface {
+  background: linear-gradient(145deg, var(--color-ivory), var(--color-ivory-deep));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.9),
+    inset -1px -1px 0 rgb(20 43 69 / 0.06),
+    0 10px 24px -18px rgb(20 43 69 / 0.35);
+}
+
+.neu-pressed {
+  box-shadow:
+    inset 2px 2px 6px rgb(20 43 69 / 0.16),
+    inset -2px -2px 5px rgb(255 255 255 / 0.85);
+}
+
+.clay-surface {
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, #ffffff, var(--color-ivory-deep) 62%, var(--color-sand));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 -6px 12px -8px rgb(20 43 69 / 0.18) inset,
+    0 18px 30px -22px rgb(20 43 69 / 0.45);
+}
+
+/* --- 15. Horizontal marquee ---------------------------------------------- */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+html[data-motion='on'] .marquee-track {
+  animation: be-marquee var(--marquee-duration, 38s) linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes be-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* --- 4. Expressive typography -------------------------------------------- */
+.kinetic-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+.kinetic-italic {
+  font-style: italic;
+  font-variation-settings: 'wght' 640;
+}
+
+/* --- 10. Animated logo ---------------------------------------------------- */
+/*
+   The mark draws itself once on load and again on hover: the ring sweeps round,
+   then the two pages settle into place. Both are `stroke-dashoffset` and
+   `opacity`, so nothing reflows, and both are absent without motion.
+*/
+.logo-live svg path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+html[data-motion='on'] .logo-live svg circle {
+  animation: be-logo-ring 1000ms var(--ease-out-quart) both;
+}
+
+html[data-motion='on'] .logo-live svg path {
+  animation: be-logo-page 720ms var(--ease-spring) 260ms both;
+}
+
+html[data-motion='on'] a:hover .logo-live svg circle,
+html[data-motion='on'] .logo-live:hover svg circle {
+  animation: be-logo-ring 1000ms var(--ease-out-quart) both;
+}
+
+@keyframes be-logo-ring {
+  from {
+    stroke-dasharray: 59;
+    stroke-dashoffset: 59;
+  }
+  to {
+    stroke-dasharray: 59;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes be-logo-page {
+  from {
+    opacity: 0;
+    transform: translateY(1.6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- 11/26. Icon and hover draw ----------------------------------------- */
+.icon-draw .lucide {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--ease-out-quart);
+}
+
+.icon-draw:hover .lucide,
+.icon-draw:focus-visible .lucide {
+  stroke-dashoffset: 90;
+  animation: be-icon-redraw 520ms var(--ease-out-quart) forwards;
+}
+
+@keyframes be-icon-redraw {
+  to { stroke-dashoffset: 0; }
+}
+
+
+/* ============================================================================
+   Dark theme
+   ----------------------------------------------------------------------------
+   The palette flips; the hierarchy does not. Surfaces are three steps of deep
+   blue-grey (page → card → raised), text is one of two lights, and every accent
+   that was drawn for the light theme is re-picked for the dark one rather than
+   reused — gold at #c49b58 on a near-black page is muddy, so it is lifted to
+   #d8ac6a, and forest is lifted to #6fd1b3 because #1e6653 disappears.
+
+   Two mechanisms are in play:
+
+   1. Tokens that mean the same thing in both themes (ink, muted, mist, sand)
+      are simply redefined.
+   2. Tokens that mean *two* things in the light theme — `navy` is both "the
+      strong text colour" and "the background of the dark hero" — are handled
+      per utility instead of per token, because flipping the token would invert
+      the hero into a light box.
+
+   Contrast ratios for every pair below are asserted in
+   `src/lib/themeContrast.test.ts`, which parses this file: the numbers are
+   checked, not asserted by eye.
+   ========================================================================== */
+
+[data-theme='dark'] {
+  /* Hierarchy first: near-white titles, off-white body, two readable greys. */
+  --color-heading: #f5f9fd;
+  --color-ink: #e2eaf3;
+  --color-muted: #b8c6d4;
+  --color-mist: #a3b3c2;
+  --color-sand: #26323f;
+  --color-sand-deep: #35455a;
+  --color-forest: #7ddcbd;
+  --color-forest-deep: #58c2a3;
+  --color-gold: #d8ac6a;
+  --color-gold-deep: #d8ac6a;
+
+  /* Structure and controls: a border has to read as a border on a dark page. */
+  --color-line: #3d5468;
+  --color-line-strong: #6b839c;
+  --color-primary: #2a4a6b;
+  --color-primary-deep: #22395d;
+  --color-cta-bg: #f5f9fc;
+  --color-cta-fg: #0b131b;
+  --color-hover-surface: #1a2836;
+  --color-band: #0f1a24;
+  --color-chip: #111d28;
+
+  --color-surface-page: #0b131b;
+  --color-surface-card: #111d28;
+  --color-surface-alt: #0f1a24;
+  --color-surface-raised: #16232f;
+  --color-ink-inverse: #0b131b;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03), 0 14px 34px -22px rgb(0 0 0 / 0.85);
+  --shadow-lift: 0 2px 0 rgb(255 255 255 / 0.04), 0 26px 52px -28px rgb(0 0 0 / 0.9);
+}
+
+[data-theme='dark'] body {
+  background-color: #0b131b;
+  color: #e8eef5;
+}
+
+/* Surfaces written as utilities, because the light theme has three whites. */
+[data-theme='dark'] .bg-ivory {
+  background-color: #0b131b;
+}
+
+[data-theme='dark'] .bg-ivory-deep {
+  background-color: #0f1a24;
+}
+
+[data-theme='dark'] .bg-white,
+[data-theme='dark'] .bg-white\/60 {
+  background-color: #111d28;
+}
+
+/* `navy` is not redefined as a token (it is the hero's background), so the
+   utilities that use it as a *text* colour are remapped here by name. */
+[data-theme='dark'] .text-navy,
+[data-theme='dark'] .text-navy-deep,
+[data-theme='dark'] .text-navy-soft {
+  color: #eef5fc;
+}
+
+[data-theme='dark'] .border-sand {
+  border-color: #26323f;
+}
+
+[data-theme='dark'] .border-sand-deep {
+  border-color: #35455a;
+}
+
+/* The dark sections stay the darkest thing on the page. */
+[data-theme='dark'] .bg-navy {
+  background-color: #070d14;
+}
+
+[data-theme='dark'] .bg-navy-deep {
+  background-color: #05090e;
+}
+
+[data-theme='dark'] .bg-navy-soft {
+  background-color: #16283a;
+}
+
+/* Text that was chosen against an ivory page. */
+[data-theme='dark'] .text-ink {
+  color: #e8eef5;
+}
+
+[data-theme='dark'] .text-muted {
+  color: #a8b7c5;
+}
+
+[data-theme='dark'] .text-mist {
+  color: #8fa1b1;
+}
+
+[data-theme='dark'] .text-forest {
+  color: #6fd1b3;
+}
+
+[data-theme='dark'] .text-gold-deep {
+  color: #d8ac6a;
+}
+
+/* Solid accent buttons keep their own foreground: gold and forest stay dark
+   enough to hold light text, and the light text on them is `ivory`, which the
+   dark theme does not touch. */
+[data-theme='dark'] .bg-forest {
+  background-color: #1c6a58;
+}
+
+[data-theme='dark'] .bg-forest-deep {
+  background-color: #16564a;
+}
+
+[data-theme='dark'] .bg-gold {
+  background-color: #c9a061;
+}
+
+/* The frosted surfaces need a dark recipe of their own. */
+[data-theme='dark'] .glass-surface {
+  background-color: color-mix(in srgb, #111d28 78%, transparent);
+  border-color: color-mix(in srgb, white 10%, transparent);
+}
+
+[data-theme='dark'] .neu-surface {
+  background: linear-gradient(145deg, #16232f, #0f1a24);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.05),
+    inset -1px -1px 0 rgb(0 0 0 / 0.5),
+    0 10px 24px -18px rgb(0 0 0 / 0.8);
+}
+
+[data-theme='dark'] .clay-surface {
+  background: linear-gradient(160deg, #1b2a38, #131f2a 62%, #0d1720);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 -6px 12px -8px rgb(0 0 0 / 0.6) inset,
+    0 18px 30px -22px rgb(0 0 0 / 0.9);
+}
+
+/* Inputs, selects and textareas are painted by the UA; ask it for the dark set. */
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea {
+  color-scheme: dark;
+  background-color: #111d28;
+  border-color: #35455a;
+  color: #e8eef5;
+}
+
+[data-theme='dark'] ::selection {
+  background: #d8ac6a;
+  color: #0b131b;
+}
+
+[data-theme='dark'] .tilt-spotlight::after {
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(216 172 106 / 0.2),
+    transparent 70%
+  );
+}
+
+[data-theme='dark'] .skeleton {
+  background-color: #1a2836;
+  background-image: linear-gradient(90deg, #1a2836 0%, #24374a 45%, #1a2836 90%);
+}
+
+/* The theme change itself is a cross-fade of surface colours, and it is the one
+   transition that must not respect `prefers-reduced-motion: no-preference`
+   alone: a long fade here would leave half the page mid-transition. */
+html {
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+}
 /* Motion is decoration only; it must never be required to use the site. */
 /*
   The motion layer's off switch, part two (part one is `VITE_MOTION=off`).

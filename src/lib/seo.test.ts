@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { SCHOOLS } from '@/data/schools'
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from '@/lib/brand'
 import { canonicalUrl, headTags, metaForPath, normalisePath, SITE_ORIGIN } from '@/lib/seo'
 
 describe('metaForPath', () => {
   it('gives the home page its own title and description', () => {
     const meta = metaForPath('/')
-    expect(meta.title).toMatch(/BoardingEdu One/)
+    expect(meta.title).toMatch(/Global Boardings/)
     expect(meta.description.length).toBeGreaterThan(60)
     expect(meta.noindex).toBe(false)
   })
@@ -111,5 +112,47 @@ describe('headTags', () => {
     })
     expect(tags).toContain('&quot;quoted&quot;')
     expect(tags).toContain('&amp;')
+  })
+})
+
+describe('brand and share metadata', () => {
+  const PUBLIC_PATHS = ['/', '/schools', '/quiz', '/compare', '/about', '/register-institute']
+
+  it('puts the product name in every public title and site_name tag', () => {
+    for (const path of PUBLIC_PATHS) {
+      const meta = metaForPath(path)
+      expect(meta.title, path).toContain(PRODUCT_NAME)
+      expect(headTags(meta), path).toContain(
+        `<meta property="og:site_name" content="${PRODUCT_NAME}" />`,
+      )
+    }
+  })
+
+  it('carries the positioning line on the home page only', () => {
+    expect(metaForPath('/').description).toContain(PRODUCT_TAGLINE)
+    expect(metaForPath('/about').description).not.toContain(PRODUCT_TAGLINE)
+  })
+
+  it('gives every public page an absolute share image, with a size and alt text', () => {
+    for (const path of PUBLIC_PATHS) {
+      const tags = headTags(metaForPath(path))
+      // Relative og:image URLs are ignored by most crawlers, so this is absolute.
+      expect(tags, path).toContain(
+        `<meta property="og:image" content="${SITE_ORIGIN}/brand/og.png" />`,
+      )
+      expect(tags, path).toContain('<meta property="og:image:width" content="1200" />')
+      expect(tags, path).toContain('<meta property="og:image:height" content="630" />')
+      expect(tags, path).toContain('<meta property="og:image:alt" content="')
+      expect(tags, path).toContain('<meta name="twitter:card" content="summary_large_image" />')
+      expect(tags, path).toContain('<meta name="twitter:image" content="')
+    }
+  })
+
+  it('keeps canonical URLs absolute and free of the deploy base', () => {
+    for (const path of PUBLIC_PATHS) {
+      const url = canonicalUrl(metaForPath(path).path)
+      expect(url.startsWith(SITE_ORIGIN)).toBe(true)
+      expect(url).not.toContain('/boardingedu-prototype/')
+    }
   })
 })

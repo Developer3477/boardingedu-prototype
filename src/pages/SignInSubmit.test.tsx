@@ -19,6 +19,9 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
+  // The two public values `signups.ts` fetches the settings endpoint with.
+  supabaseEndpoint: '',
+  supabasePublicKey: '',
   supabase: {
     auth: {
       getSession: async () => ({ data: { session: null }, error: null }),

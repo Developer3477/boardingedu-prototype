@@ -2,8 +2,8 @@ import { ArrowLeft, ArrowRight, MapPin, Sparkles } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
-import { Motif } from '@/components/Motif'
-import { photoSrcSet, photoUrl } from '@/lib/media'
+import { SchoolPlate } from '@/components/SchoolPlate'
+import { CampusOrbit } from '@/components/motion/CampusOrbit'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -104,13 +104,13 @@ export function SchoolProfilePage() {
         <div className="wrap py-3">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <li>
-              <Link to="/" className="rounded-sm hover:text-navy hover:underline">
+              <Link to="/" className="rounded-sm hover:text-heading hover:underline">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/schools" className="rounded-sm hover:text-navy hover:underline">
+              <Link to="/schools" className="rounded-sm hover:text-heading hover:underline">
                 Schools
               </Link>
             </li>
@@ -160,21 +160,13 @@ export function SchoolProfilePage() {
               className="relative aspect-[3/2] w-full overflow-hidden border border-sand bg-ivory-deep"
               style={{ viewTransitionName: `plate-${school.slug}` }}
             >
-              {school.photo ? (
-                <img
-                  src={photoUrl(school.photo.stem, 1200)}
-                  srcSet={photoSrcSet(school.photo.stem)}
-                  sizes="(min-width: 1024px) 30rem, 92vw"
-                  width={1200}
-                  height={800}
-                  alt={school.photo.alt}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Motif index={school.motif} />
-              )}
-              <p className="absolute bottom-3 left-4 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory drop-shadow">
+              <SchoolPlate
+                school={school}
+                width={1200}
+                sizes="(min-width: 1024px) 30rem, 92vw"
+                eager
+              />
+              <p className="absolute bottom-3 left-4 rounded-sm bg-navy/70 px-2 py-1 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory">
                 {school.city} · est. {school.foundedYear}
               </p>
             </div>
@@ -196,6 +188,20 @@ export function SchoolProfilePage() {
         <div className="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-12">
           {/* Main */}
           <div className="space-y-10">
+            <Section id="campus" title="A look at the campus">
+              <CampusOrbit className="aspect-[4/3] w-full sm:aspect-[16/10]" />
+              {/*
+                The same rule as the photograph above: this is a model of a
+                boarding campus, not a survey of this one. Saying so costs a line
+                and buys the trust that the rest of the page spends.
+              */}
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                An illustrative three-dimensional model of a campus of this kind — five buildings
+                around a quadrangle, a path and a ring of trees. It is not a survey of this school,
+                and it is drawn from the same fictional data as everything else here.
+              </p>
+            </Section>
+
             <Section id="about" title="About this school">
               <p className="text-[0.9375rem] leading-relaxed text-ink/90">{school.summary}</p>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">

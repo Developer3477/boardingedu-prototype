@@ -24,7 +24,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         className={cn(
           'h-11 w-full appearance-none rounded-sm border border-sand-deep bg-white px-3 pr-9 text-[0.9375rem] text-ink transition-colors',
-          'hover:border-navy/40 focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
+          'hover:border-line-strong focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
           className,
         )}
         {...props}

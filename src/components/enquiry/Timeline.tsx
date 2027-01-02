@@ -62,6 +62,7 @@ export function Timeline({ events }: { events: EnquiryEvent[] }) {
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Tailwind's preflight removes list-style, and Safari then drops list semantics, so this role restores them for VoiceOver
     <ol role="list" className="relative space-y-0">
       {events.map((event, index) => {
         const isNote = event.kind === 'note'

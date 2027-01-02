@@ -45,7 +45,7 @@ async function firstTwoSchoolSlugs(page: Page) {
 
 test('home page states what this is, and that the schools are fictional', async ({ page }) => {
   await page.goto('')
-  await expect(page).toHaveTitle(/BoardingEdu One/)
+  await expect(page).toHaveTitle(/Global Boardings/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/boarding school/i)
   await expect(page.getByText(/every school, fee and date is fictional/i).first()).toBeVisible()
 })
@@ -148,5 +148,28 @@ test('every public page has its own title and description', async ({ page }) => 
 
     const description = await page.locator('meta[name="description"]').getAttribute('content')
     expect(description?.length ?? 0).toBeGreaterThan(60)
+  }
+})
+
+/**
+ * Responsive smoke: the widths from the brief, on the pages with the most
+ * furniture. It asserts the one thing that is unambiguously a bug at every
+ * size — the document scrolling sideways — rather than the pixel positions of
+ * a header, which are a design opinion and change on purpose.
+ */
+test('no page scrolls sideways at any of the seven target widths', async ({ page }) => {
+  const widths = [360, 390, 430, 768, 1024, 1440, 1920]
+  const paths = ['', 'schools', 'about']
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of paths) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow, `/${path} overflows at ${width}px`).toBeLessThanOrEqual(1)
+    }
   }
 })

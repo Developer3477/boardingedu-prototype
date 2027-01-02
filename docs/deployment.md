@@ -94,9 +94,15 @@ asserting the shape for both a domain root and a sub-folder build.
   `https://boardingedu-prototype-edu-ce9e.vercel.app/**`, `https://*-edu-ce9e.vercel.app/**`,
   `https://developer3477.github.io/boardingedu-prototype/**`, `…/app`, `…/reset-password`,
   `http://localhost:5174/**`, `http://localhost:5173/**`
-- Email sign-in enabled, phone off, sign-up open (parents only, enforced by the database), email
-  auto-confirm **on** so the demo accounts and a reviewer's new account both work without a mailbox,
-  refresh-token rotation on, JWT lifetime 3600 s, password minimum 6 characters.
+- Email sign-in enabled, phone off, **sign-up closed** (`disable_signup = true`, set on 2027-01-01 so
+  a public preview is browse-only), email auto-confirm **on** so the demo accounts work without a
+  mailbox, refresh-token rotation on, JWT lifetime 3600 s, password minimum 6 characters.
+
+Sign-up closed gates `/auth/v1/signup` and nothing else: existing accounts sign in, password reset
+still works, and the owner can still create or invite accounts from the dashboard. The app does not
+hardcode the state — `src/lib/signups.ts` reads `disable_signup` from the project's public settings
+endpoint and the sign-up page, the header drawer and the enquiry page react to it, so reopening
+sign-ups in the dashboard needs no deploy.
 
 If you move the site to a new domain, change **both** the Site URL and the `-five` entries in the
 redirect list: a stale Site URL is what makes a reset-password email land on the wrong host.

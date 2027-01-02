@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { cn } from '@/lib/utils'
 import { useMotionEnabled } from '@/lib/motion'
 
@@ -14,10 +14,13 @@ export interface HeadingPart {
  *
  * Two rules keep this honest.
  *
- *  1. **The words are real text.** They are ordinary nodes separated by ordinary
- *     spaces, so the heading reads, wraps, selects, translates and matches case
- *     exactly as a plain `<h1>` would — search engines and screen readers get the
- *     sentence, not a pile of `<div>`s.
+ *  1. **The words are real text, separated by real spaces.** The space between
+ *     two words lives *between* the two masks, never inside one. That detail is
+ *     the whole component: a trailing space inside an `inline-block` with
+ *     `overflow: hidden` is clipped, so the heading rendered as
+ *     "Chooseaboardingschoolwithfewerguesses." while the DOM looked perfect and
+ *     `textContent` still contained the spaces. Only `innerText` and a human
+ *     could see it, which is why the guard for this is a browser test.
  *  2. **The accessible name is fixed, not inferred.** Splitting a sentence into
  *     inline-block spans loses the whitespace-only nodes between words in the
  *     accessibility name computation — measured, not guessed: the computed name
@@ -73,24 +76,26 @@ export function SplitHeading({
   return (
     <Tag className={className} aria-label={parts.map((part) => part.text).join(' ')}>
       {words.map((word, index) => (
-        <span
-          key={`${word.text}-${index}`}
-          className="inline-block overflow-hidden pb-[0.12em] align-bottom"
-        >
-          <motion.span
-            className={cn('inline-block', word.className)}
-            initial={{ y: '115%' }}
-            animate={{ y: '0%' }}
-            transition={{
-              duration: 0.72,
-              delay: delay + index * stagger,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            {word.text}
-          </motion.span>
+        // The space is a sibling of the mask, not a child: inside the mask it
+        // would be clipped by `overflow: hidden` and the words would run
+        // together on screen while `textContent` still looked right.
+        <Fragment key={`${word.text}-${index}`}>
+          <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+            <motion.span
+              className={cn('inline-block', word.className)}
+              initial={{ y: '115%' }}
+              animate={{ y: '0%' }}
+              transition={{
+                duration: 0.72,
+                delay: delay + index * stagger,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              {word.text}
+            </motion.span>
+          </span>
           {index < words.length - 1 ? ' ' : null}
-        </span>
+        </Fragment>
       ))}
     </Tag>
   )

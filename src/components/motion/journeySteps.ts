@@ -21,7 +21,7 @@ export const JOURNEY_STEPS = [
   {
     icon: Sparkles,
     title: 'Score it against your own answers',
-    body: 'Answer five questions and every school is scored on the same rules. Each result lists the facts that earned it points and the ones that cost it, so you can disagree with the arithmetic.',
+    body: 'Answer a few questions and every school is scored on the same rules. Each result lists the facts that earned it points and the ones that cost it, so you can disagree with the arithmetic.',
     note: 'The answers stay in the link, not an account',
   },
   {

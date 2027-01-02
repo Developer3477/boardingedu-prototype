@@ -1,6 +1,7 @@
 import { ArrowRight, Columns3, Link2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ComparePresence, WatchingDot } from '@/components/ComparePresence'
 import { CopyLinkButton } from '@/components/CopyLinkButton'
 import { Motif } from '@/components/Motif'
 import { EmptyState } from '@/components/states'
@@ -15,6 +16,7 @@ import {
 } from '@/lib/compare'
 import { formatClassRange, formatFeeCompact, formatFeeRange } from '@/lib/format'
 import { useCompare } from '@/lib/useCompare'
+import { useComparePresence } from '@/lib/useComparePresence'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 import { cn } from '@/lib/utils'
 import type { School } from '@/types/school'
@@ -92,6 +94,7 @@ export function ComparePage() {
     )
     if (!shared.length) return
     replaceAll(shared)
+// eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot acknowledgement that a shared link was applied
     setImported(shared.length)
   }, [searchParams, replaceAll])
 
@@ -104,6 +107,20 @@ export function ComparePage() {
     [slugs],
   )
 
+  /*
+    Live presence. It costs one websocket on a page a visitor opens on purpose,
+    and it is the only place on the site that talks to the network unprompted —
+    which is why the sentence under the heading was rewritten to say so.
+  */
+  const { watchers } = useComparePresence(useMemo(() => schools.map((school) => school.slug), [schools]))
+  const watchersBySchool = useMemo(() => {
+    const counts: Record<string, number> = {}
+    for (const watcher of watchers) {
+      for (const slug of watcher.schools) counts[slug] = (counts[slug] ?? 0) + 1
+    }
+    return counts
+  }, [watchers])
+
   return (
     <>
       <section className="border-b border-sand bg-white">
@@ -112,8 +129,11 @@ export function ComparePage() {
           <h1 className="display-1 mt-3">Compare schools</h1>
           <p className="lede mt-4 max-w-2xl text-muted">
             Up to {MAX_COMPARE} schools on the facts that decide a boarding choice. Your list is saved
-            in this browser only — it is not an account and it is not sent anywhere.
+            in this browser only — it is not an account. The one thing this page sends is a random
+            per-tab id and the schools on screen, and only so it can show how many other parents are
+            comparing at the same moment.
           </p>
+          <ComparePresence watchers={watchers} className="mt-4" />
         </div>
       </section>
 
@@ -210,12 +230,16 @@ export function ComparePage() {
                       >
                         {school.name}
                       </Link>
+                      {/* Someone else has this school on screen: a live dot, with
+                          the count read out politely rather than by aria-label on
+                          the header (which would wipe the school's own name). */}
+                      <WatchingDot count={watchersBySchool[school.slug] ?? 0} />
                       <Button
                         variant="ghost"
                         size="sm"
                         aria-label={`Remove ${school.name} from comparison`}
                         onClick={() => remove(school.slug)}
-                        className="mt-1 h-7 w-7 px-0 sm:mt-2 sm:h-9 sm:w-auto sm:px-3"
+                        className="mt-1 size-10 px-0 sm:mt-2 sm:h-9 sm:w-auto sm:px-3"
                       >
                         <X aria-hidden="true" />
                         <span aria-hidden="true" className="hidden sm:inline">

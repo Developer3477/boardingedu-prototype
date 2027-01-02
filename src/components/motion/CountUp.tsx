@@ -30,6 +30,11 @@ export function CountUp({
   const started = useRef(false)
 
   useEffect(() => {
+    // This effect exists to set the displayed number: to its final value when
+    // motion is off, and to zero before the count begins. Both are deliberate
+    // one-shot writes inside an effect, which is what the rule guards against in
+    // general and what this component is for in particular.
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (reduceMotion || value === 0) {
       setShown(value)
       return
@@ -81,6 +86,7 @@ export function CountUp({
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [durationMs, reduceMotion, value])
 
   return (

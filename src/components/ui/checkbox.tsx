@@ -11,7 +11,7 @@ export const Checkbox = React.forwardRef<
     ref={ref}
     className={cn(
       'peer size-[1.125rem] shrink-0 rounded-[3px] border border-sand-deep bg-white transition-colors',
-      'hover:border-navy/50',
+      'hover:border-line-strong',
       'data-[state=checked]:border-forest data-[state=checked]:bg-forest data-[state=checked]:text-ivory',
       className,
     )}

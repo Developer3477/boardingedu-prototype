@@ -1,16 +1,31 @@
-# Copy this file to .github/workflows/ci.yml
+# PASTE SOURCE for .github/workflows/ci.yml — not the workflow that runs.
 #
-# It exists here because the token used to push this branch is not allowed to
-# create or modify files under .github/workflows/. One copy-paste into the
-# repository, and CI runs on every push and pull request.
+# This copy is what the live file should be. It is one job ahead of reality: it
+# includes the `ESLint` job, which .github/workflows/ci.yml does NOT have yet.
 #
-# What it proves on each run:
+# Why it is not already there: the GitHub App that pushes this branch has
+# no `workflows` permission, so any commit touching .github/workflows/ is rejected
+# by the remote ("refusing to allow a GitHub App to create or update workflow").
+# Confirmed twice: `git push`, and the Contents API (403). So the last inch is a
+# human paste, exactly as this repository did before CI existed:
+#
+#   cp docs/workflows/ci.yml .github/workflows/ci.yml
+#
+# Until that happens, `npm run lint` runs locally and in the PR evidence, but CI
+# does not run it. `src/lib/workflowsDoc.test.ts` fails if this copy ever drops a
+# step the live file runs, and if the lint gate is removed from this copy, so the
+# pending work cannot be quietly forgotten.
+#
+# What the pipeline proves once pasted:
+#   * ESLint holds the JSX accessibility and React hook rules (job: ESLint)
 #   * TypeScript is clean under strict settings
-#   * 159 unit and component tests pass
-#   * the 79 SQL access rules still hold (pglite applies 0001-0006 in order)
+#   * 282 unit and component tests pass
+#   * the 95 SQL access rules still hold (pglite applies 0001-0007 in order)
 #   * the production build + prerender succeed
-#   * Playwright smoke tests pass against a real browser (the one thing the
-#     author could not run locally)
+#   * Playwright passes in both motion modes against a real browser
+#
+# --- intended file below this line ---
+
 name: CI
 
 on:
@@ -27,6 +42,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Lint is its own job so an accessibility or hook-order failure lands in
+  # twenty seconds instead of after the build and the browser suite have run.
+  # It is a gate, not advice: `npm run lint` exits non-zero on any finding.
+  lint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
   build:
     name: Typecheck, tests, migrations, build
     runs-on: ubuntu-latest

@@ -1,4 +1,4 @@
-/** Domain types for BoardingEdu One. */
+/** Domain types for Global Boardings. */
 
 export const BOARDS = [
   'CBSE',

@@ -1,6 +1,6 @@
 # Database setup
 
-Everything the app needs in Supabase is in `supabase/migrations/`, as six SQL
+Everything the app needs in Supabase is in `supabase/migrations/`, as seven SQL
 files. **You run them; nothing here runs itself.** There are no passwords, keys
 or secrets in this folder, and no `service_role` key is used anywhere in the
 project.
@@ -8,9 +8,10 @@ project.
 The project is `kejgfsfqkpxdpavfwuvv` (region `ap-south-1`). The frontend only
 ever holds the project URL and the publishable (anon) key.
 
-**Current state of that project:** all six migrations are applied, 11 schools are
-seeded, the four demo accounts exist with their roles, and 22 policies are in
-place. The access rules were then exercised against it, role by role, with the
+**Current state of that project:** all seven migrations are applied, 11 schools are
+seeded, the four demo accounts exist with their roles, and 25 policies are in
+place. `0007` added `institute_applications` with three of them, and the table is
+empty — no demo requests were invented. The access rules were then exercised against it, role by role, with the
 results in [`../docs/test-plan.md`](../docs/test-plan.md) §6. Two demo enquiries
 exist there from that run — they belong to `demo.parent@example.com` and are what
 the school, agent and admin boards show on an empty database. Everything below is
@@ -31,11 +32,13 @@ Then the next file. Order matters.
 | 4 | `migrations/0004_seed_schools.sql` | the 11 fictional demo schools |
 | 5 | `migrations/0005_agent_lifecycle.sql` | agent deletion, deactivated agents losing their leads, and the parent's view of an enquiry's history |
 | 6 | `migrations/0006_enquiry_queries.sql` | `list_enquiries()` and `enquiry_status_counts()` for the dashboards |
+| 7 | `migrations/0007_institute_registration.sql` | `institute_applications`: a school asks to be listed or to claim a listing; an administrator records the decision. **No account and no school row is created by approving** — see [`../docs/institute-registration.md`](../docs/institute-registration.md) |
 
 Each file is written to be re-runnable, so if step 3 reports an error you can
 fix the cause and run it again without redoing steps 1–2.
 
-If you have already run 0001–0004, you only need to run **0005** — it is additive
+If you have already run 0001–0006, you only need to run **0007**. If you have
+already run 0001–0004, run **0005**, **0006**, then **0007** — each is additive
 and safe on a database that already holds data.
 
 Expected result of each run: **Success. No rows returned.**
@@ -129,19 +132,23 @@ SQL cannot be run from my sandbox against your project — I have no `psql` and 
 credentials for it. So:
 
 * **Run:** `npm install --no-save @electric-sql/pglite` then
-  `node scripts/verify-migrations.mjs`. This executes all four files, in order,
+  `node scripts/verify-migrations.mjs`. This executes all seven files, in order,
   against a real Postgres 17 compiled to WebAssembly, re-runs them to prove they
   are re-runnable, creates six test users (two parents, staff of two different
-  schools, an agent, an admin) and checks **54 access rules** — including that a
+  schools, an agent, an admin) and checks **95 access rules** — including that a
   parent cannot read another parent's enquiry, that school Y's staff cannot read
   school X's enquiry, that an agent sees only what is assigned to them, that a
-  role cannot be promoted through the API, and that a forged enquiry event is
-  stored as an honest note. Last run: **54 passed, 0 failed.**
-* It is *not* in `npm test` and not in CI, because PGlite is not a declared
-  dependency.
-* It is a close imitation of Supabase, not Supabase. **You still have to run the
-  four files on the real project once.** If anything fails there, the error
-  message is the thing I need.
+  role cannot be promoted through the API, that a forged enquiry event is stored
+  as an honest note, and that a school office can file a registration request but
+  cannot approve its own or delete anybody's. Last run: **95 passed, 0 failed.**
+* It is not part of `npm test` (it needs a WASM build of Postgres) but it *is* in
+  CI, and PGlite is a declared devDependency.
+* It is a close imitation of Supabase, not Supabase — so the seven files were also
+  applied to the hosted project, and the result was checked there directly: the
+  table exists with RLS on, three policies (`insert_self`, `select_own`,
+  `update_admin`), `authenticated` granted `SELECT` on the table and `INSERT` on
+  12 columns / `UPDATE` on 5, `anon` granted nothing, no `DELETE` anywhere, and
+  zero rows.
 
 ## 7. The rules the database enforces
 
@@ -151,7 +158,8 @@ credentials for it. So:
 | Parent | create an enquiry, read their own enquiries, edit their own name/phone/city, keep a shortlist, follow the **status history** of their own enquiry | read another parent's enquiry, change a status or an assignee, read **staff notes** (only events that are not notes are visible to them), change their role |
 | School staff | read and act on their own school's enquiries, add notes, move status, assign an agent, list active agents | see another school's enquiries, edit schools, read agent contact details |
 | Education agent | read and act on enquiries assigned to them **while their profile is active** | see unassigned enquiries, assign anything, deactivate themselves, keep access after being deactivated |
-| Admin | everything, including school edits and creating agents | change a role through the app — roles are set in this SQL Editor |
+| Admin | everything, including school edits, creating agents, and every institute registration request with its contact details | change a role through the app — roles are set in this SQL Editor |
+| Any signed-in account (a school office included) | file an institute registration request in their own name, read their own requests and the decision on them | approve their own request, edit the facts after filing, read anybody else's request, or delete one |
 
 **Deleting an agent account** (dashboard → Authentication → Users → delete) is safe: the
 enquiries they held are unassigned first, each one gets an `unassigned` event saying

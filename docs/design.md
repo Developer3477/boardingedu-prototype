@@ -74,8 +74,12 @@ Rules the code follows:
 | --- | --- | --- |
 | `/`, `/schools`, `/schools/:slug`, `/quiz`, `/compare`, `/about` | Prerendered HTML, then live app | Yes |
 | `/enquiry/:schoolSlug` | App shell (`app.html`) | Yes |
-| `/signin`, `/signup`, `/forgot-password`, `/reset-password`, `/app/*` | App shell | No (`noindex`) |
+| `/signin`, `/signup`, `/forgot-password`, `/reset-password`, `/register-institute`, `/app/*` | App shell | `/register-institute` is indexed; the account routes are `noindex` |
 | anything else | `404.html` shell → app renders "not found" | No |
+
+A route only works on the deployed origin if the build wrote a file for it or `vercel.json`
+rewrites it; `src/lib/deployRoutes.test.ts` walks `App.tsx` and fails on any route that has neither.
+The dev server answers every path, so this is the only place the gap shows up before production.
 
 `BrowserRouter` runs with `basename` taken from `BASE_PATH`, so the same build works at a domain root
 (Vercel) and under `/boardingedu-prototype/` (Pages).

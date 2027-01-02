@@ -14,6 +14,7 @@ import {
 } from '@/lib/authMessages'
 import { supabase } from '@/lib/supabase'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
+import { useSignupState } from '@/lib/useSignupState'
 
 /**
  * Public signup creates parents. School, agent and admin accounts are made by
@@ -24,6 +25,7 @@ export function SignUpPage() {
   useDocumentTitle('Create an account')
   const { status } = useAuth()
   const navigate = useNavigate()
+  const signupState = useSignupState()
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -38,6 +40,47 @@ export function SignUpPage() {
 
   if (status === 'disabled') return <AccountsNotConfigured />
   if (status === 'signed-in') return <Navigate to="/app" replace />
+
+  /*
+    Sign-ups closed is a project setting, not an error: the form below would
+    answer `signup_disabled` and change nothing. Say what is true instead —
+    browsing stays open, existing accounts still sign in.
+  */
+  if (signupState === 'closed') {
+    return (
+      <AuthCard
+        title="This preview is browse-only"
+        intro="Accounts are closed on this deployment, so the form that used to live here is switched off. Everything you can read without an account is open: the schools, the compare list, the quiz and the guides."
+        footer={
+          <>
+            Have an account already?{' '}
+            <Link
+              to="/signin"
+              className="font-medium text-navy underline decoration-sand-deep underline-offset-4 hover:decoration-forest"
+            >
+              Sign in
+            </Link>
+            .
+          </>
+        }
+      >
+        <h2 className="display-3">What still works without an account</h2>
+        <ul className="mt-3 space-y-2 text-[0.9375rem] leading-relaxed text-muted">
+          <li>Every school page, filter and comparison, with its demo label.</li>
+          <li>The matching quiz, and its result as a shortlist you can browse.</li>
+          <li>Dark and light mode, keyboard navigation, reduced motion.</li>
+        </ul>
+        <p className="mt-5 text-[0.9375rem] leading-relaxed text-muted">
+          Sending an enquiry, shortlisting and the parent, school, agent and admin dashboards all
+          need a signed-in account, because an enquiry carries a child’s name and a family’s contact
+          details.
+        </p>
+        <Button asChild variant="primary" className="mt-6 w-full">
+          <Link to="/signin">Sign in with an existing account</Link>
+        </Button>
+      </AuthCard>
+    )
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

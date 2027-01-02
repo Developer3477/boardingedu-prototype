@@ -4,6 +4,7 @@ import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AuthProvider } from '@/lib/auth'
+import { ThemeProvider } from '@/lib/useTheme'
 import { CompareProvider } from '@/lib/useCompare'
 import { BASE_PATH } from '@/lib/constants'
 
@@ -68,6 +69,16 @@ const AgentDashboardPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   dashboards().then((module) => ({ default: module.AdminDashboardPage })),
 )
+const InstituteRequestsPage = lazy(() =>
+  import('@/pages/InstituteRequestsPage').then((module) => ({
+    default: module.InstituteRequestsPage,
+  })),
+)
+const InstituteRegisterPage = lazy(() =>
+  import('@/pages/InstituteRegisterPage').then((module) => ({
+    default: module.InstituteRegisterPage,
+  })),
+)
 
 /**
  * Path-based routing, with the deploy base as the router's basename so the same
@@ -81,6 +92,7 @@ const AdminDashboardPage = lazy(() =>
 const routerBasename = BASE_PATH === '/' ? undefined : BASE_PATH.replace(/\/$/, '')
 export function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <BrowserRouter basename={routerBasename}>
         <CompareProvider>
@@ -93,6 +105,7 @@ export function App() {
                 <Route path="quiz" element={<QuizPage />} />
                 <Route path="compare" element={<ComparePage />} />
                 <Route path="about" element={<AboutPage />} />
+                <Route path="register-institute" element={<InstituteRegisterPage />} />
 
                 {/* Accounts. PKCE callback lands on ?code=… with this route after the #. */}
                 <Route path="signin" element={<SignInPage />} />
@@ -112,6 +125,7 @@ export function App() {
                 <Route path="app/school" element={<SchoolDashboardPage />} />
                 <Route path="app/agent" element={<AgentDashboardPage />} />
                 <Route path="app/admin" element={<AdminDashboardPage />} />
+                <Route path="app/admin/institutes" element={<InstituteRequestsPage />} />
                 {/* One lead page for school staff, agents and admins: the role gate
                     is inside the page, and the database decides what it returns. */}
                 <Route path="app/leads/:id" element={<LeadDetailPage />} />
@@ -125,5 +139,6 @@ export function App() {
         </CompareProvider>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeProvider>
   )
 }

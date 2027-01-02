@@ -44,7 +44,8 @@ function CheckRow({
   hint?: string
 }) {
   return (
-    <div className="flex items-start gap-2.5">
+    // `min-h-11`: the row is the tap target, not the 18px box inside it.
+    <div className="flex min-h-11 items-start gap-2.5 py-1">
       <Checkbox id={id} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
       <div className="-mt-0.5">
         <Label htmlFor={id} className="cursor-pointer font-normal leading-6 text-ink">

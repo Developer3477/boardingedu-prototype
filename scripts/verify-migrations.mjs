@@ -1,5 +1,5 @@
-// Runs the four migration files against a real (WASM) Postgres and checks the
-// access rules with four different signed-in users.
+// Runs the migration files in order against a real (WASM) Postgres and checks
+// the access rules with several different signed-in users.
 //
 // It is NOT part of `npm test` (it takes a few seconds and needs a WASM build
 // of Postgres), but it IS part of CI, and PGlite is a declared devDependency,
@@ -87,6 +87,7 @@ assert.deepEqual(files, [
   '0004_seed_schools.sql',
   '0005_agent_lifecycle.sql',
   '0006_enquiry_queries.sql',
+  '0007_institute_registration.sql',
 ])
 
 for (const file of files) {
@@ -759,6 +760,169 @@ await step('counts match what each role can see', async () => {
 await step('anonymous visitors cannot call the dashboard queries', async () => {
   await asAnon(() => expectError('select * from public.list_enquiries()', /permission denied/i))
   await asAnon(() => expectError('select * from public.enquiry_status_counts()', /permission denied/i))
+})
+
+
+// ---------------------------------------------------------------------------
+// 12. Institute registration: a signed-in account files a reviewed request.
+// ---------------------------------------------------------------------------
+console.log('\n12. institute registration (0007)')
+
+/**
+ * A request from one school office. Everything here is what a school states
+ * about itself; nothing is inferred and no school row is created.
+ */
+function applicationSql(userId, { email = 'office@sahyadri.example', name = 'Sahyadri Public School', interest = 'new', slug = 'null', website = 'null' } = {}) {
+  return `insert into public.institute_applications
+      (institute_name, city, state, website, contact_name, contact_role, contact_email, contact_phone, listing_interest, claimed_slug, message, submitted_by)
+    values ('${name}', 'Pune', 'Maharashtra', ${website}, 'Demo Contact', 'Principal', '${email}',
+            '020 2555 0100', '${interest}', ${slug}, 'Please list our school.', '${userId}')
+    returning id`
+}
+
+let applicationA
+await step('a signed-in account files a request, and it starts as new', async () => {
+  const { rows } = await as(ids.parentA, () => db.query(applicationSql(ids.parentA)))
+  applicationA = rows[0].id
+  assert.ok(applicationA, 'the insert should return an id')
+  const seen = await as(ids.parentA, () => db.query(`select status::text from public.institute_applications`))
+  assert.deepEqual(seen.rows, [{ status: 'new' }])
+})
+
+await step('a request cannot be filed in somebody else\'s name', async () => {
+  await as(ids.parentA, () =>
+    expectError(applicationSql(ids.parentB), /row-level security/i),
+  )
+})
+
+// RLS filters an UPDATE rather than rejecting it, so the honest assertion is
+// that nothing changed — and that the columns a submitter must not write are
+// refused outright by the column grants.
+await step('a submitter cannot approve their own request', async () => {
+  const touched = await as(ids.parentA, () =>
+    db.query(
+      `update public.institute_applications set status = 'approved' where id = '${applicationA}' returning id`,
+    ),
+  )
+  assert.equal(touched.rows.length, 0)
+  const own = await as(ids.parentA, () => db.query('select status::text from public.institute_applications'))
+  assert.deepEqual(own.rows, [{ status: 'new' }])
+})
+
+await step('a submitter cannot edit the facts after filing', async () => {
+  await as(ids.parentA, () =>
+    expectError(
+      `update public.institute_applications set message = 'changed my mind' where id = '${applicationA}'`,
+      /permission denied/i,
+    ),
+  )
+})
+
+await step('a submitter cannot insert a request that is already approved', async () => {
+  await as(ids.parentA, () =>
+    expectError(
+      `insert into public.institute_applications
+         (institute_name, city, state, contact_name, contact_role, contact_email, listing_interest, submitted_by, status)
+       values ('Kaveri Valley International School', 'Pune', 'Maharashtra', 'Demo Contact', 'Principal',
+               'office@kaveri.example', 'claim', '${ids.parentA}', 'approved')`,
+      /permission denied/i,
+    ),
+  )
+})
+
+let applicationB
+await step('a second submitter claims an existing listing', async () => {
+  const { rows } = await as(ids.parentB, () =>
+    db.query(
+      applicationSql(ids.parentB, {
+        email: 'office@kaveri.example',
+        name: 'Kaveri Valley International School',
+        interest: 'claim',
+        slug: `'kaveri-valley-international-school'`,
+        website: `'https://kaveri.example'`,
+      }),
+    ),
+  )
+  applicationB = rows[0].id
+  assert.ok(applicationB)
+})
+
+await step('each submitter reads their own request and nobody else\'s', async () => {
+  const forA = await as(ids.parentA, () => db.query('select id from public.institute_applications'))
+  const forB = await as(ids.parentB, () => db.query('select id from public.institute_applications'))
+  assert.deepEqual(forA.rows.map((row) => row.id), [applicationA])
+  assert.deepEqual(forB.rows.map((row) => row.id), [applicationB])
+})
+
+await step('the administrator reads every request', async () => {
+  const all = await as(ids.adminD, () => db.query('select id from public.institute_applications'))
+  assert.equal(all.rows.length, 2)
+})
+
+await step('other signed-in roles cannot move a request on', async () => {
+  const touched = await as(ids.staffX, () =>
+    db.query(
+      `update public.institute_applications set status = 'approved' where id = '${applicationA}' returning id`,
+    ),
+  )
+  assert.equal(touched.rows.length, 0)
+  const still = await as(ids.adminD, () =>
+    db.query(`select status::text from public.institute_applications where id = '${applicationA}'`),
+  )
+  assert.deepEqual(still.rows, [{ status: 'new' }])
+})
+
+await step('the administrator records a decision, and the school can read it', async () => {
+  await as(ids.adminD, () =>
+    db.query(
+      `update public.institute_applications
+          set status = 'approved',
+              review_note = 'We will set the listing up by hand and email you how to sign in.',
+              reviewed_by = $1,
+              reviewed_at = now()
+        where id = $2`,
+      [ids.adminD, applicationA],
+    ),
+  )
+  const decided = await as(ids.parentA, () =>
+    db.query(`select status::text, review_note, reviewed_by from public.institute_applications`),
+  )
+  assert.deepEqual(decided.rows, [
+    {
+      status: 'approved',
+      review_note: 'We will set the listing up by hand and email you how to sign in.',
+      reviewed_by: ids.adminD,
+    },
+  ])
+})
+
+await step('approval still created no school row and no account', async () => {
+  const schools = await asOwner('select count(*)::int as n from public.schools')
+  const profiles = await asOwner('select count(*)::int as n from public.profiles')
+  assert.equal(schools.rows[0].n, 11)
+  assert.equal(profiles.rows[0].n, 6)
+})
+
+await step('nobody can delete a request, not even the administrator', async () => {
+  await as(ids.parentA, () =>
+    expectError(`delete from public.institute_applications where id = '${applicationA}'`, /permission denied/i),
+  )
+  await as(ids.adminD, () =>
+    expectError(`delete from public.institute_applications where id = '${applicationA}'`, /permission denied/i),
+  )
+})
+
+await step('anonymous visitors cannot read or file a request', async () => {
+  await asAnon(() => expectError('select 1 from public.institute_applications', /permission denied/i))
+  await asAnon(() =>
+    expectError(applicationSql(ids.parentA), /permission denied|row-level security/i),
+  )
+})
+
+await step('a non-http website is refused by the check constraint', async () => {
+  await as(ids.parentB, () =>
+    expectError(applicationSql(ids.parentB, { website: `'javascript:alert(1)'` }), /check|constraint/i),
+  )
 })
 
 // ---------------------------------------------------------------------------

@@ -20,12 +20,18 @@ export function CompareBar() {
       aria-live="polite"
       className={
         visible
-          ? 'fixed inset-x-0 bottom-0 z-30 border-t border-sand bg-ivory shadow-[0_-8px_24px_-16px_rgba(20,43,69,0.35)]'
+          ? 'glass-surface fixed inset-x-0 bottom-0 z-30 rounded-none border-t border-sand shadow-[0_-8px_24px_-16px_rgba(20,43,69,0.35)]'
           : 'sr-only'
       }
     >
       {visible ? (
-        <div className="wrap flex flex-wrap items-center justify-between gap-3 py-3">
+        // `pb` carries the safe-area inset: the bar is pinned to the bottom edge,
+        // which on a notched phone is where the home-indicator gesture lives.
+        // Without it the Compare button sits in the swipe-up zone.
+        <div
+          className="wrap flex flex-wrap items-center justify-between gap-3 pt-3"
+          style={{ paddingBottom: 'calc(0.75rem + var(--safe-bottom))' }}
+        >
           <div className="text-sm">
             <p className="font-heading font-semibold text-navy">
               {pluralise(slugs.length, 'school')} selected

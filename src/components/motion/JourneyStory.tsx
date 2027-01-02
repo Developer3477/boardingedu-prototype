@@ -2,6 +2,8 @@ import { motion, useScroll, useSpring } from 'motion/react'
 import { useRef } from 'react'
 import { HorizontalRail } from '@/components/motion/HorizontalRail'
 import { JOURNEY_STEPS } from '@/components/motion/journeySteps'
+import { ScrollyProgress, useActiveStep } from '@/components/motion/ScrollyProgress'
+import { WalkingJourney } from '@/components/motion/WalkingJourney'
 import { useMotionEnabled } from '@/lib/motion'
 import { WIDE_QUERY, useMediaQuery } from '@/lib/useMediaQuery'
 
@@ -42,23 +44,35 @@ function VerticalJourney() {
     restDelta: 0.001,
   })
   const animated = !reduceMotion && canObserve
+  const { active, register } = useActiveStep(JOURNEY_STEPS.length)
 
   return (
-    <ol
+    <>
+      {/*
+        The phone gets the story's position, not just its content: a sticky
+        "Step 3 of 5" marker above the list. It only appears below `lg`, where
+        the pinned rail is not in play.
+      */}
+      <ScrollyProgress count={JOURNEY_STEPS.length} current={active} className="mt-8 lg:hidden" />
+      <ol
       ref={containerRef}
       className="relative mt-10 space-y-10 border-l border-sand pl-8 sm:space-y-12 sm:pl-12"
     >
       {/* The travelling line. Decorative, so it is safe to remove entirely. */}
       {animated ? (
-        <motion.span
-          aria-hidden="true"
-          style={{ scaleY: lineScale }}
-          className="absolute -left-px top-0 h-full w-px origin-top bg-gold"
-        />
+        <>
+          <motion.span
+            aria-hidden="true"
+            style={{ scaleY: lineScale }}
+            className="absolute -left-px top-0 h-full w-px origin-top bg-gold"
+          />
+          {/* The figure walks the line as the section scrolls past. */}
+          <WalkingJourney progress={scrollYProgress} enabled={animated} />
+        </>
       ) : null}
 
       {JOURNEY_STEPS.map((step, index) => (
-        <li key={step.title} className="relative">
+        <li key={step.title} ref={register(index)} className="relative">
           <span
             aria-hidden="true"
             className="absolute -left-[calc(2rem+1px)] top-1 flex size-8 items-center justify-center rounded-full border border-sand-deep bg-ivory text-navy sm:-left-[calc(3rem+1px)] sm:size-10"
@@ -94,5 +108,6 @@ function VerticalJourney() {
         </li>
       ))}
     </ol>
+    </>
   )
 }

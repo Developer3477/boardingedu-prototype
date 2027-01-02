@@ -68,7 +68,7 @@ export function DashboardShell({
       </div>
 
       {counts && total !== null ? (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="neu-surface mt-6 flex flex-wrap items-center gap-2 rounded-2xl p-3">
           <Badge variant="outline">{total} total</Badge>
           {ENQUIRY_STATUSES.map((status) => (
             <span key={status} className="inline-flex items-center gap-1.5">

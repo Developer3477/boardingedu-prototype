@@ -21,7 +21,8 @@ const CODE_MESSAGES: Record<string, string> = {
   otp_expired: 'That link has expired or was already used. Request a fresh one.',
   session_not_found: 'That link has expired or was already used. Request a fresh one.',
   flow_state_not_found: 'That link has expired or was already used. Request a fresh one.',
-  signup_disabled: 'Sign-ups are switched off on this project.',
+  signup_disabled:
+    'New accounts are closed on this preview. Sign in with an existing account — everything else stays open to browse.',
   email_address_invalid: 'That email address does not look valid. Check it and try again.',
   validation_failed: 'Check the values in the form and try again.',
 }
