@@ -151,7 +151,7 @@ off. That is a supported state, not a broken one.
 
 ## Test coverage so far
 
-`npx vitest run` → **162 passed / 19 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **163 passed / 20 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
@@ -202,7 +202,7 @@ canonical tags and the sitemap.
 https://developer3477.github.io/boardingedu-prototype/ is the noindex mirror of the same commit.
 
 **Workflow files:** both are running in the repository — [`ci.yml`](./docs/workflows/ci.yml) (typecheck,
-162 tests, 79 SQL rules, build, then Playwright on a desktop and a phone viewport) and
+163 tests, 79 SQL rules, build, then Playwright on a desktop and a phone viewport) and
 [`deploy.yml`](./docs/workflows/deploy.yml) (Pages build and deploy). The copies under `docs/workflows/`
 are kept in step with the live files, minus their header comment; the CI and Deploy runs for the last
 merge into `main` both passed.
