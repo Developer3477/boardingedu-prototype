@@ -18,6 +18,6 @@ describe('App shell', () => {
     expect(screen.getAllByRole('navigation', { name: 'Main' }).length).toBeGreaterThan(0)
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Skip to content/i })).toHaveAttribute('href', '#main')
-    expect(screen.getByText(/Demo prototype — every school/i)).toBeInTheDocument()
+    expect(screen.getByText(/every school, fee and date is fictional/i)).toBeInTheDocument()
   })
 })

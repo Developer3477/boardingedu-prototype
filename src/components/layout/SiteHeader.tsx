@@ -130,7 +130,7 @@ export function SiteHeader() {
                   </>
                 ) : null}
                 <p className="text-xs leading-relaxed text-muted">
-                  Demo prototype. Every school shown is fictional sample data.
+                  Listings marked demo are fictional sample data.
                 </p>
               </div>
             </DialogContent>

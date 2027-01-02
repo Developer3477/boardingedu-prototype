@@ -194,7 +194,7 @@ export function HomePage() {
             </dl>
             <p className="mt-6 border-t border-ivory/15 pt-4 text-xs leading-relaxed text-mist">
               Nothing here is a real school. No ratings, reviews, placement figures or verification
-              badges are shown anywhere in this prototype — there is no source for them.
+              badges are shown anywhere on this site — there is no source for them.
             </p>
           </aside>
           </Parallax>

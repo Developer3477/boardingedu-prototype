@@ -53,7 +53,7 @@ export function metaForPath(pathname: string): PageMeta {
     return {
       title: `${SITE_NAME} — find a boarding school with fewer guesses`,
       description:
-        'Search and compare boarding schools on facts a family can check — fees, boards, class sizes, boarding type — then send one enquiry. A working prototype with clearly labelled demo data.',
+        'Search and compare boarding schools on facts a family can check — fees, boards, class sizes, boarding type — then send one enquiry. Listings authored for this site are labelled as sample data.',
       path,
       noindex: false,
     }
@@ -107,9 +107,9 @@ export function metaForPath(pathname: string): PageMeta {
 
   if (path === '/about') {
     return {
-      title: `About this prototype — ${SITE_NAME}`,
+      title: `About — ${SITE_NAME}`,
       description:
-        'What this interview prototype is, what it deliberately does not claim, how the demo data was written, and which parts of the real admissions workflow it models.',
+        'What this site does, what it deliberately does not claim, and how its sample listings were written.',
       path,
       noindex: false,
     }
@@ -130,7 +130,7 @@ export function metaForPath(pathname: string): PageMeta {
   if (PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
     return {
       title: `${SITE_NAME} — account`,
-      description: 'Sign-in and dashboard pages for the BoardingEdu One prototype.',
+      description: 'Sign-in and dashboard pages for BoardingEdu One.',
       path,
       noindex: true,
     }
@@ -138,17 +138,17 @@ export function metaForPath(pathname: string): PageMeta {
 
   return {
     title: `Page not found — ${SITE_NAME}`,
-    description: 'That page is not part of this prototype.',
+    description: 'That page is not part of this site.',
     path,
     noindex: true,
   }
 }
 
 /**
- * Structured data stays deliberately minimal: one WebSite record for the
- * prototype itself. There is no school markup, because these schools are
- * fictional — publishing an EducationalOrganization record for them would put
- * invented institutions into search indexes.
+ * Structured data stays deliberately minimal: one WebSite record for the site
+ * itself. There is no school markup, because the listings are fictional —
+ * publishing an EducationalOrganization record for one would put an invented
+ * institution into search indexes.
  */
 export function structuredDataFor(meta: PageMeta): Record<string, unknown> {
   return {
@@ -156,7 +156,7 @@ export function structuredDataFor(meta: PageMeta): Record<string, unknown> {
     '@type': 'WebSite',
     name: SITE_NAME,
     url: canonicalUrl('/'),
-    description: 'A boarding-school discovery and admissions prototype. Demo data only.',
+    description: 'Boarding school discovery and admissions. Listings marked demo are fictional.',
     inLanguage: 'en-IN',
     isAccessibleForFree: true,
     ...(meta.path === '/' ? {} : {}),

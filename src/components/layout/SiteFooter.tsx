@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { DEMO_NOTICE, NON_AFFILIATION_NOTICE, SITE_NAME } from '@/lib/constants'
+import { NON_AFFILIATION_NOTICE, SAMPLE_DATA_NOTICE, SITE_NAME } from '@/lib/constants'
 import { Wordmark } from '@/components/layout/Wordmark'
 
 export function SiteFooter() {
@@ -9,7 +9,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Wordmark tone="dark" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">{DEMO_NOTICE}</p>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-mist">{SAMPLE_DATA_NOTICE}</p>
           </div>
 
           <nav aria-label="Footer" className="text-sm">
@@ -19,7 +19,7 @@ export function SiteFooter() {
                 { to: '/schools', label: 'Find a school' },
                 { to: '/quiz', label: 'Find my school quiz' },
                 { to: '/compare', label: 'Compare schools' },
-                { to: '/about', label: 'About this prototype' },
+                { to: '/about', label: 'About' },
               ].map((item) => (
                 <li key={item.to}>
                   <Link
@@ -38,16 +38,14 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5 text-mist">
               <li>Search, profiles, quiz and compare work without an account.</li>
               <li>Sign-in, enquiries and four dashboards run on Postgres.</li>
-              <li>Every school is fictional demo data.</li>
+              <li>Listings marked “Demo data” are fictional samples.</li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-ivory/15 pt-6 text-xs leading-relaxed text-mist sm:flex-row sm:items-start sm:justify-between">
           <p className="max-w-xl">{NON_AFFILIATION_NOTICE}</p>
-          <p className="whitespace-nowrap">
-            {SITE_NAME} · built as a Web Developer interview assignment
-          </p>
+          <p className="whitespace-nowrap">{SITE_NAME} · boarding school discovery for India</p>
         </div>
       </div>
     </footer>

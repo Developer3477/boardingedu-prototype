@@ -210,7 +210,7 @@ export function SignUpPage() {
         </Button>
 
         <p className="text-xs leading-relaxed text-muted">
-          Demo prototype. Do not use a password you use anywhere else — the data here is sample data.
+          Do not use a password you use anywhere else — these accounts are for demonstration.
         </p>
       </form>
     </AuthCard>

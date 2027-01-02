@@ -79,8 +79,8 @@ export function SchoolProfilePage() {
         <p className="eyebrow text-gold-deep">School not found</p>
         <h1 className="display-2 mt-3">That profile is not in the demo set</h1>
         <p className="mt-3 max-w-xl text-muted">
-          The link may be old, or the school may not be one of the {SCHOOLS.length} fictional schools
-          in this prototype.
+          The link may be old, or the school may not be one of the {SCHOOLS.length} listings on
+          this site.
         </p>
         <Button asChild className="mt-6">
           <Link to="/schools">
@@ -239,7 +239,7 @@ export function SchoolProfilePage() {
                 </dl>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-muted">
-                Fee figures are invented for this prototype. They exclude one-off admission and
+                Fee figures are invented for these sample listings. They exclude one-off admission and
                 caution deposits, uniforms, transport and optional trips. A real listing should say
                 exactly what a fee includes — this demo does not have that detail.
               </p>
@@ -295,7 +295,7 @@ export function SchoolProfilePage() {
               </p>
               <p className="mt-3 text-xs text-muted">
                 No map is embedded: it would need a third-party key and would send requests to a
-                provider this prototype does not have a budget for.
+                provider this site does not have a budget for.
               </p>
             </Section>
           </div>
@@ -324,7 +324,7 @@ export function SchoolProfilePage() {
                   Demo data
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-ink/80">
-                  This is a fictional school created for an interview prototype. No reviews, ratings,
+                  This is a fictional sample listing. No reviews, ratings,
                   verification badges or outcome statistics are shown, because this project has no
                   source for them.
                 </p>

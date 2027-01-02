@@ -74,6 +74,6 @@ describe('OpeningSequence', () => {
 
   it('says the data is fictional while it is on screen', () => {
     render(<OpeningSequence />)
-    expect(screen.getByText(/fictional demo data/i)).toBeInTheDocument()
+    expect(screen.getByText(/fictional sample data/i)).toBeInTheDocument()
   })
 })

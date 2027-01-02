@@ -64,7 +64,7 @@ function ParentDashboard() {
       ) : null}
 
       <p className="mt-8 text-xs leading-relaxed text-muted">
-        Demo prototype: these enquiries are stored in the project's Supabase database, and only your
+        These enquiries are stored in the project's database, and only your
         account, the school you wrote to, and this project's administrator can read them.
       </p>
     </DashboardShell>
