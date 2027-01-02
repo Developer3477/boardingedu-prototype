@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react'
+import { Menu, Sparkles, X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
@@ -10,10 +10,16 @@ import { roleHome } from '@/lib/roleRoutes'
 import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 import { HomeWordmarkLink } from '@/components/layout/Wordmark'
+import { ThemeToggle } from '@/components/layout/ThemeToggle'
 
+/*
+  Four destinations, one action. The pill CTA beside them is the quiz, which is
+  the only thing on this site that replaces an hour of reading — so it is the
+  one link that gets to be a button.
+*/
 const NAV_LINKS = [
+  { to: '/', label: 'Home', end: true },
   { to: '/schools', label: 'Find schools' },
-  { to: '/quiz', label: 'Find my school' },
   { to: '/compare', label: 'Compare' },
   { to: '/about', label: 'About' },
 ] as const
@@ -34,15 +40,23 @@ export function SiteHeader() {
       <div className="wrap flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
         <HomeWordmarkLink />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
+              end={'end' in link ? link.end : undefined}
+              /*
+                The active item is a pill with a gold rule under it — the shape in
+                the reference, in this brand's colours. `aria-current` comes from
+                NavLink, so the state is announced and not only painted.
+              */
               className={({ isActive }) =>
                 cn(
-                  'link-sweep inline-flex h-10 items-center gap-2 rounded-sm px-3 font-heading text-[0.9375rem] font-semibold transition-colors',
-                  isActive ? 'text-navy' : 'text-muted hover:text-navy',
+                  'relative inline-flex h-10 items-center gap-2 rounded-full px-3.5 font-heading text-[0.9375rem] font-semibold transition-colors',
+                  isActive
+                    ? 'bg-gold/15 text-navy shadow-[inset_0_-2px_0_0_var(--color-gold)]'
+                    : 'text-muted hover:bg-ivory-deep hover:text-navy',
                 )
               }
             >
@@ -71,8 +85,24 @@ export function SiteHeader() {
             </Button>
           ) : null}
 
-          <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-            <Link to="/schools">Search all schools</Link>
+          <ThemeToggle />
+
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="hidden rounded-full border-navy/25 px-4 sm:inline-flex"
+          >
+            <Link to={status === 'signed-in' ? dashboardHref : status === 'signed-out' ? '/signin' : '/signup'}>
+              {status === 'signed-in' ? 'Dashboard' : 'Sign in'}
+            </Link>
+          </Button>
+
+          <Button asChild size="sm" className="hidden rounded-full px-4 sm:inline-flex">
+            <Link to="/quiz">
+              <Sparkles aria-hidden="true" />
+              Get matched free
+            </Link>
           </Button>
 
           <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
@@ -130,11 +160,18 @@ export function SiteHeader() {
                 ))}
               </nav>
               <div className="mt-6 space-y-3">
-                <Button asChild variant="primary" className="w-full">
+                <Button asChild variant="primary" className="w-full rounded-full">
                   <DialogClose asChild>
-                    <Link to="/schools">Search all schools</Link>
+                    <Link to="/quiz">
+                      <Sparkles aria-hidden="true" />
+                      Get matched free
+                    </Link>
                   </DialogClose>
                 </Button>
+                <div className="flex items-center justify-between rounded-full border border-sand px-4 py-2">
+                  <span className="text-sm font-medium text-navy">Appearance</span>
+                  <ThemeToggle className="size-9 border-0" />
+                </div>
                 {status === 'signed-in' ? (
                   <>
                     <Button asChild variant="outline" className="w-full">

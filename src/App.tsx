@@ -4,6 +4,7 @@ import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AuthProvider } from '@/lib/auth'
+import { ThemeProvider } from '@/lib/useTheme'
 import { CompareProvider } from '@/lib/useCompare'
 import { BASE_PATH } from '@/lib/constants'
 
@@ -81,6 +82,7 @@ const AdminDashboardPage = lazy(() =>
 const routerBasename = BASE_PATH === '/' ? undefined : BASE_PATH.replace(/\/$/, '')
 export function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <BrowserRouter basename={routerBasename}>
         <CompareProvider>
@@ -125,5 +127,6 @@ export function App() {
         </CompareProvider>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeProvider>
   )
 }

@@ -728,6 +728,39 @@ html[data-motion='on'] .stopmo-step {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* --- 2. Scrollytelling: the walking figure -------------------------------- */
+/*
+   The legs swing on a loop while the figure itself is positioned by scroll
+   progress (in the component). Two transforms, both on one tiny SVG.
+*/
+.walker-leg,
+.walker-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+html[data-motion='on'] .walker-leg-a {
+  animation: be-step 560ms ease-in-out infinite;
+}
+
+html[data-motion='on'] .walker-leg-b {
+  animation: be-step 560ms ease-in-out 280ms infinite;
+}
+
+html[data-motion='on'] .walker-arm {
+  animation: be-swing 560ms ease-in-out infinite;
+}
+
+@keyframes be-step {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes be-swing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(10deg); }
+}
+
 /* --- 13. Character -------------------------------------------------------- */
 .mascot-eye {
   transform-box: fill-box;
@@ -938,6 +971,193 @@ html[data-motion='on'] .logo-live:hover svg circle {
   to { stroke-dashoffset: 0; }
 }
 
+
+/* ============================================================================
+   Dark theme
+   ----------------------------------------------------------------------------
+   The palette flips; the hierarchy does not. Surfaces are three steps of deep
+   blue-grey (page → card → raised), text is one of two lights, and every accent
+   that was drawn for the light theme is re-picked for the dark one rather than
+   reused — gold at #c49b58 on a near-black page is muddy, so it is lifted to
+   #d8ac6a, and forest is lifted to #6fd1b3 because #1e6653 disappears.
+
+   Two mechanisms are in play:
+
+   1. Tokens that mean the same thing in both themes (ink, muted, mist, sand)
+      are simply redefined.
+   2. Tokens that mean *two* things in the light theme — `navy` is both "the
+      strong text colour" and "the background of the dark hero" — are handled
+      per utility instead of per token, because flipping the token would invert
+      the hero into a light box.
+
+   Contrast ratios for every pair below are asserted in
+   `src/lib/themeContrast.test.ts`, which parses this file: the numbers are
+   checked, not asserted by eye.
+   ========================================================================== */
+
+[data-theme='dark'] {
+  --color-ink: #e8eef5;
+  --color-muted: #a8b7c5;
+  --color-mist: #8fa1b1;
+  --color-sand: #26323f;
+  --color-sand-deep: #35455a;
+  --color-forest: #6fd1b3;
+  --color-forest-deep: #4fb397;
+  --color-gold: #d8ac6a;
+  --color-gold-deep: #d8ac6a;
+
+  --color-surface-page: #0b131b;
+  --color-surface-card: #111d28;
+  --color-surface-alt: #0f1a24;
+  --color-surface-raised: #16232f;
+  --color-ink-inverse: #0b131b;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03), 0 14px 34px -22px rgb(0 0 0 / 0.85);
+  --shadow-lift: 0 2px 0 rgb(255 255 255 / 0.04), 0 26px 52px -28px rgb(0 0 0 / 0.9);
+}
+
+[data-theme='dark'] body {
+  background-color: #0b131b;
+  color: #e8eef5;
+}
+
+/* Surfaces written as utilities, because the light theme has three whites. */
+[data-theme='dark'] .bg-ivory {
+  background-color: #0b131b;
+}
+
+[data-theme='dark'] .bg-ivory-deep {
+  background-color: #0f1a24;
+}
+
+[data-theme='dark'] .bg-white,
+[data-theme='dark'] .bg-white\/60 {
+  background-color: #111d28;
+}
+
+[data-theme='dark'] .text-navy {
+  color: #e8eef5;
+}
+
+[data-theme='dark'] .border-sand {
+  border-color: #26323f;
+}
+
+[data-theme='dark'] .border-sand-deep {
+  border-color: #35455a;
+}
+
+/* The dark sections stay the darkest thing on the page. */
+[data-theme='dark'] .bg-navy {
+  background-color: #070d14;
+}
+
+[data-theme='dark'] .bg-navy-deep {
+  background-color: #05090e;
+}
+
+[data-theme='dark'] .bg-navy-soft {
+  background-color: #16283a;
+}
+
+/* Text that was chosen against an ivory page. */
+[data-theme='dark'] .text-ink {
+  color: #e8eef5;
+}
+
+[data-theme='dark'] .text-muted {
+  color: #a8b7c5;
+}
+
+[data-theme='dark'] .text-mist {
+  color: #8fa1b1;
+}
+
+[data-theme='dark'] .text-forest {
+  color: #6fd1b3;
+}
+
+[data-theme='dark'] .text-gold-deep {
+  color: #d8ac6a;
+}
+
+/* Solid accent buttons keep their own foreground: gold and forest stay dark
+   enough to hold light text, and the light text on them is `ivory`, which the
+   dark theme does not touch. */
+[data-theme='dark'] .bg-forest {
+  background-color: #1c6a58;
+}
+
+[data-theme='dark'] .bg-forest-deep {
+  background-color: #16564a;
+}
+
+[data-theme='dark'] .bg-gold {
+  background-color: #c9a061;
+}
+
+/* The frosted surfaces need a dark recipe of their own. */
+[data-theme='dark'] .glass-surface {
+  background-color: color-mix(in srgb, #111d28 78%, transparent);
+  border-color: color-mix(in srgb, white 10%, transparent);
+}
+
+[data-theme='dark'] .neu-surface {
+  background: linear-gradient(145deg, #16232f, #0f1a24);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.05),
+    inset -1px -1px 0 rgb(0 0 0 / 0.5),
+    0 10px 24px -18px rgb(0 0 0 / 0.8);
+}
+
+[data-theme='dark'] .clay-surface {
+  background: linear-gradient(160deg, #1b2a38, #131f2a 62%, #0d1720);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 -6px 12px -8px rgb(0 0 0 / 0.6) inset,
+    0 18px 30px -22px rgb(0 0 0 / 0.9);
+}
+
+/* Inputs, selects and textareas are painted by the UA; ask it for the dark set. */
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea {
+  color-scheme: dark;
+  background-color: #111d28;
+  border-color: #35455a;
+  color: #e8eef5;
+}
+
+[data-theme='dark'] ::selection {
+  background: #d8ac6a;
+  color: #0b131b;
+}
+
+[data-theme='dark'] .tilt-spotlight::after {
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(216 172 106 / 0.2),
+    transparent 70%
+  );
+}
+
+[data-theme='dark'] .skeleton {
+  background-color: #1a2836;
+  background-image: linear-gradient(90deg, #1a2836 0%, #24374a 45%, #1a2836 90%);
+}
+
+/* The theme change itself is a cross-fade of surface colours, and it is the one
+   transition that must not respect `prefers-reduced-motion: no-preference`
+   alone: a long fade here would leave half the page mid-transition. */
+html {
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+}
 /* Motion is decoration only; it must never be required to use the site. */
 /*
   The motion layer's off switch, part two (part one is `VITE_MOTION=off`).

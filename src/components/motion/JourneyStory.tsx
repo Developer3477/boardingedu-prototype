@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { HorizontalRail } from '@/components/motion/HorizontalRail'
 import { JOURNEY_STEPS } from '@/components/motion/journeySteps'
 import { ScrollyProgress, useActiveStep } from '@/components/motion/ScrollyProgress'
+import { WalkingJourney } from '@/components/motion/WalkingJourney'
 import { useMotionEnabled } from '@/lib/motion'
 import { WIDE_QUERY, useMediaQuery } from '@/lib/useMediaQuery'
 
@@ -59,11 +60,15 @@ function VerticalJourney() {
     >
       {/* The travelling line. Decorative, so it is safe to remove entirely. */}
       {animated ? (
-        <motion.span
-          aria-hidden="true"
-          style={{ scaleY: lineScale }}
-          className="absolute -left-px top-0 h-full w-px origin-top bg-gold"
-        />
+        <>
+          <motion.span
+            aria-hidden="true"
+            style={{ scaleY: lineScale }}
+            className="absolute -left-px top-0 h-full w-px origin-top bg-gold"
+          />
+          {/* The figure walks the line as the section scrolls past. */}
+          <WalkingJourney progress={scrollYProgress} enabled={animated} />
+        </>
       ) : null}
 
       {JOURNEY_STEPS.map((step, index) => (

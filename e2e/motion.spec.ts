@@ -107,3 +107,24 @@ test.describe('with motion enabled', () => {
     }
   })
 })
+
+
+test('the walking figure is driven by the scroll position', async ({ page }) => {
+  await page.goto('')
+
+  const walker = page.locator('[data-testid="walking-journey"] > div').first()
+  await page.locator('[data-testid="walking-journey"]').scrollIntoViewIfNeeded()
+  await expect(walker).toBeAttached()
+
+  const before = await walker.evaluate((element) => getComputedStyle(element).transform)
+  await page.evaluate(() => window.scrollBy(0, 900))
+  await page.waitForTimeout(400)
+  const after = await walker.evaluate((element) => getComputedStyle(element).transform)
+
+  // Scroll-linked, so a scroll must move it; and it must not be a loop, so the
+  // position has to stay put when the scroll stops.
+  expect(after).not.toBe(before)
+  await page.waitForTimeout(400)
+  const settled = await walker.evaluate((element) => getComputedStyle(element).transform)
+  expect(settled).toBe(after)
+})
