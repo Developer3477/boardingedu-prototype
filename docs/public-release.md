@@ -8,14 +8,15 @@ how it was checked; rows I could not check say so.
 
 - **Stable branch alias:** `https://boardingedu-prototype-git-arena-b3b4bd52-boardi-44e66d-edu-ce9e.vercel.app`
   — always resolves to the newest deployment of this branch.
-- **This exact build:** `https://boardingedu-prototype-f554ei0zy-edu-ce9e.vercel.app`
-  (deployment `dpl_CW1EgkCa3preyxo2yQePNCMsrXdF`, READY, built from `4f2256b`).
+- **This exact build:** `https://boardingedu-prototype-10zrc124b-edu-ce9e.vercel.app`
+  (deployment `dpl_7AMpRnZdhxbbhq2T44nTDQ3GuPLJ`, READY, built from `3632b4a`).
 - Production (`boardingedu-prototype-five.vercel.app`) still serves `main` at
   `14f6a3b`. **Nothing was merged or promoted for this.**
 
-Every commit after `4f2256b` on this branch is documentation only — the theme
-document, this file, the README index row. Vercel rebuilds the alias on each push
-so the link keeps serving the branch, and the code behind it does not change.
+The branch has moved past `4f2256b`: `6ec3b12` made the pages that used to
+advertise "Create an account" honest now that sign-ups are closed, and `3632b4a`
+fixed a test mock that `6ec3b12` broke. Both are CI-tested and both are on the
+link above. Production still serves `main` at `14f6a3b`.
 
 ## 1. Does the deployment contain all of PR #11?
 
@@ -25,7 +26,8 @@ so the link keeps serving the branch, and the code behind it does not change.
 | Branch head (`git rev-parse HEAD`) | `4f2256b66c358ba6d471a9c285b6fc4d2cb2843e` — **identical** |
 | Deployment state | `READY` (built 2026-01-02, after the last push) |
 | PR #11 head | `4f2256b`, `MERGEABLE`, open |
-| CI on that commit | run `53302890985` — typecheck/tests/migrations/build **pass**, Playwright **43 passed**, Vercel **pass** |
+| CI on the commit now deployed | run `53305097744` @ `3632b4a` — typecheck, 249 Vitest, migrations 79/79, build **pass**; Playwright **pass** |
+| CI on the code this section first checked | run `53302890985` @ `4f2256b` — the same four gates, **pass** |
 
 Vercel builds one deployment per commit, so an identical SHA is the same
 source, the same install and the same build.
@@ -110,11 +112,20 @@ window. What I can read is the project's own setting:
 ssoProtection: { deploymentType: "all_except_custom_domains" }
 ```
 
-That is Vercel Authentication switched on, which means **until it is turned off,
-everyone including incognito visitors gets Vercel's login page**. Turning it off
-(Project → Settings → Deployment Protection → Vercel Authentication → Disabled)
-is the step that makes the link public. After it is off I can re-read the project
-record and confirm `ssoProtection` is `null`.
+That was Vercel Authentication switched on, which meant everyone including
+incognito visitors got Vercel's login page.
+
+**Update: it is now off.** The project record reads
+
+```
+ssoProtection: null
+```
+
+so the deployment is no longer behind a Vercel session. What I still cannot do
+from here is open it: outbound access to `*.vercel.app` is blocked in this
+sandbox, so the first look in a browser is yours. There is no other gate on the
+project — no password protection and no trusted-IP rule — and
+`gitForkProtection: true` only governs deployments built from forks.
 
 ## 5. Things a public visitor can do — read before sharing
 
