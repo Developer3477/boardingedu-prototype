@@ -146,7 +146,7 @@ export function AboutPage() {
                   ['Motion', 'Motion, reduced-motion aware'],
                   ['Icons', 'Lucide'],
                   ['Backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
-                  ['Tests', 'Vitest (205 tests, 79 SQL access rules), Playwright in CI'],
+                  ['Tests', 'Vitest (208 tests, 79 SQL access rules), Playwright in CI'],
                   ['Delivery', 'Vercel (canonical) and a noindex GitHub Pages mirror'],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-sand pb-2 last:border-b-0 last:pb-0">

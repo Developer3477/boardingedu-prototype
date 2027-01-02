@@ -157,7 +157,7 @@ off. That is a supported state, not a broken one.
 
 ## Test coverage so far
 
-`npx vitest run` → **205 passed / 29 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **208 passed / 30 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
@@ -207,11 +207,19 @@ canonical tags and the sitemap.
 **Live now:** https://boardingedu-prototype-five.vercel.app/ is serving `main`, and
 https://developer3477.github.io/boardingedu-prototype/ is the noindex mirror of the same commit.
 
-**Workflow files:** both are running in the repository — [`ci.yml`](./docs/workflows/ci.yml) (typecheck,
-205 tests, 79 SQL rules, lint, build, then Playwright in both motion modes) and
-[`deploy.yml`](./docs/workflows/deploy.yml) (Pages build and deploy). The copies under `docs/workflows/`
-are kept in step with the live files, minus their header comment; the CI and Deploy runs for the last
-merge into `main` both passed.
+**Workflow files:** both are running in the repository —
+[`ci.yml`](./docs/workflows/ci.yml) and [`deploy.yml`](./docs/workflows/deploy.yml).
+CI currently runs typecheck, tests, migration verification and the build, then Playwright in both
+motion modes.
+
+**One step is pending a human paste.** `npm run lint` is not in the live CI yet: the App that pushes
+this branch has no `workflows` permission, so `.github/workflows/` can only be changed by hand.
+[`docs/workflows/ci.yml`](./docs/workflows/ci.yml) is the paste source and carries the ready-made
+`ESLint` job — `cp docs/workflows/ci.yml .github/workflows/ci.yml` and lint becomes a gate. Lint runs
+locally today and found real defects (see [test plan](./docs/test-plan.md));
+`src/lib/workflowsDoc.test.ts` fails if the paste source drops it or falls behind the live file. This
+paragraph exists because an earlier version of this README claimed lint already ran in CI, which was
+not true.
 
 Auth redirect URLs must be updated in Supabase for path routing; the full list is in
 [`docs/deployment.md`](./docs/deployment.md) §4. In short: `https://<canonical>/reset-password` and
