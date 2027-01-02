@@ -4,6 +4,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Reveal } from '@/components/Reveal'
 import { Aurora } from '@/components/motion/Aurora'
+import { DotField } from '@/components/motion/DotField'
+import { Doodle } from '@/components/motion/Doodle'
+import { Flipbook } from '@/components/motion/Flipbook'
+import { IsoScene } from '@/components/motion/IsoScene'
+import { KineticHeadline } from '@/components/motion/KineticHeadline'
+import { MeshGradient } from '@/components/motion/MeshGradient'
+import { WebGLAmbient } from '@/components/motion/WebGLAmbient'
 import { CountUp } from '@/components/motion/CountUp'
 import { JourneyStory } from '@/components/motion/JourneyStory'
 import { Magnetic } from '@/components/motion/Magnetic'
@@ -94,7 +101,17 @@ export function HomePage() {
     <>
       {/* Hero */}
       <section className="on-dark relative isolate overflow-hidden bg-navy text-ivory">
+        {/*
+          Four layers, cheapest first. The gradient and the dot lattice are CSS,
+          the aurora is CSS transform, and the point field is the only WebGL on
+          the site — loaded lazily, stopped when the tab is hidden, and absent
+          entirely when motion is off. Every one of them is aria-hidden, so the
+          hero reads as one sentence to a screen reader.
+        */}
+        <MeshGradient className="opacity-90" />
+        <DotField className="text-ivory" opacity={0.13} />
         <Aurora />
+        <WebGLAmbient className="hidden sm:block" />
         <ParallaxDecor distance={90} className="absolute inset-x-0 -bottom-24 hidden lg:block">
           <SelfDraw
             d="M0 120 C 180 40, 360 200, 560 90 S 900 10, 1180 110"
@@ -110,13 +127,20 @@ export function HomePage() {
               <span className="inline-block h-px w-8 bg-gold" aria-hidden="true" />
               {PRODUCT_TAGLINE} · India
             </p>
-            <SplitHeading
+            <KineticHeadline
               className="display-1 mt-5 text-ivory"
               delay={0.05}
               parts={[
                 { text: 'Choose a boarding school' },
-                { text: 'with fewer guesses.', className: 'text-mist' },
+                { text: 'with fewer guesses.', className: 'text-mist', accent: true },
               ]}
+            />
+            {/* A doodle underline, drawn by hand into the page after the words land. */}
+            <Doodle
+              kind="underline"
+              delay={520}
+              className="mt-1 h-4 w-40 text-gold sm:w-56"
+              viewBox="0 0 360 40"
             />
             <p className="lede mt-6 max-w-xl text-mist">
               One place to search boarding schools by the things that decide it — board, boarding
@@ -173,7 +197,17 @@ export function HomePage() {
           <aside className="border border-ivory/20 bg-navy-deep/40 p-6 lg:p-8">
             <div className="flex items-center justify-between">
               <h2 className="eyebrow text-gold">This demo dataset</h2>
-              <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+              {/*
+                A six-frame flipbook of a school run, stepped rather than faded.
+                It is decoration for the heading it sits beside, so the button
+                label tells a screen reader what it is and the frames themselves
+                are hidden from it.
+              */}
+              <Flipbook
+                className="h-11 w-16 text-gold"
+                label="A school run, drawn frame by frame"
+                duration={1560}
+              />
             </div>
             <dl className="mt-6 divide-y divide-ivory/15">
               {[
@@ -204,7 +238,8 @@ export function HomePage() {
 
       {/* How it works */}
       <section className="wrap py-16 sm:py-20" aria-labelledby="how-heading">
-        <Reveal>
+        <Reveal className="relative">
+          <IsoScene className="pointer-events-none absolute -right-4 -top-16 hidden h-44 w-64 opacity-90 lg:block" />
           <p className="eyebrow text-gold-deep">How this works</p>
           <SplitHeading
             as="h2"
