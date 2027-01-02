@@ -1,0 +1,128 @@
+# Database setup — Phase 2
+
+Everything the app needs in Supabase is in `supabase/migrations/`, as four SQL
+files. **You run them; nothing here runs itself.** There are no passwords, keys
+or secrets in this folder, and no `service_role` key is used anywhere in the
+project.
+
+The project is `kejgfsfqkpxdpavfwuvv` (region `ap-south-1`). The frontend only
+ever holds the project URL and the publishable (anon) key.
+
+---
+
+## 1. Run the migrations, in this order
+
+Supabase dashboard → **SQL Editor** → *New query* → paste one whole file → **Run**.
+Then the next file. Order matters.
+
+| # | File | What it creates |
+|---|------|-----------------|
+| 1 | `migrations/0001_schema.sql` | the `private` schema, the four roles (`parent`, `school`, `agent`, `admin`), and the seven tables |
+| 2 | `migrations/0002_helpers.sql` | helper functions, safety triggers, and the four RPCs the app may call |
+| 3 | `migrations/0003_rls.sql` | grants and Row Level Security policies |
+| 4 | `migrations/0004_seed_schools.sql` | the 11 fictional demo schools |
+
+Each file is written to be re-runnable, so if step 3 reports an error you can
+fix the cause and run it again without redoing steps 1–2.
+
+Expected result of each run: **Success. No rows returned.**
+
+If you get an error, send me the message and the file name — the error text
+names the exact line.
+
+## 2. Check it worked
+
+Run this in the SQL Editor. It should return 11 schools, and one row per policy.
+
+```sql
+select count(*) as schools from public.schools;
+
+select schemaname, tablename, policyname
+from pg_policies
+where schemaname = 'public'
+order by tablename, policyname;
+```
+
+## 3. Create the four demo accounts
+
+Public signup (`/signup` in the app) creates **parents only** — the database
+forces that, whatever the request says. The other three roles are made by you.
+
+**Step A — create the users.** Dashboard → **Authentication → Users → Add user**.
+Use *Create new user* with **Auto Confirm User** switched on, and a password you
+choose. Do not put that password in the repo or in a file here.
+
+| Role | Suggested email |
+|------|-----------------|
+| Parent | `demo.parent@example.com` |
+| School staff | `demo.school@example.com` |
+| Education agent | `demo.agent@example.com` |
+| Admin | `demo.admin@example.com` |
+
+Four users in one go is inside the free plan's email limits because the
+dashboard's *Add user* does not send any email. If you would rather use
+`/signup` in the app, it does send one confirmation email per user — the free
+plan allows only a handful per hour, so create them one at a time and confirm
+from the inbox.
+
+**Step B — give them their roles.** Open `supabase/demo-roles.sql`, put the four
+addresses and the school you want the staff account to manage, and run it. It
+sets `profiles.role`, maps the school staff account to that school, and creates
+the agent profile row. It changes no passwords and stores no emails beyond the
+one insert it performs.
+
+**Step C — sign in.** Use `/signin` with those addresses. Each account lands on
+its own dashboard.
+
+## 4. Why the public site still works without Supabase
+
+The public pages (`/`, `/schools`, `/schools/:slug`, `/compare`, `/about`) read
+`src/data/schools.ts` and never await a Supabase call. The Supabase client can be
+`null` — if `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` are missing, or the
+project is paused or over quota — and the public site still renders, filters and
+compares. Only the signed-in dashboards need the database, and they show an
+error state instead of a blank screen.
+
+## 5. What was actually tested
+
+SQL cannot be run from my sandbox against your project — I have no `psql` and no
+credentials for it. So:
+
+* **Run:** `npm install --no-save @electric-sql/pglite` then
+  `node scripts/verify-migrations.mjs`. This executes all four files, in order,
+  against a real Postgres 17 compiled to WebAssembly, re-runs them to prove they
+  are re-runnable, creates six test users (two parents, staff of two different
+  schools, an agent, an admin) and checks **54 access rules** — including that a
+  parent cannot read another parent's enquiry, that school Y's staff cannot read
+  school X's enquiry, that an agent sees only what is assigned to them, that a
+  role cannot be promoted through the API, and that a forged enquiry event is
+  stored as an honest note. Last run: **54 passed, 0 failed.**
+* It is *not* in `npm test` and not in CI, because PGlite is not a declared
+  dependency.
+* It is a close imitation of Supabase, not Supabase. **You still have to run the
+  four files on the real project once.** If anything fails there, the error
+  message is the thing I need.
+
+## 6. The rules the database enforces
+
+| Who | Can do | Cannot do |
+|-----|--------|-----------|
+| Anyone (not signed in) | read published schools | read enquiries, profiles or anything else |
+| Parent | create an enquiry, read their own enquiries, edit their own name/phone/city, keep a shortlist | read another parent's enquiry, change a status or an assignee, add internal notes, change their role |
+| School staff | read and act on their own school's enquiries, add notes, move status, assign an agent, list active agents | see another school's enquiries, edit schools, read agent contact details |
+| Education agent | read and act on enquiries assigned to them | see unassigned enquiries, assign anything, deactivate themselves |
+| Admin | everything, including school edits and creating agents | change a role through the app — roles are set in this SQL Editor |
+
+Two layers back every rule up: the `GRANT` decides which *columns* a role may
+write, and RLS decides which *rows*. `enquiries.status` has no `UPDATE` grant at
+all, so the only way to move it is `public.set_enquiry_status()`, which checks
+access, enforces a forward-only flow, and writes an audit event.
+
+## 7. The RPCs the app calls
+
+| Function | Called from | Refuses when |
+|----------|-------------|--------------|
+| `set_enquiry_status(enquiry_id, status, note)` | school, agent, admin | not your enquiry, or the move is backwards (a closed enquiry cannot be reopened) |
+| `assign_enquiry(enquiry_id, agent_id)` | school, admin | you are not staff/admin, the target is not an `agent`, or the agent is inactive |
+| `list_active_agents(search)` | school, admin | you are anyone else; returns active agents only, without email addresses |
+| `get_enquiry_detail(enquiry_id)` | parent, school, agent, admin | not yours; returns an empty result rather than an error |
