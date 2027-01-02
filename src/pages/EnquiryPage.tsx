@@ -16,6 +16,7 @@ import { formatClassRange, formatFeeRange } from '@/lib/format'
 import { roleHome } from '@/lib/roleRoutes'
 import { useAsyncData } from '@/lib/useAsyncData'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
+import { useSignupState } from '@/lib/useSignupState'
 import { cn } from '@/lib/utils'
 
 const GRADES = Array.from({ length: 12 }, (_, index) => index + 1)
@@ -27,6 +28,7 @@ export function EnquiryPage() {
 
   const { status, session, profile } = useAuth()
   const navigate = useNavigate()
+  const signupState = useSignupState()
 
   const schoolRecord = useAsyncData(`school-id:${schoolSlug}`, () => lookupSchoolId(schoolSlug), {
     pollMs: 0,
@@ -137,8 +139,10 @@ export function EnquiryPage() {
                 <h2 className="display-3 mt-4">Sign in to send this enquiry</h2>
                 <p className="mt-2 max-w-prose text-[0.9375rem] leading-relaxed text-muted">
                   An enquiry carries a child’s name and a parent’s contact details, so it needs an
-                  account behind it — that is also what lets you see the reply and its status. Creating a
-                  parent account takes a minute.
+                  account behind it — that is also what lets you see the reply and its status.{' '}
+                  {signupState === 'closed'
+                    ? 'This preview is browse-only: new accounts are closed, so sign in with an account you were given.'
+                    : 'Creating a parent account takes a minute.'}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Button asChild variant="primary">
@@ -146,9 +150,11 @@ export function EnquiryPage() {
                       Sign in
                     </Link>
                   </Button>
-                  <Button asChild variant="outline">
-                    <Link to="/signup">Create a parent account</Link>
-                  </Button>
+                  {signupState === 'closed' ? null : (
+                    <Button asChild variant="outline">
+                      <Link to="/signup">Create a parent account</Link>
+                    </Button>
+                  )}
                 </div>
               </div>
             ) : profile && profile.role !== 'parent' ? (

@@ -11,6 +11,7 @@ import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 import { HomeWordmarkLink } from '@/components/layout/Wordmark'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { useSignupState } from '@/lib/useSignupState'
 
 /*
   Four destinations, one action. The pill CTA beside them is the quiz, which is
@@ -27,6 +28,7 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { slugs } = useCompare()
+  const signupState = useSignupState()
   // 'loading' renders nothing so the header does not flicker between states.
   const { status, profile } = useAuth()
   const dashboardHref = roleHome(profile?.role)
@@ -195,11 +197,13 @@ export function SiteHeader() {
                         <Link to="/signin">Sign in</Link>
                       </DialogClose>
                     </Button>
-                    <Button asChild variant="ghost" className="w-full">
-                      <DialogClose asChild>
-                        <Link to="/signup">Create an account</Link>
-                      </DialogClose>
-                    </Button>
+                    {signupState === 'closed' ? null : (
+                      <Button asChild variant="ghost" className="w-full">
+                        <DialogClose asChild>
+                          <Link to="/signup">Create an account</Link>
+                        </DialogClose>
+                      </Button>
+                    )}
                   </>
                 ) : null}
                 <p className="text-xs leading-relaxed text-muted">

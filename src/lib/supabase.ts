@@ -14,6 +14,14 @@ const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.
  */
 export const isSupabaseConfigured = Boolean(url && anonKey)
 
+/**
+ * The two public values, exported so a plain `fetch` to the same project (the
+ * auth settings endpoint, which supabase-js does not wrap) can present the same
+ * apikey the client does. Both are already in the bundle by design.
+ */
+export const supabaseEndpoint = url ?? ''
+export const supabasePublicKey = anonKey ?? ''
+
 export const supabase: SupabaseClient | null =
   url && anonKey
     ? createClient(url, anonKey, {
