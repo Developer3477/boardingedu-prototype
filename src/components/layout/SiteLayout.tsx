@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { CompareBar } from '@/components/CompareBar'
 import { OpeningSequence } from '@/components/motion/OpeningSequence'
+import { PageTransition, ScrollProgress } from '@/components/motion/PageTransition'
 import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 
@@ -54,6 +55,7 @@ export function SiteLayout() {
       </a>
       <PageMeta />
       <ScrollToTop />
+      <ScrollProgress />
       {/* Once per session, on the landing page only, and never with reduced motion. */}
       {pathname === '/' ? <OpeningSequence /> : null}
       <DemoStrip />
@@ -64,7 +66,9 @@ export function SiteLayout() {
         className={cn('flex-1 focus:outline-none', compareBarVisible && 'pb-24')}
       >
         <Suspense fallback={<PageLoading />}>
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </Suspense>
       </main>
       <CompareBar />

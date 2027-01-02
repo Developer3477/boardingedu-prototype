@@ -3,7 +3,14 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Reveal } from '@/components/Reveal'
+import { Aurora } from '@/components/motion/Aurora'
+import { CountUp } from '@/components/motion/CountUp'
 import { JourneyStory } from '@/components/motion/JourneyStory'
+import { Magnetic } from '@/components/motion/Magnetic'
+import { Parallax, ParallaxDecor } from '@/components/motion/Parallax'
+import { SelfDraw } from '@/components/motion/SelfDraw'
+import { SplitHeading } from '@/components/motion/SplitHeading'
+import { TiltCard } from '@/components/motion/TiltCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SCHOOLS } from '@/data/schools'
@@ -85,17 +92,31 @@ export function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="on-dark bg-navy text-ivory">
-        <div className="wrap grid gap-14 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
+      <section className="on-dark relative isolate overflow-hidden bg-navy text-ivory">
+        <Aurora />
+        <ParallaxDecor distance={90} className="absolute inset-x-0 -bottom-24 hidden lg:block">
+          <SelfDraw
+            d="M0 120 C 180 40, 360 200, 560 90 S 900 10, 1180 110"
+            viewBox="0 0 1180 220"
+            tone="gold"
+            duration={1.8}
+            className="h-56 opacity-40"
+          />
+        </ParallaxDecor>
+        <div className="wrap relative grid gap-14 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
           <div>
             <p className="eyebrow flex items-center gap-2 text-gold">
               <span className="inline-block h-px w-8 bg-gold" aria-hidden="true" />
               Boarding school discovery · India
             </p>
-            <h1 className="display-1 mt-5 text-ivory">
-              Choose a boarding school
-              <span className="text-mist"> with fewer guesses.</span>
-            </h1>
+            <SplitHeading
+              className="display-1 mt-5 text-ivory"
+              delay={0.05}
+              parts={[
+                { text: 'Choose a boarding school' },
+                { text: 'with fewer guesses.', className: 'text-mist' },
+              ]}
+            />
             <p className="lede mt-6 max-w-xl text-mist">
               One place to search boarding schools by the things that decide it — board, boarding
               type, grades offered and an honest fee band — then compare three side by side before
@@ -115,10 +136,12 @@ export function HomePage() {
                   className="h-12 border-ivory/25 bg-ivory text-ink placeholder:text-muted/80 sm:flex-1"
                   autoComplete="off"
                 />
-                <Button type="submit" variant="onDark" size="lg" className="sm:w-auto">
-                  <Search aria-hidden="true" />
-                  Search
-                </Button>
+                <Magnetic strength={6} className="sm:w-auto">
+                  <Button type="submit" variant="onDark" size="lg" className="w-full sm:w-auto">
+                    <Search aria-hidden="true" />
+                    Search
+                  </Button>
+                </Magnetic>
               </div>
             </form>
 
@@ -145,7 +168,8 @@ export function HomePage() {
           </div>
 
           {/* Honest dataset summary: these numbers describe the demo file, not the real world. */}
-          <aside className="border border-ivory/20 p-6 lg:p-8">
+          <Parallax distance={24}>
+          <aside className="border border-ivory/20 bg-navy-deep/40 p-6 lg:p-8">
             <div className="flex items-center justify-between">
               <h2 className="eyebrow text-gold">This demo dataset</h2>
               <span className="h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
@@ -162,7 +186,9 @@ export function HomePage() {
               ].map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="text-sm text-mist">{row.label}</dt>
-                  <dd className="font-heading text-lg font-bold text-ivory">{row.value}</dd>
+                  <dd className="font-heading text-lg font-bold text-ivory">
+                    {/^\d+$/.test(row.value) ? <CountUp value={Number(row.value)} /> : row.value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -171,6 +197,7 @@ export function HomePage() {
               badges are shown anywhere in this prototype — there is no source for them.
             </p>
           </aside>
+          </Parallax>
         </div>
       </section>
 
@@ -178,9 +205,22 @@ export function HomePage() {
       <section className="wrap py-16 sm:py-20" aria-labelledby="how-heading">
         <Reveal>
           <p className="eyebrow text-gold-deep">How this works</p>
-          <h2 id="how-heading" className="display-2 mt-3 max-w-2xl">
-            Five steps, and no enquiry leaves the building until it is saved
-          </h2>
+          <SplitHeading
+            as="h2"
+            className="display-2 mt-3 max-w-2xl"
+            parts={[
+              { text: 'Five steps, and no enquiry' },
+              { text: 'leaves the building', className: 'text-forest' },
+              { text: 'until it is saved' },
+            ]}
+          />
+          <SelfDraw
+            d="M0 6 H 320"
+            viewBox="0 0 320 12"
+            className="mt-5 h-2 w-56"
+            tone="gold"
+            duration={0.9}
+          />
         </Reveal>
         <JourneyStory />
       </section>
@@ -235,7 +275,9 @@ export function HomePage() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((school, index) => (
             <Reveal key={school.slug} delay={index * 0.05}>
-              <SchoolCard school={school} className="h-full" />
+              <TiltCard className="h-full">
+                <SchoolCard school={school} className="h-full" />
+              </TiltCard>
             </Reveal>
           ))}
         </div>
@@ -277,7 +319,8 @@ export function HomePage() {
 
       {/* Closing CTA */}
       <section className="wrap pb-4 pt-16 sm:pt-20">
-        <div className="border border-sand bg-ivory-deep px-6 py-10 sm:px-10 sm:py-12">
+        <div className="relative isolate overflow-hidden border border-sand bg-ivory-deep px-6 py-10 sm:px-10 sm:py-12">
+          <Aurora tone="light" className="-z-10" />
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Compass className="size-6 text-gold-deep" aria-hidden="true" />
@@ -287,9 +330,11 @@ export function HomePage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/schools">Find schools</Link>
-              </Button>
+              <Magnetic strength={5}>
+                <Button asChild size="lg">
+                  <Link to="/schools">Find schools</Link>
+                </Button>
+              </Magnetic>
               <Button asChild variant="outline" size="lg">
                 <Link to="/quiz">Find my school</Link>
               </Button>
