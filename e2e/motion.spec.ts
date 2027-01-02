@@ -110,6 +110,9 @@ test.describe('with motion enabled', () => {
 
 
 test('the walking figure is driven by the scroll position', async ({ page }) => {
+  // A wide screen with motion on gets the pinned horizontal rail instead, which
+  // has no walker; the vertical story — and the figure — is the phone layout.
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('')
 
   const walker = page.locator('[data-testid="walking-journey"] > div').first()
