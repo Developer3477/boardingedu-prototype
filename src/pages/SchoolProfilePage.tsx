@@ -105,13 +105,13 @@ export function SchoolProfilePage() {
         <div className="wrap py-3">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <li>
-              <Link to="/" className="rounded-sm hover:text-navy hover:underline">
+              <Link to="/" className="rounded-sm hover:text-heading hover:underline">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/schools" className="rounded-sm hover:text-navy hover:underline">
+              <Link to="/schools" className="rounded-sm hover:text-heading hover:underline">
                 Schools
               </Link>
             </li>

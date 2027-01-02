@@ -73,10 +73,47 @@
   --color-sand: #e3ded1;
   --color-sand-deep: #cfc8b6;
   --color-gold: #c49b58;
-  --color-gold-deep: #8a6a33;
+  --color-gold-deep: #7f6029;
   --color-ink: #202c39;
   --color-muted: #55616e;
+  /*
+    `mist` is a *on-dark* text token: it is only ever used inside the navy
+    sections, where it sits at 8:1. It is not a quiet grey for the ivory page.
+  */
   --color-mist: #b9c3ce;
+
+  /*
+    Semantic tokens. These exist because `navy` means two things — the strong
+    text colour on ivory, and the background of the dark sections — so a theme
+    that flips it would invert the hero. Each of these says one thing:
+
+      heading      the colour of h1–h6 that carry no utility class
+      line         a border that has to stay visible on the surface it crosses
+      line-strong  the same border in a hover or focus state
+      primary      the filled button
+      cta-bg/fg    the light button that sits on the dark sections
+
+    Every one of them is redefined in the dark block below, and Tailwind turns
+    each into a utility (`text-heading`, `border-line`, `bg-primary`, …) that
+    reads the variable at paint time, so no per-utility override is needed.
+  */
+  --color-heading: #142b45;
+  --color-line: #cfc8b6;
+  --color-line-strong: #8d9aa8;
+  --color-primary: #142b45;
+  --color-primary-deep: #0d1c2e;
+  --color-cta-bg: #f8f7f2;
+  --color-cta-fg: #142b45;
+  /* The surface a row or a menu item takes under the pointer. */
+  --color-hover-surface: #f1efe6;
+  /*
+    Two surfaces that used to borrow the *text* tokens (`bg-ivory/90`,
+    `from-ivory-deep`). An opacity modifier or a gradient stop reads the token
+    directly, and `ivory` has to stay light for text, so those combinations went
+    pale in the dark theme. These carry the surface meaning instead.
+  */
+  --color-band: #f1efe6;
+  --color-chip: #ffffff;
 
   /*
     Hyper-dynamic accents. These are decoration only: they appear in gradients,
@@ -114,10 +151,28 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
     text-wrap: balance;
-    color: var(--color-navy);
+    /*
+      Not `--color-navy`. In the dark theme navy stays dark because it is also
+      the hero's background, so a heading that read it directly was navy on
+      navy: the "Five steps…" and "Four kinds of user…" titles, and every card
+      title that carried no colour class of its own.
+    */
+    color: var(--color-heading);
+  }
+
+  /*
+    Inside a dark section the heading follows the section, not the page: the
+    hero and the footer set `text-ivory` on the section and expect their titles
+    to inherit it. This lives in the base layer on purpose — a utility such as
+    `.text-gold` on a footer eyebrow must still be able to win.
+  */
+  .on-dark :where(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
   }
 
   p {
@@ -209,7 +264,7 @@
   }
 
   .link-quiet {
-    color: var(--color-navy);
+    color: var(--color-heading);
     text-decoration-line: underline;
     text-decoration-color: var(--color-sand-deep);
     text-decoration-thickness: 1px;
@@ -996,15 +1051,28 @@ html[data-motion='on'] .logo-live:hover svg circle {
    ========================================================================== */
 
 [data-theme='dark'] {
-  --color-ink: #e8eef5;
-  --color-muted: #a8b7c5;
-  --color-mist: #8fa1b1;
+  /* Hierarchy first: near-white titles, off-white body, two readable greys. */
+  --color-heading: #f5f9fd;
+  --color-ink: #e2eaf3;
+  --color-muted: #b8c6d4;
+  --color-mist: #a3b3c2;
   --color-sand: #26323f;
   --color-sand-deep: #35455a;
-  --color-forest: #6fd1b3;
-  --color-forest-deep: #4fb397;
+  --color-forest: #7ddcbd;
+  --color-forest-deep: #58c2a3;
   --color-gold: #d8ac6a;
   --color-gold-deep: #d8ac6a;
+
+  /* Structure and controls: a border has to read as a border on a dark page. */
+  --color-line: #3d5468;
+  --color-line-strong: #6b839c;
+  --color-primary: #2a4a6b;
+  --color-primary-deep: #22395d;
+  --color-cta-bg: #f5f9fc;
+  --color-cta-fg: #0b131b;
+  --color-hover-surface: #1a2836;
+  --color-band: #0f1a24;
+  --color-chip: #111d28;
 
   --color-surface-page: #0b131b;
   --color-surface-card: #111d28;
@@ -1035,8 +1103,12 @@ html[data-motion='on'] .logo-live:hover svg circle {
   background-color: #111d28;
 }
 
-[data-theme='dark'] .text-navy {
-  color: #e8eef5;
+/* `navy` is not redefined as a token (it is the hero's background), so the
+   utilities that use it as a *text* colour are remapped here by name. */
+[data-theme='dark'] .text-navy,
+[data-theme='dark'] .text-navy-deep,
+[data-theme='dark'] .text-navy-soft {
+  color: #eef5fc;
 }
 
 [data-theme='dark'] .border-sand {

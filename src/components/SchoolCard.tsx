@@ -59,7 +59,7 @@ export function SchoolCard({ school, className }: { school: School; className?: 
         ) : (
           <Motif index={school.motif} />
         )}
-        <Badge variant="demo" className="absolute right-3 top-3 bg-ivory/90">
+        <Badge variant="demo" className="absolute right-3 top-3 bg-chip">
           Demo data
         </Badge>
       </div>

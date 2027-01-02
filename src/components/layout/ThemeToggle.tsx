@@ -22,7 +22,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       className={cn(
-        'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-sand text-navy transition-colors hover:border-navy/40 hover:bg-ivory-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:size-10',
+        'relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-sand text-navy transition-colors hover:border-line-strong hover:bg-hover-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:size-10',
         className,
       )}
     >

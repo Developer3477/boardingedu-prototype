@@ -42,7 +42,7 @@ export function SchoolTicker({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'marquee relative overflow-hidden border-y border-sand bg-ivory-deep py-3',
+        'marquee relative overflow-hidden border-y border-sand bg-band py-3',
         className,
       )}
     >
@@ -54,11 +54,11 @@ export function SchoolTicker({ className }: { className?: string }) {
       <Fragment>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-ivory-deep to-transparent sm:w-16"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-band to-transparent sm:w-16"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-ivory-deep to-transparent sm:w-16"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-band to-transparent sm:w-16"
         />
       </Fragment>
     </div>

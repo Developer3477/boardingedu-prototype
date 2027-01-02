@@ -12,12 +12,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-navy text-ivory hover:bg-navy-deep active:bg-navy-deep',
+        primary: 'bg-primary text-ivory hover:bg-primary-deep active:bg-primary-deep',
         forest: 'bg-forest text-ivory hover:bg-forest-deep',
-        outline: 'border border-navy/25 bg-transparent text-navy hover:border-navy hover:bg-navy/5',
-        subtle: 'bg-ivory-deep text-navy hover:bg-sand',
-        ghost: 'text-navy hover:bg-navy/5',
-        onDark: 'bg-ivory text-navy hover:bg-white',
+        outline: 'border border-line bg-transparent text-navy hover:border-line-strong hover:bg-line/20',
+        subtle: 'bg-ivory-deep text-navy hover:bg-hover-surface',
+        ghost: 'text-navy hover:bg-line/20',
+        onDark: 'bg-cta-bg text-cta-fg hover:bg-white',
         onDarkOutline: 'border border-ivory/35 text-ivory hover:border-ivory hover:bg-ivory/10',
         link: 'text-navy underline decoration-sand-deep underline-offset-4 hover:decoration-forest',
         danger: 'bg-red-700 text-white hover:bg-red-800',

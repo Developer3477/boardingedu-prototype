@@ -55,7 +55,7 @@ export function DialogContent({
           {/* 36px was a mouse-sized target. 44px on touch, back to 36 from sm
               where a cursor is doing the pointing. */}
           <DialogPrimitive.Close
-            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-sm text-navy transition-colors hover:bg-navy/5 sm:size-9"
+            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-sm text-navy transition-colors hover:bg-line/20 sm:size-9"
             aria-label="Close"
           >
             <X className="size-5" aria-hidden="true" />

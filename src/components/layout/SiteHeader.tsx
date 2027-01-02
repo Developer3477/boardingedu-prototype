@@ -58,7 +58,7 @@ export function SiteHeader() {
                   'relative inline-flex h-10 items-center gap-2 rounded-full px-3.5 font-heading text-[0.9375rem] font-semibold transition-colors',
                   isActive
                     ? 'bg-gold/15 text-navy shadow-[inset_0_-2px_0_0_var(--color-gold)]'
-                    : 'text-muted hover:bg-ivory-deep hover:text-navy',
+                    : 'text-muted hover:bg-hover-surface hover:text-heading',
                 )
               }
             >
@@ -93,7 +93,7 @@ export function SiteHeader() {
             asChild
             variant="outline"
             size="sm"
-            className="hidden rounded-full border-navy/25 px-4 sm:inline-flex"
+            className="hidden rounded-full border-line px-4 sm:inline-flex"
           >
             <Link to={status === 'signed-in' ? dashboardHref : status === 'signed-out' ? '/signin' : '/signup'}>
               {status === 'signed-in' ? 'Dashboard' : 'Sign in'}
@@ -114,7 +114,7 @@ export function SiteHeader() {
                 size="icon"
                 // 44px on touch, 40px from lg where a pointer is likely. WCAG 2.5.8
                 // asks for 24px; the number that matters for a thumb is 44.
-                className="size-11 active:bg-navy/10 lg:size-10"
+                className="size-11 active:bg-line/25 lg:size-10"
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={menuOpen}
               >

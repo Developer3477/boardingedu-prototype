@@ -11,7 +11,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        outline: 'border-navy/20 bg-transparent text-navy',
+        outline: 'border-line bg-transparent text-navy',
         soft: 'border-transparent bg-forest/10 text-forest-deep',
         navy: 'border-transparent bg-navy text-ivory',
         gold: 'border-gold/60 bg-transparent text-gold-deep',

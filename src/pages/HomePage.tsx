@@ -441,7 +441,7 @@ export function HomePage() {
               <Reveal
                 key={role.name}
                 delay={index * 0.04}
-                className="border-t-2 border-navy/15 pt-5"
+                className="border-t-2 border-line pt-5"
               >
                 <h3 className="display-3">{role.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">

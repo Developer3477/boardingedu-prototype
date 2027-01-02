@@ -133,7 +133,7 @@ export function EnquiryPage() {
           <div className="mt-8 border border-sand bg-white px-5 py-6 sm:px-7">
             {!signedIn ? (
               <div>
-                <span className="flex size-11 items-center justify-center rounded-sm bg-navy/5 text-navy">
+                <span className="flex size-11 items-center justify-center rounded-sm bg-line/15 text-navy">
                   <LogIn className="size-5" aria-hidden="true" />
                 </span>
                 <h2 className="display-3 mt-4">Sign in to send this enquiry</h2>
