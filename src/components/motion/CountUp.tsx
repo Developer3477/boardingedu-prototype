@@ -48,7 +48,9 @@ export function CountUp({
         const progress = Math.min(1, (now - start) / durationMs)
         // easeOutCubic: fast enough to feel responsive, slow enough to read.
         const eased = 1 - Math.pow(1 - progress, 3)
-        setShown(Math.round(value * eased))
+        // Clamped on both ends: a throttled tab can hand back a timestamp before
+        // `start`, and a count that runs past its own total is a wrong number.
+        setShown(Math.min(value, Math.max(0, Math.round(value * eased))))
         if (progress < 1) frame = requestAnimationFrame(tick)
       }
       frame = requestAnimationFrame(tick)
