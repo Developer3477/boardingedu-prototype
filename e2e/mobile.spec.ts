@@ -230,3 +230,35 @@ test('reduced motion stops the loop and still leaves the content in place', asyn
     expect(report.faint, `half-faded content on /${path}`).toEqual([])
   }
 })
+
+test('reduced motion keeps the 3D layer off the wire entirely', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+
+  const threeRequests: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (/three|webgl/i.test(url)) threeRequests.push(url)
+  })
+
+  await page.goto('')
+  await page.evaluate(() => window.scrollTo(0, 1200))
+  await page.waitForTimeout(600)
+
+  // three.js is a separate ~170 KB gzip chunk. With the visitor asking for less
+  // motion it must not be fetched at all, not merely left invisible.
+  expect(threeRequests).toEqual([])
+  expect(await page.locator('canvas').count()).toBe(0)
+})
+
+test('the story says where you are while you scroll it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('')
+
+  const marker = page.getByText(/^Step \d of 5$/)
+  await expect(marker).toBeVisible()
+  await expect(marker).toHaveText('Step 1 of 5')
+
+  // Jump to the fourth step: the marker has to follow the thumb, not the top.
+  await page.getByRole('heading', { name: /send one enquiry/i }).scrollIntoViewIfNeeded()
+  await expect(marker).toHaveText(/Step [34] of 5/)
+})

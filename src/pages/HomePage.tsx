@@ -9,6 +9,8 @@ import { Doodle } from "@/components/motion/Doodle";
 import { Flipbook } from "@/components/motion/Flipbook";
 import { IsoScene } from "@/components/motion/IsoScene";
 import { LineRule } from "@/components/motion/LineRule";
+import { MixedMediaStrip } from "@/components/motion/MixedMediaStrip";
+import { MorphBlob } from "@/components/motion/MorphBlob";
 import { KineticHeadline } from "@/components/motion/KineticHeadline";
 import { MeshGradient } from "@/components/motion/MeshGradient";
 import { SchoolTicker } from "@/components/motion/SchoolTicker";
@@ -105,6 +107,8 @@ export function HomePage() {
     [],
   );
 
+  const lead = featured[0];
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
@@ -127,6 +131,10 @@ export function HomePage() {
         <MeshGradient className="opacity-90" />
         <DotField className="text-ivory" opacity={0.13} />
         <Aurora liquid />
+        {/* Two small morphing silhouettes: the only continuous shape change on
+            the page, well behind the text and hidden from the tree. */}
+        <MorphBlob className="-right-10 top-24 hidden size-40 sm:block" duration={16} />
+        <MorphBlob className="-left-16 bottom-10 hidden size-28 sm:block" tone="lilac" duration={21} />
         <WebGLAmbient className="hidden sm:block" />
         <ParallaxDecor
           distance={90}
@@ -450,6 +458,25 @@ export function HomePage() {
 
       {/* Closing CTA */}
       <section className="wrap pb-4 pt-16 sm:pt-20">
+        <div className="mb-12 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+          {lead ? (
+            <MixedMediaStrip
+              school={lead}
+              caption={`${lead.city}, ${lead.state} — the kind of campus these listings describe`}
+              className="mx-auto max-w-md lg:mx-0"
+            />
+          ) : null}
+          <div>
+            <p className="eyebrow text-gold-deep">Mixed media</p>
+            <h2 className="display-2 mt-3 max-w-xl">
+              Photograph, line, type — one caption that never overclaims
+            </h2>
+            <p className="lede mt-4 max-w-xl text-muted">
+              The picture is illustrative, the drawing is decoration, and the caption says which is
+              which. That is the whole design principle behind this page, applied to an image.
+            </p>
+          </div>
+        </div>
         <div className="relative isolate overflow-hidden border border-sand bg-ivory-deep px-6 py-10 sm:px-10 sm:py-12">
           <Aurora tone="light" className="-z-10" />
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

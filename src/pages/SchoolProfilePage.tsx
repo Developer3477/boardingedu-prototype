@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
 import { Motif } from '@/components/Motif'
+import { CampusOrbit } from '@/components/motion/CampusOrbit'
 import { photoSrcSet, photoUrl } from '@/lib/media'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Badge } from '@/components/ui/badge'
@@ -196,6 +197,20 @@ export function SchoolProfilePage() {
         <div className="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-12">
           {/* Main */}
           <div className="space-y-10">
+            <Section id="campus" title="A look at the campus">
+              <CampusOrbit className="aspect-[4/3] w-full sm:aspect-[16/10]" />
+              {/*
+                The same rule as the photograph above: this is a model of a
+                boarding campus, not a survey of this one. Saying so costs a line
+                and buys the trust that the rest of the page spends.
+              */}
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                An illustrative three-dimensional model of a campus of this kind — five buildings
+                around a quadrangle, a path and a ring of trees. It is not a survey of this school,
+                and it is drawn from the same fictional data as everything else here.
+              </p>
+            </Section>
+
             <Section id="about" title="About this school">
               <p className="text-[0.9375rem] leading-relaxed text-ink/90">{school.summary}</p>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
