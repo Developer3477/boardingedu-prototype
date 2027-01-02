@@ -10,4 +10,6 @@ test-results
 !.env.example
 .DS_Store
 .vite
+.vercel
+.output
 *.log

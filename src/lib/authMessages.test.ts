@@ -69,7 +69,18 @@ describe('describeAuthError', () => {
 describe('authRedirectUrl', () => {
   it('puts the route after the hash, so the PKCE code lands in front of it', () => {
     // No window in the node environment: origin is empty, the path stays.
-    expect(authRedirectUrl('/reset-password')).toBe('/boardingedu-prototype/#/reset-password')
-    expect(authRedirectUrl('app')).toBe('/boardingedu-prototype/#/app')
+    expect(authRedirectUrl('/reset-password', '/boardingedu-prototype/')).toBe(
+      '/boardingedu-prototype/#/reset-password',
+    )
+    expect(authRedirectUrl('app', '/boardingedu-prototype/')).toBe('/boardingedu-prototype/#/app')
+  })
+
+  it('works at a domain root too, which is how Vercel serves it', () => {
+    expect(authRedirectUrl('/reset-password', '/')).toBe('/#/reset-password')
+    expect(authRedirectUrl('/app', '/')).toBe('/#/app')
+  })
+
+  it('adds the leading slash a caller forgets', () => {
+    expect(authRedirectUrl('reset-password', '/')).toBe('/#/reset-password')
   })
 })

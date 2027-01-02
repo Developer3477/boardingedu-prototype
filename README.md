@@ -6,7 +6,8 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 
 - **Live site:** https://developer3477.github.io/boardingedu-prototype/
 - **Phase plan:** [PLAN.md](./PLAN.md)
-- **Status:** Phase 2 of 5 complete — public site plus accounts, roles and row level security.
+- **Status:** Phase 2 complete. Public site plus accounts, roles and row level security, deployable to
+  Vercel (canonical) and GitHub Pages (mirror).
   The SQL is in `supabase/migrations/`; it has to be run on the Supabase project by hand (see
   [Database](#database-phase-2)).
 
@@ -253,26 +254,40 @@ scripts/         generate-school-seed.mjs, verify-migrations.mjs
 
 ## Deployment
 
-Pages is already enabled for this repository with the **GitHub Actions** build type and `main` as the
-source branch.
+Two hosts, one codebase. **Vercel is canonical**; GitHub Pages stays live as a working mirror and is
+marked `noindex` so the two never compete in search results.
 
-> **Variable names.** The build step maps the repository variables `VITE_SUPABASE_URL` and
-> `VITE_SUPABASE_ANON_KEY` into the build, so the app must read those two names exactly. `ANON_KEY` is
-> the publishable key — the only key that ever reaches the browser.
->
-> **Two leftovers in `.github/`, both needing the web editor.** Workflow files cannot be pushed from the
-> sandbox this work is done in (its GitHub connection is a GitHub App without the `workflows`
-> permission): `.github/workflows/ci.yml` is still missing, and the misnamed
-> `.github/workflo.github/` folder still contains a stale copy of both files. Delete that folder.
+| | Vercel (canonical) | GitHub Pages (mirror) |
+|---|---|---|
+| URL | project URL, root path | https://developer3477.github.io/boardingedu-prototype/ |
+| Build | `npm run build` on Vercel, `base` = `/` | `deploy.yml` on push to `main`, `base` = `/boardingedu-prototype/` |
+| Indexing | normal | `<meta name="robots" content="noindex">` via `VITE_NOINDEX=1` |
+| Routing | `vercel.json` rewrites unknown paths to `index.html` | hash routes today; the `404.html` trick arrives with the BrowserRouter phase |
 
-`.github/workflows/deploy.yml` runs on every push to `main` (and on manual dispatch):
+`vite.config.ts` reads `VITE_BASE_PATH` (default `/boardingedu-prototype/`, so a plain build stays
+correct for Pages). The app reads the same value back through `import.meta.env.BASE_URL`, so there is
+one source of truth and no second constant to forget.
 
-1. `npm ci` → typecheck → tests → `npm run build`
-2. upload `dist/` as the Pages artifact
-3. deploy to https://developer3477.github.io/boardingedu-prototype/
+**Vercel project settings** (Settings → Environment Variables):
 
-`vite.config.ts` sets `base: '/boardingedu-prototype/'`, which must stay in sync with `BASE_PATH` in
-`src/lib/constants.ts` if the repository is ever renamed.
+| Variable | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://kejgfsfqkpxdpavfwuvv.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | the publishable key |
+| `VITE_BASE_PATH` | `/` |
+
+`vercel.json` sets the build command, output directory, the SPA rewrite and long-lived caching for
+hashed assets. It deliberately sets no `X-Frame-Options`, so the site can be embedded in a demo, and
+no CSP yet — a strict policy has to allow the Supabase origin and is worth doing once, carefully.
+
+> **Workflow files still need you.** They cannot be pushed from this sandbox (its GitHub connection is
+> a GitHub App without the `workflows` permission). The README's phase report carries the full
+> `deploy.yml` with the two new environment variables, and the `ci.yml` that has never existed. Both
+> are ready to paste into the GitHub web editor. The misnamed `.github/workflo.github/` folder also
+> still needs deleting by hand.
+
+`vite.config.ts` also sets the dev and preview servers to bind all interfaces and accept any Host
+header, because the preview is proxied.
 
 ## Roadmap
 

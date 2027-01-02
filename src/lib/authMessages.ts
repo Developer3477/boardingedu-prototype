@@ -85,12 +85,18 @@ export function validatePasswordConfirmation(password: string, confirmation: str
 }
 
 /**
- * The URL Supabase sends people back to. GitHub Pages serves this app under a
- * base path with a hash router, so a reset link has to land on
- * `…/boardingedu-prototype/?code=…` with the route after the `#`. Supabase adds
- * the `?code` itself, in front of the fragment, which leaves the route intact.
+ * The URL Supabase sends people back to.
+ *
+ * The app currently routes with HashRouter, so the route goes after the `#`:
+ * `…/?code=…` on the way back, with `#/reset-password` still intact behind it.
+ * When the route moves to BrowserRouter this becomes `…/reset-password`, and the
+ * Supabase redirect allow-list has to change with it.
+ *
+ * `base` is a parameter so the two deployments (root on Vercel, subfolder on
+ * Pages) can be tested without depending on the current build.
  */
-export function authRedirectUrl(hashPath: string): string {
+export function authRedirectUrl(hashPath: string, base: string = BASE_PATH): string {
   const origin = typeof window === 'undefined' ? '' : window.location.origin
-  return `${origin}${BASE_PATH}#${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}`
+  const route = hashPath.startsWith('/') ? hashPath : `/${hashPath}`
+  return `${origin}${base}#${route}`
 }
