@@ -116,6 +116,23 @@ async function audit(page: import('@playwright/test').Page): Promise<Violation[]
       'a', 'button', 'summary', 'th', 'td', 'span',
     ].join(',')
 
+    const overMedia = (element: Element): boolean => {
+      const rect = element.getBoundingClientRect()
+      if (rect.width < 2 || rect.height < 2) return false
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return false
+      const stack = document.elementsFromPoint(
+        rect.left + rect.width / 2,
+        Math.min(Math.max(rect.top + rect.height / 2, 1), window.innerHeight - 1),
+      )
+      for (const node of stack) {
+        if (node === element || element.contains(node) || node.contains(element)) continue
+        const tag = node.tagName.toLowerCase()
+        if (tag === 'img' || tag === 'svg' || tag === 'canvas' || tag === 'video') return true
+        if (getComputedStyle(node).backgroundImage !== 'none') return true
+      }
+      return false
+    }
+
     const found: Violation[] = []
 
     for (const element of Array.from(document.querySelectorAll(selector))) {
@@ -139,6 +156,10 @@ async function audit(page: import('@playwright/test').Page): Promise<Violation[]
 
       const background = backgroundBehind(element)
       if (!background) continue
+      // A caption sitting on a photograph cannot be judged from the computed
+      // colour of its ancestors; ask the browser what is actually behind the
+      // words at that point on the screen.
+      if (overMedia(element)) continue
 
       const foreground = resolve(style.color)
       // `text-transparent` is used for icon glyphs whose words live in a

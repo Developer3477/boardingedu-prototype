@@ -175,7 +175,7 @@ export function SchoolProfilePage() {
               ) : (
                 <Motif index={school.motif} />
               )}
-              <p className="absolute bottom-3 left-4 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory drop-shadow">
+              <p className="absolute bottom-3 left-4 rounded-sm bg-navy/70 px-2 py-1 font-heading text-xs font-semibold uppercase tracking-[0.15em] text-ivory">
                 {school.city} · est. {school.foundedYear}
               </p>
             </div>
