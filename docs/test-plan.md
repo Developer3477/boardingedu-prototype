@@ -30,7 +30,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
 | Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; `sitemap.xml` carries the canonical origin; noindex on the mirror |
 | Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
-| Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | All six migrations applied; 11 seeded schools, 22 policies, 22 triggers, 20 functions; four demo accounts with roles; auth, db and REST reported healthy |
+| Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | 6 rows in `supabase_migrations`; 11 seeded schools, 22 policies, 10 triggers (`pg_trigger`, non-internal, `public` + `auth`), 20 functions in `public`/`private`; four demo accounts with roles; auth and db reported healthy |
 | Hosted database, row-level security | SQL impersonating each role on `kejgfsfqkpxdpavfwuvv` | **14 checks, all as intended** — see §6 |
 | Playwright smoke tests | CI run `53269128299` on `main`, job "Playwright smoke tests" | **Passed on both projects** (Desktop Chrome and Pixel 7); CI and Deploy for that merge both green |
 
