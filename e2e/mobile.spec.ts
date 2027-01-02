@@ -234,10 +234,13 @@ test('reduced motion stops the loop and still leaves the content in place', asyn
 test('reduced motion keeps the 3D layer off the wire entirely', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
 
+  // Only the library itself counts: the dev server also serves this repo's own
+  // `WebGLAmbient.tsx` module, which obviously has to be requested for the
+  // component to render — and to render *nothing*.
   const threeRequests: string[] = []
   page.on('request', (request) => {
     const url = request.url()
-    if (/three|webgl/i.test(url)) threeRequests.push(url)
+    if (/\/node_modules\/.*three|three\.module/i.test(url)) threeRequests.push(url)
   })
 
   await page.goto('')
