@@ -13,6 +13,10 @@ how it was checked; rows I could not check say so.
 - Production (`boardingedu-prototype-five.vercel.app`) still serves `main` at
   `14f6a3b`. **Nothing was merged or promoted for this.**
 
+Every commit after `4f2256b` on this branch is documentation only — the theme
+document, this file, the README index row. Vercel rebuilds the alias on each push
+so the link keeps serving the branch, and the code behind it does not change.
+
 ## 1. Does the deployment contain all of PR #11?
 
 | Check | Result |
