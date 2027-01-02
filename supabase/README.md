@@ -1,6 +1,6 @@
 # Database setup — Phase 2
 
-Everything the app needs in Supabase is in `supabase/migrations/`, as five SQL
+Everything the app needs in Supabase is in `supabase/migrations/`, as six SQL
 files. **You run them; nothing here runs itself.** There are no passwords, keys
 or secrets in this folder, and no `service_role` key is used anywhere in the
 project.
@@ -22,6 +22,7 @@ Then the next file. Order matters.
 | 3 | `migrations/0003_rls.sql` | grants and Row Level Security policies |
 | 4 | `migrations/0004_seed_schools.sql` | the 11 fictional demo schools |
 | 5 | `migrations/0005_agent_lifecycle.sql` | agent deletion, deactivated agents losing their leads, and the parent's view of an enquiry's history |
+| 6 | `migrations/0006_enquiry_queries.sql` | `list_enquiries()` and `enquiry_status_counts()` for the dashboards |
 
 Each file is written to be re-runnable, so if step 3 reports an error you can
 fix the cause and run it again without redoing steps 1–2.
@@ -154,3 +155,5 @@ access, enforces a forward-only flow, and writes an audit event.
 | `assign_enquiry(enquiry_id, agent_id)` | school, admin | you are not staff/admin, the target is not an `agent`, or the agent is inactive |
 | `list_active_agents(search)` | school, admin | you are anyone else; returns active agents only, without email addresses |
 | `get_enquiry_detail(enquiry_id)` | parent, school, agent, admin | not yours; returns an empty result rather than an error |
+| `list_enquiries(status, school, search)` | every dashboard | rows outside your access are filtered out, not redacted — filters cannot be used to reach another school |
+| `enquiry_status_counts()` | every dashboard | returns only the statuses you can see |

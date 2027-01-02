@@ -86,6 +86,7 @@ assert.deepEqual(files, [
   '0003_rls.sql',
   '0004_seed_schools.sql',
   '0005_agent_lifecycle.sql',
+  '0006_enquiry_queries.sql',
 ])
 
 for (const file of files) {
@@ -671,6 +672,93 @@ await step('staff can reassign the lead to a live agent', async () => {
   )
   assert.equal(rows[0].assigned_agent_id, secondAgent)
   assert.ok(rows[0].assigned_at instanceof Date)
+})
+
+
+// ---------------------------------------------------------------------------
+// 11. 0006: the dashboard read models
+// ---------------------------------------------------------------------------
+console.log('\n11. dashboard queries (0006)')
+
+const SECOND_AGENT = '77777777-7777-4777-8777-777777777777'
+
+await step('the parent sees only their own enquiry in the list', async () => {
+  const mine = await as(ids.parentA, () => count('select * from public.list_enquiries()'))
+  const theirs = await as(ids.parentB, () => count('select * from public.list_enquiries()'))
+  assert.equal(mine, 1)
+  assert.equal(theirs, 0)
+})
+
+await step('staff of school X see it, staff of school Y do not', async () => {
+  const x = await as(ids.staffX, () => count('select * from public.list_enquiries()'))
+  const y = await as(ids.staffY, () => count('select * from public.list_enquiries()'))
+  assert.equal(x, 1)
+  assert.equal(y, 0)
+})
+
+await step('the assigned agent and the admin see it', async () => {
+  const agent = await as(SECOND_AGENT, () => count('select * from public.list_enquiries()'))
+  const admin = await as(ids.adminD, () => count('select * from public.list_enquiries()'))
+  assert.equal(agent, 1)
+  assert.equal(admin, 1)
+})
+
+await step('a deactivated agent sees nothing in the list', async () => {
+  await asOwner(`update public.agent_profiles set active = false where user_id = $1`, [SECOND_AGENT])
+  const n = await as(SECOND_AGENT, () => count('select * from public.list_enquiries()'))
+  assert.equal(n, 0)
+  await asOwner(`update public.agent_profiles set active = true where user_id = $1`, [SECOND_AGENT])
+})
+
+await step('the list carries the names a board needs, and no more', async () => {
+  const { rows } = await as(ids.staffX, () =>
+    db.query('select * from public.list_enquiries()'),
+  )
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].student_name, 'Aarav')
+  assert.equal(rows[0].school_slug, 'kaveri-valley-international-school')
+  assert.equal(rows[0].status, 'contacted')
+  assert.ok(rows[0].assigned_agent_name, 'the board shows the agent name')
+  assert.ok(rows[0].parent_name, 'the board shows the parent name')
+})
+
+await step('the list filters by status and by search', async () => {
+  const contacted = await as(ids.staffX, () =>
+    count(`select * from public.list_enquiries(p_status => 'contacted'::public.enquiry_status)`),
+  )
+  const fresh = await as(ids.staffX, () =>
+    count(`select * from public.list_enquiries(p_status => 'new'::public.enquiry_status)`),
+  )
+  const hit = await as(ids.staffX, () => count(`select * from public.list_enquiries(p_search => 'aarav')`))
+  const miss = await as(ids.staffX, () => count(`select * from public.list_enquiries(p_search => 'zzz')`))
+  assert.equal(contacted, 1)
+  assert.equal(fresh, 0)
+  assert.equal(hit, 1)
+  assert.equal(miss, 0)
+})
+
+await step('a filter cannot be used to read another school\'s rows', async () => {
+  const n = await as(ids.staffY, () =>
+    count(`select * from public.list_enquiries(p_school_id => '${schoolX}')`),
+  )
+  assert.equal(n, 0)
+})
+
+await step('counts match what each role can see', async () => {
+  const staffX = await as(ids.staffX, () => db.query('select * from public.enquiry_status_counts()'))
+  const staffY = await as(ids.staffY, () => db.query('select * from public.enquiry_status_counts()'))
+  const parentB = await as(ids.parentB, () => db.query('select * from public.enquiry_status_counts()'))
+  assert.deepEqual(
+    staffX.rows.map((row) => [row.status, Number(row.total)]),
+    [['contacted', 1]],
+  )
+  assert.equal(staffY.rows.length, 0)
+  assert.equal(parentB.rows.length, 0)
+})
+
+await step('anonymous visitors cannot call the dashboard queries', async () => {
+  await asAnon(() => expectError('select * from public.list_enquiries()', /permission denied/i))
+  await asAnon(() => expectError('select * from public.enquiry_status_counts()', /permission denied/i))
 })
 
 // ---------------------------------------------------------------------------
