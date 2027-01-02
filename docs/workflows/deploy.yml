@@ -1,3 +1,8 @@
+# Copy this file to .github/workflows/deploy.yml
+#
+# Same workflow as the one already in the repository, with the three environment
+# variables the Pages mirror now needs. It lives here because the token used to
+# push this branch is not allowed to modify workflow files.
 name: Deploy
 
 on:

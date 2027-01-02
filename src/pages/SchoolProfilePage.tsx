@@ -269,6 +269,9 @@ export function SchoolProfilePage() {
                 The enquiry is saved to the database with a permission model, not sent as an email:
                 only this school, the agent who referred you and the site administrator can read it.
               </p>
+              <Button asChild variant="primary" size="md" className="mt-5">
+                <Link to={`/enquiry/${school.slug}`}>Start an enquiry for this school</Link>
+              </Button>
             </Section>
 
             <Section id="dates" eyebrow="Timeline" title="Key dates">
@@ -303,6 +306,9 @@ export function SchoolProfilePage() {
               <div className="border border-sand bg-white p-5">
                 <ProfileFacts school={school} />
                 <div className="mt-5 space-y-2">
+                  <Button asChild variant="primary" size="md" className="w-full">
+                    <Link to={`/enquiry/${school.slug}`}>Send an enquiry</Link>
+                  </Button>
                   <CompareToggle slug={school.slug} schoolName={school.name} size="md" className="w-full" />
                   <Button asChild variant="outline" size="md" className="w-full">
                     <Link to={`/schools?state=${encodeURIComponent(school.state)}`}>

@@ -241,3 +241,23 @@ differs from the plan, the README and the SQL are the truth:
 **Before Phase 3:** tell me which school each demo partner account belongs to, and create the demo users in the Supabase dashboard — I will give you exact email addresses and roles. Say if you want different school names or cities from the ones I invent.
 
 **Before Phase 5:** the Pages URL, so I write the demo script against the real deployment.
+
+---
+
+## 11. Where the plan actually landed
+
+Kept as written, so the difference between the plan and the build is visible.
+
+| Phase | Planned | Built |
+|---|---|---|
+| 1 | Public site | Done as planned (11 schools, not 10) |
+| 2 | Schema, auth, RLS | Done; migrations `0001`–`0004`, PKCE, four roles |
+| 3 | Enquiries + dashboards | Done; `0006` added read models for the boards |
+| 4 | Agents + recommendations | Done; agent dashboard in phase 3, matching quiz and share links in phase 4 |
+| 5 | Motion + ship | Scroll story and card→profile transitions instead of a long "journey" film; path routing with prerendered pages, `sitemap.xml`, `robots.txt`, noindex mirror |
+| 6 | QA + docs | `docs/` written; CI workflow supplied as `docs/workflows/ci.yml` because the push token may not write workflow files |
+
+Two planned items moved rather than dropped: the **Playwright** suite is written but could not be run
+in the build sandbox (no browser download), and the **live adversarial RLS check** was performed
+against `pglite` instead of the hosted project, because the sandbox has no network path to Supabase.
+Both are stated as not-run in `docs/test-plan.md`.

@@ -1,4 +1,4 @@
-# Database setup — Phase 2
+# Database setup
 
 Everything the app needs in Supabase is in `supabase/migrations/`, as six SQL
 files. **You run them; nothing here runs itself.** There are no passwords, keys
@@ -88,12 +88,21 @@ Two public values, one for the app and one for Supabase's own settings:
    repository variables the deploy workflow maps into the build. The publishable
    key is safe in a browser bundle; RLS is the security boundary.
 2. **Supabase → Authentication → URL Configuration.**
-   * *Site URL*: `https://developer3477.github.io/boardingedu-prototype/`
-   * *Redirect URLs*: add `https://developer3477.github.io/boardingedu-prototype/**`
-     and `http://localhost:5173/**`.
+   * *Site URL*: the canonical origin, e.g. `https://boardingedu-one.vercel.app`
+     (or `https://developer3477.github.io/boardingedu-prototype/` while the
+     mirror is what you are testing).
+   * *Redirect URLs*: the app routes with `BrowserRouter`, so these are real
+     paths, not `#/` fragments:
+     * `https://<canonical-origin>/reset-password`
+     * `https://<canonical-origin>/app`
+     * `https://developer3477.github.io/boardingedu-prototype/reset-password`
+     * `https://developer3477.github.io/boardingedu-prototype/app`
+     * `http://localhost:5174/reset-password` and `http://localhost:5174/app`
 
    Without those, confirmation and reset emails land on a URL Supabase refuses,
-   and the only symptom you see is an error after clicking the link.
+   and the only symptom you see is an error after clicking the link. The code
+   builds these URLs in `authRedirectUrl()` (`src/lib/authMessages.ts`) and a
+   test pins the shape for both a domain root and a sub-folder build.
 
 No `service_role` key is used anywhere in this project.
 

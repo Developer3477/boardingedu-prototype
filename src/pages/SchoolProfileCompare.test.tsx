@@ -25,6 +25,16 @@ describe('SchoolProfilePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /not in the demo set/i })).toBeInTheDocument()
   })
 
+  it('gives the profile a working way into the enquiry form', () => {
+    renderPage(`/schools/${school.slug}`, <SchoolProfilePage />, '/schools/:slug')
+
+    const links = screen.getAllByRole('link', { name: /enquiry/i })
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', `/enquiry/${school.slug}`)
+    }
+  })
+
   it('lets a visitor add the school to compare', async () => {
     const user = userEvent.setup()
     renderPage(`/schools/${school.slug}`, <SchoolProfilePage />, '/schools/:slug')
