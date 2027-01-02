@@ -73,22 +73,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {status === 'signed-in' ? (
-            <>
-              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                <Link to={dashboardHref}>Dashboard</Link>
-              </Button>
-              {/* The way out belongs next to the way in, not three clicks deep. */}
-              <SignOutButton variant="ghost" className="hidden sm:inline-flex" />
-            </>
-          ) : status === 'signed-out' ? (
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link to="/signin">Sign in</Link>
-            </Button>
-          ) : null}
-
           <ThemeToggle />
 
+          {/*
+            One route in, not two. The ghost "Sign in" that used to sit here and
+            the outline pill beside it rendered the same destination twice.
+          */}
           <Button
             asChild
             variant="outline"
@@ -99,6 +89,11 @@ export function SiteHeader() {
               {status === 'signed-in' ? 'Dashboard' : 'Sign in'}
             </Link>
           </Button>
+
+          {status === 'signed-in' ? (
+            /* The way out belongs next to the way in, not three clicks deep. */
+            <SignOutButton variant="ghost" className="hidden sm:inline-flex" />
+          ) : null}
 
           <Button asChild size="sm" className="hidden rounded-full px-4 sm:inline-flex">
             <Link to="/quiz">

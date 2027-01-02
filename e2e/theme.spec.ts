@@ -61,6 +61,17 @@ test('the navigation marks the current page, not just paints it', async ({ page 
   ).toHaveAttribute('aria-current', 'page')
 })
 
+test('the header offers one way in, not two', async ({ page }) => {
+  // A ghost "Sign in" and the outline pill beside it used to point at the same
+  // route, so the header showed the same button twice.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('')
+
+  const banner = page.getByRole('banner')
+  await expect(banner.getByRole('link', { name: 'Sign in' })).toHaveCount(1)
+  await expect(banner.getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
+})
+
 test('reduced motion does not mount the walking figure at all', async ({ page }) => {
   // Both of these projects force `prefers-reduced-motion: reduce`. The walker is
   // decoration, so it is not rendered rather than rendered-and-frozen; the
