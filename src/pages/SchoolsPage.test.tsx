@@ -31,6 +31,10 @@ describe('SchoolsPage', () => {
     expect(screen.getByText(`${ibCount} of ${SCHOOLS.length} schools`)).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Active filters' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove filter: IB' })).toBeInTheDocument()
+    // The tick has to follow the URL, not just the results: this is the assertion
+    // Playwright's locator.check() makes, and it is the one that caught the
+    // difference between "the filter applied" and "the box looks applied".
+    expect(screen.getByRole('checkbox', { name: 'IB' })).toBeChecked()
   })
 
   it('narrows results by searching, and recovers when cleared', async () => {
