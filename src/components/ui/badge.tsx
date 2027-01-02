@@ -3,7 +3,7 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * There is deliberately no "verified" variant: this prototype must never imply
+ * There is deliberately no "verified" variant: a listing must never imply
  * that a school's details have been checked by anyone.
  */
 const badgeVariants = cva(

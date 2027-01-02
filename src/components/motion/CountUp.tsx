@@ -43,12 +43,20 @@ export function CountUp({
 
     let frame = 0
     const run = () => {
-      const start = performance.now()
+      // The clock starts on the first *frame*, not on `performance.now()` here.
+      // Those are not the same instant: on a throttled tab the first frame's
+      // timestamp can be earlier than the call that scheduled it, which made
+      // progress negative and the count run backwards — the deployed home page
+      // showed -44 where the truth was 11. Anchoring on the frame timestamp
+      // removes the skew instead of clamping the symptom.
+      let start: number | null = null
       const tick = (now: number) => {
+        if (start === null) start = now
         const progress = Math.min(1, (now - start) / durationMs)
         // easeOutCubic: fast enough to feel responsive, slow enough to read.
         const eased = 1 - Math.pow(1 - progress, 3)
-        setShown(Math.round(value * eased))
+        // Belt and braces: a number outside its own range is a wrong fact.
+        setShown(Math.min(value, Math.max(0, Math.round(value * eased))))
         if (progress < 1) frame = requestAnimationFrame(tick)
       }
       frame = requestAnimationFrame(tick)

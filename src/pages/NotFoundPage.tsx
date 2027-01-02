@@ -13,7 +13,7 @@ export function NotFoundPage() {
       <h1 className="display-1 mt-3 max-w-2xl">That page does not exist</h1>
       <p className="mt-4 max-w-xl text-[0.9375rem] text-muted">
         The address <code className="rounded-sm bg-ivory-deep px-1.5 py-0.5 text-ink">{location.pathname}</code>{' '}
-        is not part of this prototype. The directory is the best place to restart.
+        is not part of this site. The directory is the best place to restart.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Button asChild>

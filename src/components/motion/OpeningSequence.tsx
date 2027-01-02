@@ -92,7 +92,7 @@ export function OpeningSequence() {
       />
 
       <p className="mt-6 max-w-sm text-center text-sm leading-relaxed text-mist">
-        A working prototype. Every school, fee and person here is fictional demo data.
+        Every school, fee and person listed here is fictional sample data.
       </p>
 
       <button

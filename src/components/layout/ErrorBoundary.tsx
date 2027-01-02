@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
-    // No telemetry in this prototype; the console is the honest option.
+    // No telemetry on this site; the console is the honest option.
     console.error('Unhandled UI error', error, info.componentStack)
   }
 

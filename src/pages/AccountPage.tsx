@@ -190,7 +190,7 @@ export function AccountPage() {
               <Link to="/schools">Browse schools</Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/about">What this prototype is</Link>
+              <Link to="/about">About this site</Link>
             </Button>
           </div>
         </div>

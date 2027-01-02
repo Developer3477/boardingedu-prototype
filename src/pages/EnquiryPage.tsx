@@ -235,7 +235,7 @@ export function EnquiryPage() {
                     </p>
                   ) : (
                     <p id="enquiry-message-hint" className="text-xs leading-relaxed text-muted">
-                      This is a demo prototype: keep it to sample details, never a real child’s
+                      Keep it to sample details, never a real child’s
                       information.
                     </p>
                   )}

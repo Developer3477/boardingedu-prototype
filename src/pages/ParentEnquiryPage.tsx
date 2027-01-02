@@ -161,7 +161,7 @@ function ReadingNote() {
     <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted">
       <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>
-        Every school here is fictional demo data. Do not send real personal details about a child.
+        Every school listed here is fictional sample data. Do not send real personal details about a child.
       </span>
     </p>
   )

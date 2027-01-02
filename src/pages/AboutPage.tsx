@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SCHOOLS } from '@/data/schools'
-import { DEMO_NOTICE, NON_AFFILIATION_NOTICE } from '@/lib/constants'
+import { NON_AFFILIATION_NOTICE, SAMPLE_DATA_NOTICE } from '@/lib/constants'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 
 const BUILT = [
@@ -20,24 +20,24 @@ const BUILT = [
 
 const NOT_BUILT = [
   'Real school data, real admissions deadlines or any verification of either.',
-  'Ratings, reviews, pass rates or placement statistics — this prototype has no source for them.',
+  'Ratings, reviews, pass rates or placement statistics — this site has no source for them.',
   'A real agent commission or referral-payment flow.',
   'Email or SMS notifications: status changes are visible in the dashboards only.',
 ]
 
 export function AboutPage() {
-  useDocumentTitle('About this prototype')
+  useDocumentTitle('About')
 
   return (
     <>
       <section className="border-b border-sand bg-white">
         <div className="wrap py-10 sm:py-14">
-          <Badge variant="demo">Interview prototype</Badge>
+          <Badge variant="demo">Sample data</Badge>
           <h1 className="display-1 mt-4 max-w-3xl">About BoardingEdu One</h1>
           <p className="lede mt-4 max-w-2xl text-muted">
-            A working prototype for boarding-school discovery and admissions, built as an interview
-            assignment for a Web Developer role. “BoardingEdu One” is my working name for the
-            proposal — it is not an official product name.
+            Boarding-school discovery and admissions in one place: search on facts you can check,
+            put three schools side by side, and send one enquiry that a named person owns. What the
+            site does with a family’s details is described below, in full.
           </p>
         </div>
       </section>
@@ -58,7 +58,7 @@ export function AboutPage() {
                   what does a year actually cost — are rarely in one comparable place.
                 </p>
                 <p>
-                  This prototype puts those facts first, keeps the search state in the URL, and makes
+                  This site puts those facts first, keeps the search state in the URL, and makes
                   comparison a feature rather than a spreadsheet. Then it does the part that usually
                   breaks: an enquiry that is saved, owned by a named person and visible only to the
                   people allowed to see it — enforced by row-level security, not by the interface.
@@ -71,7 +71,7 @@ export function AboutPage() {
               <h2 id="honesty" className="display-2 mt-2">
                 Everything about a school here is fictional
               </h2>
-              <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink/90">{DEMO_NOTICE}</p>
+              <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink/90">{SAMPLE_DATA_NOTICE}</p>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/90">
                 There are no ratings, reviews, testimonials, placement percentages or verification
                 badges anywhere on this site. The project has no source for that information, and
@@ -79,8 +79,8 @@ export function AboutPage() {
                 Each listing is labelled as demo data at the point where it appears.
               </p>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink/90">
-                The design is my own. The brief referenced ProEduServ and Ezyschooling as category
-                references; no branding, copy, layout or code was taken from either.
+                The design, copy and code are original. No branding, content or layout was taken
+                from another school-listing service.
               </p>
             </section>
 
@@ -145,7 +145,7 @@ export function AboutPage() {
                   ['Motion', 'Motion, reduced-motion aware'],
                   ['Icons', 'Lucide'],
                   ['Backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
-                  ['Tests', 'Vitest (162 tests, 79 SQL access rules), Playwright in CI'],
+                  ['Tests', 'Vitest (163 tests, 79 SQL access rules), Playwright in CI'],
                   ['Delivery', 'Vercel (canonical) and a noindex GitHub Pages mirror'],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-sand pb-2 last:border-b-0 last:pb-0">

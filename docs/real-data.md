@@ -28,11 +28,11 @@ what removes the badge — it is one field per school, not a global flag.
 
 ## 2. Where the demo labels live
 
-Search for `isDemo` and `DEMO_NOTICE`; these are all of them today:
+Search for `isDemo` and `SAMPLE_DATA_NOTICE`; these are all of them today:
 
 | File | What it says |
 | --- | --- |
-| `src/lib/constants.ts` | `DEMO_NOTICE` and `NON_AFFILIATION_NOTICE`, the two sentence-long disclosures |
+| `src/lib/constants.ts` | `SAMPLE_DATA_NOTICE` (about the data) and `NON_AFFILIATION_NOTICE` (about the site's relationship to the schools it lists) |
 | `src/components/layout/SiteLayout.tsx` | the demo strip above the header |
 | `src/components/layout/SiteFooter.tsx` | the footer notice |
 | `src/components/SchoolCard.tsx`, `pages/SchoolProfilePage.tsx`, `pages/ComparePage.tsx`, `pages/QuizPage.tsx`, `pages/ParentEnquiryPage.tsx` | `Badge variant="demo"` "Demo data" at the point of use |
@@ -75,3 +75,18 @@ npm run dev
 
 The database seed is separate: `npm run seed:schools` regenerates `supabase/migrations/0004_seed_schools.sql`
 from the dataset, so a real dataset needs the migrations re-run against the hosted project too.
+
+## 6. The product/data split
+
+The site now describes itself as a product and describes its listings as sample data. Those are two
+different sentences in two different places, and they are edited separately:
+
+| Runs about | Example | Where | Comes off when |
+| --- | --- | --- | --- |
+| The **product** | "Boarding school discovery and admissions in one place…" | `AboutPage`, `seo.ts`, footer, `index.html` | never — this is just what the site is |
+| The **data** | "Demo data", "Every school, fee and person listed here is fictional sample data" | `SAMPLE_DATA_NOTICE`, `SchoolCard` badge, profile badge, compare and quiz notices, journey step notes | a listing has a `sourceUrl`, a `verifiedOn` date and an accountable `verifiedBy` |
+
+What deliberately did **not** change: no listing lost its demo badge, and the non-affiliation notice
+stayed, because listing a real school by name must never read as endorsement. "Prototype" was
+removed only where it described the product; every sentence that says the *schools* are invented is
+still there, in the same places, with the same meaning.

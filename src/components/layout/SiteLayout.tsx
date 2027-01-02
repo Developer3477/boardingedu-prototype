@@ -27,7 +27,7 @@ function DemoStrip() {
       <div className="wrap flex flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2 text-center text-[0.75rem] leading-5">
         <span className="inline-flex size-1.5 rounded-full bg-gold" aria-hidden="true" />
         <span className="text-mist">
-          Demo prototype — every school, fee and date is fictional sample data.
+          Every school, fee and date shown here is fictional sample data.
         </span>
         <Link
           to="/about"

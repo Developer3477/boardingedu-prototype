@@ -84,7 +84,7 @@ export function AccountsNotConfigured() {
             <Link to="/schools">Browse the schools</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/about">What this prototype is</Link>
+            <Link to="/about">About this site</Link>
           </Button>
         </div>
       </div>

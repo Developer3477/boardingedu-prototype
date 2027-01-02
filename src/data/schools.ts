@@ -2,7 +2,7 @@ import type { AdmissionStep, School } from '@/types/school'
 
 /**
  * DEMO DATA — every school below is fictional.
- * Names, cities, fee bands and dates were invented for this prototype so that
+ * Names, cities, fee bands and dates were invented for these sample listings so that
  * search, filtering and comparison can be demonstrated without copying any real
  * school's identity or content. Nothing here is a real listing.
  */
