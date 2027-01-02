@@ -1,6 +1,6 @@
 # Database setup — Phase 2
 
-Everything the app needs in Supabase is in `supabase/migrations/`, as four SQL
+Everything the app needs in Supabase is in `supabase/migrations/`, as five SQL
 files. **You run them; nothing here runs itself.** There are no passwords, keys
 or secrets in this folder, and no `service_role` key is used anywhere in the
 project.
@@ -21,9 +21,13 @@ Then the next file. Order matters.
 | 2 | `migrations/0002_helpers.sql` | helper functions, safety triggers, and the four RPCs the app may call |
 | 3 | `migrations/0003_rls.sql` | grants and Row Level Security policies |
 | 4 | `migrations/0004_seed_schools.sql` | the 11 fictional demo schools |
+| 5 | `migrations/0005_agent_lifecycle.sql` | agent deletion, deactivated agents losing their leads, and the parent's view of an enquiry's history |
 
 Each file is written to be re-runnable, so if step 3 reports an error you can
 fix the cause and run it again without redoing steps 1–2.
+
+If you have already run 0001–0004, you only need to run **0005** — it is additive
+and safe on a database that already holds data.
 
 Expected result of each run: **Success. No rows returned.**
 
@@ -74,7 +78,25 @@ one insert it performs.
 **Step C — sign in.** Use `/signin` with those addresses. Each account lands on
 its own dashboard.
 
-## 4. Why the public site still works without Supabase
+## 4. Point the app at the project
+
+Two public values, one for the app and one for Supabase's own settings:
+
+1. **Local build or Pages build.** Set `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_ANON_KEY` — in `.env` locally (copy `.env.example`), or as the
+   repository variables the deploy workflow maps into the build. The publishable
+   key is safe in a browser bundle; RLS is the security boundary.
+2. **Supabase → Authentication → URL Configuration.**
+   * *Site URL*: `https://developer3477.github.io/boardingedu-prototype/`
+   * *Redirect URLs*: add `https://developer3477.github.io/boardingedu-prototype/**`
+     and `http://localhost:5173/**`.
+
+   Without those, confirmation and reset emails land on a URL Supabase refuses,
+   and the only symptom you see is an error after clicking the link.
+
+No `service_role` key is used anywhere in this project.
+
+## 5. Why the public site still works without Supabase
 
 The public pages (`/`, `/schools`, `/schools/:slug`, `/compare`, `/about`) read
 `src/data/schools.ts` and never await a Supabase call. The Supabase client can be
@@ -83,7 +105,7 @@ project is paused or over quota — and the public site still renders, filters a
 compares. Only the signed-in dashboards need the database, and they show an
 error state instead of a blank screen.
 
-## 5. What was actually tested
+## 6. What was actually tested
 
 SQL cannot be run from my sandbox against your project — I have no `psql` and no
 credentials for it. So:
@@ -103,22 +125,28 @@ credentials for it. So:
   four files on the real project once.** If anything fails there, the error
   message is the thing I need.
 
-## 6. The rules the database enforces
+## 7. The rules the database enforces
 
 | Who | Can do | Cannot do |
 |-----|--------|-----------|
 | Anyone (not signed in) | read published schools | read enquiries, profiles or anything else |
-| Parent | create an enquiry, read their own enquiries, edit their own name/phone/city, keep a shortlist | read another parent's enquiry, change a status or an assignee, add internal notes, change their role |
+| Parent | create an enquiry, read their own enquiries, edit their own name/phone/city, keep a shortlist, follow the **status history** of their own enquiry | read another parent's enquiry, change a status or an assignee, read **staff notes** (only events that are not notes are visible to them), change their role |
 | School staff | read and act on their own school's enquiries, add notes, move status, assign an agent, list active agents | see another school's enquiries, edit schools, read agent contact details |
-| Education agent | read and act on enquiries assigned to them | see unassigned enquiries, assign anything, deactivate themselves |
+| Education agent | read and act on enquiries assigned to them **while their profile is active** | see unassigned enquiries, assign anything, deactivate themselves, keep access after being deactivated |
 | Admin | everything, including school edits and creating agents | change a role through the app — roles are set in this SQL Editor |
+
+**Deleting an agent account** (dashboard → Authentication → Users → delete) is safe: the
+enquiries they held are unassigned first, each one gets an `unassigned` event saying
+why, and their older `assigned` events stay in the thread with the agent's name in the
+note. Before 0005 that delete failed outright — first on `enquiries_assignment_pair`,
+and then, once that was fixed, on `enquiry_events_kind_shape`.
 
 Two layers back every rule up: the `GRANT` decides which *columns* a role may
 write, and RLS decides which *rows*. `enquiries.status` has no `UPDATE` grant at
 all, so the only way to move it is `public.set_enquiry_status()`, which checks
 access, enforces a forward-only flow, and writes an audit event.
 
-## 7. The RPCs the app calls
+## 8. The RPCs the app calls
 
 | Function | Called from | Refuses when |
 |----------|-------------|--------------|

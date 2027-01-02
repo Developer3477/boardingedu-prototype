@@ -149,6 +149,30 @@ Anyone with the anon key can call your API. So the plan treats RLS as *the* perm
 
 ---
 
+### Phase 2 as built (what changed against the plan above)
+
+Written after the migrations existed, verified against Postgres 17. Where the built schema
+differs from the plan, the README and the SQL are the truth:
+
+- **Status enum is `new | contacted | visit_scheduled | offer | closed`.** The plan said
+  `admitted`; `offer` is the honest word for what a school can actually tell a family, and
+  the flow is forward-only through a `security definer` RPC. A closed enquiry cannot reopen.
+- **Parents never update `enquiries`.** The plan allowed a parent to cancel while the status
+  was `new`. There is no `UPDATE` grant for that table at all now, which is simpler to reason
+  about and closes the "change the assignment while you are at it" hole. Cancelling is a
+  status change a parent asks the school for, and Phase 3 can add a narrow
+  `cancel_own_enquiry()` RPC if it is wanted.
+- **The enquiry read rule is duplicated once, on purpose.** The policy is inline because
+  Postgres applies it to rows an `INSERT ... RETURNING` produces, and a function cannot see
+  the row being inserted. `private.can_view_enquiry()` is the same rule for reads of existing
+  rows, and the harness asserts the two agree for every role.
+- **`enquiry_events` distinguishes `kind`** (`created | note | status | assigned |
+  unassigned`) so a parent can be shown the history without the staff notes, and so a forged
+  client insert can be reduced to an honest note by a trigger.
+- **A deactivated agent loses their leads** (`agent_profiles.active`, checked in the read and
+  write predicates), and deleting an agent account unassigns their enquiries and records why
+  instead of failing on a check constraint.
+
 ## 5. Auth approach (and why PKCE is right here)
 
 - Supabase Auth with `flowType: 'pkce'`. With HashRouter, everything after `#` belongs to the router, so implicit-flow tokens arriving in the fragment would collide with route parsing. PKCE returns `?code=…` in the query string, which the router ignores — you called this correctly.

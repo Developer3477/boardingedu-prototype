@@ -85,6 +85,7 @@ assert.deepEqual(files, [
   '0002_helpers.sql',
   '0003_rls.sql',
   '0004_seed_schools.sql',
+  '0005_agent_lifecycle.sql',
 ])
 
 for (const file of files) {
@@ -563,6 +564,113 @@ await step('demo-roles.sql runs and sets one of each role', async () => {
 await step('the demo admin can read every enquiry after the script', async () => {
   const n = await as(ids.adminD, () => count('select 1 from public.enquiries'))
   assert.equal(n, 1)
+})
+
+
+// ---------------------------------------------------------------------------
+// 10. 0005: agent lifecycle and the parent's view of the history
+// ---------------------------------------------------------------------------
+console.log('\n10. agent lifecycle (0005)')
+
+await step('a parent sees the status history of their own enquiry', async () => {
+  const { rows } = await as(ids.parentA, () =>
+    db.query(`select kind, to_status::text from public.enquiry_events
+              where enquiry_id = '${enquiryId}' order by created_at`),
+  )
+  // 0005: status/assignment events only, never a staff note.
+  assert.deepEqual(
+    rows.map((r) => r.kind),
+    ['assigned', 'status'],
+  )
+})
+
+await step('a parent never sees staff notes', async () => {
+  const { rows } = await asOwner(
+    `select count(*)::int as n from public.enquiry_events where kind = 'note'`,
+  )
+  assert.equal(rows[0].n, 2, 'the thread should hold two notes by now')
+  const n = await as(ids.parentA, () => count("select 1 from public.enquiry_events where kind = 'note'"))
+  assert.equal(n, 0)
+})
+
+await step('another parent sees no history at all', async () => {
+  const n = await as(ids.parentB, () => count('select 1 from public.enquiry_events'))
+  assert.equal(n, 0)
+})
+
+await step('staff still see the whole thread, notes included', async () => {
+  const n = await as(ids.staffX, () => count(`select 1 from public.enquiry_events where kind = 'note'`))
+  assert.equal(n, 2)
+})
+
+await step('a deactivated agent loses the lead', async () => {
+  await asOwner(`update public.agent_profiles set active = false where user_id = $1`, [ids.agentG])
+  const visible = await as(ids.agentG, () => count('select 1 from public.enquiries'))
+  assert.equal(visible, 0)
+  const thread = await as(ids.agentG, () => count('select 1 from public.enquiry_events'))
+  assert.equal(thread, 0)
+  await as(ids.agentG, () =>
+    expectError(`select public.set_enquiry_status('${enquiryId}', 'visit_scheduled', null)`, /not found|access/i),
+  )
+})
+
+await step('reactivating the agent restores access', async () => {
+  await asOwner(`update public.agent_profiles set active = true where user_id = $1`, [ids.agentG])
+  const visible = await as(ids.agentG, () => count('select 1 from public.enquiries'))
+  assert.equal(visible, 1)
+})
+
+await step('the assignment event carries the agent\'s name', async () => {
+  const { rows } = await asOwner(
+    `select note from public.enquiry_events where enquiry_id = '${enquiryId}' and kind = 'assigned'`,
+  )
+  assert.match(rows[0].note, /Demo agentG \(Demo Admissions Desk\)/)
+})
+
+await step('deleting the agent account succeeds and leaves an honest trail', async () => {
+  // The real path: the dashboard/SQL editor deletes the auth user, which
+  // cascades to profiles and agent_profiles.
+  await db.query(`delete from auth.users where id = $1`, [ids.agentG])
+
+  const { rows: enquiry } = await asOwner(
+    `select assigned_agent_id, assigned_at from public.enquiries where id = '${enquiryId}'`,
+  )
+  assert.equal(enquiry[0].assigned_agent_id, null)
+  assert.equal(enquiry[0].assigned_at, null, 'assigned_at must not survive the agent')
+
+  const { rows: events } = await asOwner(
+    `select kind, note, assignee_id from public.enquiry_events
+     where enquiry_id = '${enquiryId}' order by created_at`,
+  )
+  const kinds = events.map((e) => e.kind)
+  assert.deepEqual(kinds, ['assigned', 'status', 'note', 'note', 'unassigned'])
+  // The historical assignment keeps its place; only the pointer is gone.
+  assert.equal(events[0].assignee_id, null)
+  assert.match(events[0].note, /Assigned to Demo agentG/)
+  assert.match(events[4].note, /agent account was deleted/)
+})
+
+await step('the remaining data still satisfies every constraint', async () => {
+  const { rows } = await asOwner(`
+    select count(*) filter (where assigned_agent_id is null and assigned_at is not null)::int as bad_pair,
+           count(*)::int as total
+    from public.enquiries
+  `)
+  assert.equal(rows[0].bad_pair, 0)
+  assert.ok(rows[0].total >= 1)
+})
+
+await step('staff can reassign the lead to a live agent', async () => {
+  // agentG is gone; the admin creates and assigns the second desk.
+  const secondAgent = '77777777-7777-4777-8777-777777777777'
+  await as(ids.adminD, () =>
+    db.query(`select public.assign_enquiry('${enquiryId}', '${secondAgent}')`),
+  )
+  const { rows } = await asOwner(
+    `select assigned_agent_id, assigned_at from public.enquiries where id = '${enquiryId}'`,
+  )
+  assert.equal(rows[0].assigned_agent_id, secondAgent)
+  assert.ok(rows[0].assigned_at instanceof Date)
 })
 
 // ---------------------------------------------------------------------------
