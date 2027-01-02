@@ -419,6 +419,24 @@ export function QuizPage() {
                 <AnswerChips answers={answers} onClear={update} />
               </div>
 
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                {(['strong', 'possible', 'stretch'] as const).map((band) => {
+                  const count = results.filter((result) => result.band === band).length
+                  return (
+                    <span key={band} className="inline-flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          'size-2 rounded-full',
+                          band === 'strong' ? 'bg-forest' : band === 'possible' ? 'bg-navy' : 'bg-gold-deep',
+                        )}
+                        aria-hidden="true"
+                      />
+                      {count} {BAND_COPY[band].toLowerCase()}
+                    </span>
+                  )
+                })}
+              </p>
+
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
                   <input

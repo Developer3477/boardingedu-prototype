@@ -20,6 +20,10 @@ const ROUTES = [
   { path: 'schools', name: 'schools' },
   { path: 'schools/kaveri-valley-international-school', name: 'school profile' },
   { path: 'about', name: 'about' },
+  // The matching page with answers on it: the chips, the band legend and the
+  // cards are surfaces that only exist after a choice is made.
+  { path: 'quiz?class=7&boarding=full&priorities=scholarships', name: 'matching page' },
+  { path: 'register-institute', name: 'institute registration' },
 ] as const
 
 const WIDTHS = [

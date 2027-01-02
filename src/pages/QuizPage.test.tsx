@@ -186,4 +186,15 @@ describe('QuizPage', () => {
     const first = screen.getAllByRole('link', { name: /send an enquiry/i })[0]!
     expect(first.getAttribute('href')).toMatch(/^\/enquiry\//)
   })
+
+  it('summarises how many schools fall in each band', () => {
+    renderPage('/quiz?class=7&boarding=full', <QuizPage />, '/quiz')
+
+    const results = matchSchools({ ...EMPTY, entryClass: 7, boarding: 'Full boarding' })
+    for (const band of ['strong', 'possible', 'stretch'] as const) {
+      const count = results.filter((result) => result.band === band).length
+      const label = { strong: 'strong match', possible: 'worth a look', stretch: 'needs a compromise' }[band]
+      expect(screen.getByText(`${count} ${label}`, { exact: false })).toBeInTheDocument()
+    }
+  })
 })
