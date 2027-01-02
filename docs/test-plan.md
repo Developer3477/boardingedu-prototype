@@ -17,14 +17,23 @@ npm run test:e2e           # Playwright (needs browsers: npx playwright install)
 
 ## 2. Results — last full run
 
+Re-run from a clean `npm ci` (no `node_modules`, no `dist`) in January 2027, immediately before the
+commit that carries this file. Nothing in this table is carried over from an earlier run.
+
 | Check | Command | Result |
 | --- | --- | --- |
-| TypeScript, strict | `npx tsc --noEmit` | Clean, no output |
-| Unit + component tests | `npx vitest run` | **159 passed / 18 files**, 0 failed |
+| TypeScript, strict | `npm run typecheck` | Clean, exit 0, no output |
+| Unit + component tests | `npx vitest run` | **159 passed / 18 files**, 0 failed, 19 s |
 | SQL access rules | `npm run verify:migrations` | **79 passed, 0 failed** — "Every access rule held." |
-| Production build | `npm run build` | Built in ~75 ms; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
-| Static deep links | Pages-style static server over `dist/` | `/`, `/schools/`, `/schools/<slug>/`, `/quiz`, `/compare`, `/about` → 200 with their own `<title>`; `/app/parent` and `/signin` → the app shell, which boots the router |
-| Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; noindex on the private shell |
+| Production build | `npm run build` | Client + SSR bundle built; prerender wrote 16 pages + `404.html` + `sitemap.xml` + `robots.txt` |
+| Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
+| Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; `sitemap.xml` carries the canonical origin; noindex on the mirror |
+| Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
+| Hosted database | SQL against `kejgfsfqkpxdpavfwuvv` | 11 seeded schools, 22 policies, 22 triggers, 20 functions; four demo accounts with roles; auth, db and REST reported healthy |
+
+`@electric-sql/pglite` is now a declared devDependency. It used to be an on-demand install, which meant
+`npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
+step that could not work on a clean checkout. That is fixed, and the step was re-run here to prove it.
 
 ## 3. What the 159 tests cover
 
@@ -52,8 +61,8 @@ deactivated agent's `list_enquiries()` returns nothing.
 | Not run | Reason | What it means for you |
 | --- | --- | --- |
 | Playwright specs (`e2e/public.spec.ts`) | The sandbox could not download browsers (the Playwright CDN is not reachable from it) | The specs are written and configured. Run `npx playwright install && npm run test:e2e` locally or let CI run them |
-| Live Supabase flows (sign-in, send enquiry, dashboard reads) | No network path from the sandbox to the Supabase project | The rules are verified in `pglite`; the *hosted* path needs your demo accounts. `docs/README` lists the steps |
-| Vercel deployment and its rewrites | No access to Vercel from the sandbox | `vercel.json` handles app routes explicitly; check the first deploy against `docs/deployment.md` §5 |
+| Sign-in and dashboard clicks in a browser | No browser in the sandbox | The hosted project is provisioned and its schema, seed and accounts were verified by SQL; the four demo accounts and the redirect URLs are set. What is missing is a human clicking through `/signin` → `/app/*` |
+| Vercel rewrites for signed-in routes | Only HTTP GETs were checked | `/signin` and `/app/parent` return the app shell on the live domain; a real session has not been driven through it |
 | Lighthouse / axe audits | No browser | Colour contrast and focus states were checked by hand; treat an automated audit as pending |
 
 Nothing above is described as passing anywhere in this repository.

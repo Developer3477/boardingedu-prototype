@@ -57,6 +57,13 @@ files.
 What the mirror steps do (`scripts/postbuild-mirror.mjs`): add `robots: noindex` to **every** HTML
 file in `dist` — including the prerendered route files and `404.html`.
 
+The script no longer depends on the workflow setting `VITE_NOINDEX`. It treats any build whose
+effective base path is not `/` as the mirror, because only the canonical host serves the site from the
+domain root; `VITE_NOINDEX=1` forces the behaviour and `VITE_NOINDEX=0` disables it. That closed a real
+gap: the workflow in the repository never passed `VITE_NOINDEX`, so the published mirror was indexed
+while this document promised noindex. With the safety net, the current workflow produces the right
+result, and the corrected workflow below states it explicitly anyway.
+
 Deep links on Pages: `/boardingedu-prototype/` is a project subfolder, and GitHub Pages serves static
 files only. Real files exist for every public route; for app routes Pages returns `404.html`, which is
 a copy of the app shell, so the router boots and renders the right screen (with an HTTP 404 status,

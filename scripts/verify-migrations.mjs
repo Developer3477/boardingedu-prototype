@@ -1,11 +1,11 @@
 // Runs the four migration files against a real (WASM) Postgres and checks the
 // access rules with four different signed-in users.
 //
-// It is NOT part of `npm test` and NOT part of CI: it needs PGlite, which is
-// installed on demand and not a declared dependency.
+// It is NOT part of `npm test` (it takes a few seconds and needs a WASM build
+// of Postgres), but it IS part of CI, and PGlite is a declared devDependency,
+// so a plain `npm ci` is enough:
 //
-//   npm install --no-save @electric-sql/pglite
-//   node scripts/verify-migrations.mjs
+//   npm run verify:migrations
 //
 // What it proves: the SQL parses and runs in order on Postgres 17, and the RLS
 // policies and RPCs behave as the README says. It is not a substitute for
