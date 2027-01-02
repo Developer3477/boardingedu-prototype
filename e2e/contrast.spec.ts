@@ -36,12 +36,6 @@ type Violation = {
   required: number
 }
 
-test.beforeEach(async (_fixtures, testInfo) => {
-  // Theme contrast is not a motion feature, and the once-per-session opening
-  // panel would paint over the page mid-animation.
-  test.skip(testInfo.project.name === 'motion-on', 'theme contrast does not depend on motion')
-})
-
 async function audit(page: import('@playwright/test').Page): Promise<Violation[]> {
   return page.evaluate(() => {
     // Any CSS colour syntax (rgb, oklab, color-mix output) resolves to sRGB
@@ -190,6 +184,9 @@ async function settle(page: import('@playwright/test').Page) {
 for (const theme of ['light', 'dark'] as const) {
   for (const width of WIDTHS) {
     test(`every visible word is readable in ${theme}, ${width.name}`, async ({ page }) => {
+      // Theme contrast is not a motion feature, and the once-per-session opening
+      // panel would paint over the page mid-animation.
+      test.skip(test.info().project.name === 'motion-on', 'theme contrast does not depend on motion')
       test.setTimeout(120_000)
       await page.setViewportSize({ width: width.width, height: width.height })
       await page.addInitScript(
