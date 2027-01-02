@@ -42,3 +42,42 @@ export function parseStoredCompare(raw: string | null): string[] {
     return []
   }
 }
+
+/**
+ * Share links. A compare link is the list of slugs and nothing else, so it can
+ * be pasted into a message and still work after a refresh: the page seeds the
+ * compare bar from `?schools=a,b,c`.
+ */
+export const COMPARE_QUERY_KEY = 'schools'
+
+export function buildCompareShareUrl(slugs: readonly string[], origin = ''): string {
+  const search = slugs.length ? `?${COMPARE_QUERY_KEY}=${encodeURIComponent(slugs.join(','))}` : ''
+  if (typeof window === 'undefined') return `${origin}${search}`
+
+  const base = origin || window.location.origin
+  const { pathname, hash } = window.location
+  // Under the hash router the route lives after the '#', so the query has to go
+  // there too; under a path router it belongs in the real query string.
+  if (hash.startsWith('#/')) {
+    return `${base}${pathname}${hash.split('?')[0]}${search}`
+  }
+  return `${base}${pathname}${search}`
+}
+
+/**
+ * Defensive parse of a shared link: unknown slugs are dropped (a school could
+ * be renamed between the link being written and being opened), duplicates are
+ * removed, and the three-school cap is applied.
+ */
+export function parseSharedCompare(
+  raw: string | null | undefined,
+  knownSlugs: readonly string[],
+): string[] {
+  if (!raw) return []
+  const wanted = raw
+    .split(',')
+    .map((slug) => slug.trim())
+    .filter(Boolean)
+  const known = new Set(knownSlugs)
+  return [...new Set(wanted)].filter((slug) => known.has(slug)).slice(0, MAX_COMPARE)
+}

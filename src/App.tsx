@@ -20,6 +20,9 @@ const SchoolProfilePage = lazy(() =>
 const ComparePage = lazy(() =>
   import('@/pages/ComparePage').then((module) => ({ default: module.ComparePage })),
 )
+const QuizPage = lazy(() =>
+  import('@/pages/QuizPage').then((module) => ({ default: module.QuizPage })),
+)
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })),
 )
@@ -82,6 +85,7 @@ export function App() {
                 <Route index element={<HomePage />} />
                 <Route path="schools" element={<SchoolsPage />} />
                 <Route path="schools/:slug" element={<SchoolProfilePage />} />
+                <Route path="quiz" element={<QuizPage />} />
                 <Route path="compare" element={<ComparePage />} />
                 <Route path="about" element={<AboutPage />} />
 

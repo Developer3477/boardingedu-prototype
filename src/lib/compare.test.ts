@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   MAX_COMPARE,
+  buildCompareShareUrl,
   canAddToCompare,
+  parseSharedCompare,
   parseStoredCompare,
   removeFromCompare,
   toggleCompare,
@@ -72,5 +74,40 @@ describe('formatters', () => {
 
   it('formats class ranges', () => {
     expect(formatClassRange(6, 12)).toBe('Class 6 to 12')
+  })
+})
+
+describe('share links', () => {
+  const known = ['kaveri-valley', 'ratanbagh', 'northmoor']
+
+  it('drops slugs that are not in the dataset', () => {
+    expect(parseSharedCompare('kaveri-valley,closed-school', known)).toEqual(['kaveri-valley'])
+  })
+
+  it('removes duplicates and keeps the order the sender chose', () => {
+    expect(parseSharedCompare('ratanbagh,kaveri-valley,ratanbagh', known)).toEqual([
+      'ratanbagh',
+      'kaveri-valley',
+    ])
+  })
+
+  it('never honours more than three schools', () => {
+    expect(parseSharedCompare('a,b,c,d', ['a', 'b', 'c', 'd'])).toHaveLength(3)
+  })
+
+  it('treats an empty or junk value as nothing', () => {
+    expect(parseSharedCompare('', known)).toEqual([])
+    expect(parseSharedCompare(null, known)).toEqual([])
+    expect(parseSharedCompare(' , , ', known)).toEqual([])
+  })
+
+  it('builds a URL that round-trips through the parser', () => {
+    const url = buildCompareShareUrl(['kaveri-valley', 'ratanbagh'], 'https://example.test')
+    const query = url.split('?')[1] ?? ''
+    const value = new URLSearchParams(query).get('schools')
+    expect(parseSharedCompare(value, ['kaveri-valley', 'ratanbagh'])).toEqual([
+      'kaveri-valley',
+      'ratanbagh',
+    ])
   })
 })

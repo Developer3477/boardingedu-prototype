@@ -36,6 +36,25 @@ describe('SchoolProfilePage', () => {
 })
 
 describe('ComparePage', () => {
+  it('opens a shared link with that list already loaded', () => {
+    renderPage(
+      `/compare?schools=${SCHOOLS[0]!.slug},${SCHOOLS[1]!.slug},not-a-real-school`,
+      <ComparePage />,
+      '/compare',
+    )
+
+    const table = screen.getByRole('table')
+    expect(within(table).getByRole('link', { name: SCHOOLS[0]!.name })).toBeInTheDocument()
+    expect(within(table).getByRole('link', { name: SCHOOLS[1]!.name })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/Loaded 2 schools from a shared link/i)
+  })
+
+  it('ignores a link with no usable schools', () => {
+    renderPage('/compare?schools=gone-one,gone-two', <ComparePage />, '/compare')
+    expect(screen.getByText('Nothing to compare yet')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('explains the empty state instead of showing a blank table', () => {
     renderPage('/compare', <ComparePage />, '/compare')
     expect(screen.getByText('Nothing to compare yet')).toBeInTheDocument()

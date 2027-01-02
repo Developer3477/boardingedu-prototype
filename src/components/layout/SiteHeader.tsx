@@ -12,6 +12,7 @@ import { HomeWordmarkLink } from '@/components/layout/Wordmark'
 
 const NAV_LINKS = [
   { to: '/schools', label: 'Find schools' },
+  { to: '/quiz', label: 'Find my school' },
   { to: '/compare', label: 'Compare' },
   { to: '/about', label: 'About' },
 ] as const

@@ -40,22 +40,22 @@ const ROLES = [
   {
     name: 'Parents',
     body: 'Search, compare and enquire without creating an account just to look. An account is only needed to track enquiries.',
-    phase: 'Phases 1 and 3',
+    phase: 'Live: search, compare, enquire, track',
   },
   {
     name: 'School partners',
     body: 'A partner account sees enquiries for its own school only — enforced in the database, not just hidden in the interface.',
-    phase: 'Phase 3',
+    phase: 'Live: lead board and status changes',
   },
   {
     name: 'Education agents',
     body: 'Agents see the families they referred and can add a note to a lead, so a recommendation has a record behind it.',
-    phase: 'Phases 4 and 5',
+    phase: 'Live: assigned leads, notes, matching',
   },
   {
     name: 'Administrators',
     body: 'Read access to every school and enquiry, plus the demo accounts. Deliberately narrow: admin is not a superuser by default.',
-    phase: 'Phase 3',
+    phase: 'Live: read-only oversight',
   },
 ] as const
 
@@ -290,8 +290,9 @@ export function HomePage() {
               Four kinds of user, four different views of one enquiry
             </h2>
             <p className="mt-3 max-w-2xl text-[0.9375rem] text-muted">
-              Only the public site exists today. Sign-in, enquiries and dashboards are Phases 2 to 4,
-              and nothing on this page pretends otherwise.
+              Sign-in, enquiries and all four dashboards are built and connected to the database.
+              Accounts beyond the demo set are not open yet, and nothing on this page pretends
+              otherwise.
             </p>
           </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -320,6 +321,9 @@ export function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link to="/schools">Find schools</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/quiz">Find my school</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link to="/compare">See the compare view</Link>

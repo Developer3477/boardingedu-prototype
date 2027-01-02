@@ -1,12 +1,18 @@
-import { ArrowRight, Columns3, X } from 'lucide-react'
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { ArrowRight, Columns3, Link2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { CopyLinkButton } from '@/components/CopyLinkButton'
 import { Motif } from '@/components/Motif'
 import { EmptyState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SCHOOLS } from '@/data/schools'
-import { MAX_COMPARE } from '@/lib/compare'
+import {
+  COMPARE_QUERY_KEY,
+  MAX_COMPARE,
+  buildCompareShareUrl,
+  parseSharedCompare,
+} from '@/lib/compare'
 import { formatClassRange, formatFeeCompact, formatFeeRange } from '@/lib/format'
 import { useCompare } from '@/lib/useCompare'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
@@ -66,7 +72,28 @@ const ROWS: CompareRow[] = [
 
 export function ComparePage() {
   useDocumentTitle('Compare schools')
-  const { slugs, remove, clear } = useCompare()
+  const { slugs, remove, clear, replaceAll } = useCompare()
+  const [searchParams] = useSearchParams()
+  const [imported, setImported] = useState(0)
+
+  const seeded = useRef(false)
+
+  // A shared link (?schools=a,b) opens this page with that list already loaded.
+  // It runs once per mount: the URL keeps the parameter, so a refresh or a
+  // bookmark reopens the same comparison, while edits live in local storage.
+  useEffect(() => {
+    if (seeded.current) return
+    const raw = searchParams.get(COMPARE_QUERY_KEY)
+    if (!raw) return
+    seeded.current = true
+    const shared = parseSharedCompare(
+      raw,
+      SCHOOLS.map((school) => school.slug),
+    )
+    if (!shared.length) return
+    replaceAll(shared)
+    setImported(shared.length)
+  }, [searchParams, replaceAll])
 
   // Stale slugs (an old link, a school removed from the demo set) are ignored.
   const schools = useMemo(
@@ -107,6 +134,19 @@ export function ComparePage() {
           />
         ) : (
           <>
+            {imported > 0 ? (
+              <p
+                role="status"
+                className="mb-4 flex items-start gap-2 border border-forest/30 bg-forest/5 px-3 py-2 text-sm text-forest-deep"
+              >
+                <Link2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Loaded {imported} {imported === 1 ? 'school' : 'schools'} from a shared link. The
+                  list is yours now — add or remove schools and share it again.
+                </span>
+              </p>
+            ) : null}
+
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-4">
               <p className="text-sm text-muted">
                 <span className="font-semibold text-navy">{schools.length}</span> of {MAX_COMPARE}{' '}
@@ -120,6 +160,9 @@ export function ComparePage() {
                 ) : (
                   <p className="text-xs text-muted">Remove one to swap in another.</p>
                 )}
+                {schools.length >= 2 ? (
+                  <CopyLinkButton url={buildCompareShareUrl(slugs)} label="Share this comparison" />
+                ) : null}
                 <Button variant="ghost" size="sm" onClick={clear}>
                   <X aria-hidden="true" />
                   Clear all
@@ -215,6 +258,11 @@ export function ComparePage() {
                 ))}
               </tbody>
             </table>
+
+            <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted">
+              A shared link carries only the schools' names in its address — no account, no answers
+              and no personal detail. Anyone who opens it sees the same public facts you do.
+            </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Badge variant="demo">Demo data</Badge>

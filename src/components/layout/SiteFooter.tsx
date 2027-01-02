@@ -17,6 +17,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5">
               {[
                 { to: '/schools', label: 'Find a school' },
+                { to: '/quiz', label: 'Find my school quiz' },
                 { to: '/compare', label: 'Compare schools' },
                 { to: '/about', label: 'About this prototype' },
               ].map((item) => (
