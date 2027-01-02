@@ -1,12 +1,14 @@
 # BoardingEdu One
 
-A boarding-school discovery and admissions prototype, built as a Web Developer interview
-assignment. **Working name only** — not an official BoardingEdu product, and not affiliated with,
-endorsed by, or connected to BoardingEdu or any school mentioned here.
+A boarding-school discovery and admissions prototype, built as a Web Developer interview assignment.
+**Working name only** — not an official BoardingEdu product, and not affiliated with, endorsed by, or
+connected to BoardingEdu or any school mentioned here.
 
-- **Live site:** https://developer3477.github.io/boardingedu-prototype/
-- **Phase plan:** [PLAN.md](./PLAN.md)
-- **Status:** Phase 1 of 5 complete — public site (search, profiles, compare).
+- **Canonical site:** Vercel (indexed, real rewrites)
+- **Mirror:** https://developer3477.github.io/boardingedu-prototype/ (noindex, kept live as a backup)
+- **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
+  [test plan](./docs/test-plan.md) · [deployment](./docs/deployment.md) ·
+  [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
 
 > **All school data in this repository is fictional.** Names, cities, fees, dates and facilities were
 > invented so the interface can be demonstrated without copying any real school. Every listing is
@@ -14,173 +16,229 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 > testimonials, placement statistics or verification badges: there is no source for them, and
 > inventing them would defeat the point of an admissions tool.
 
+**Where the build stands:** phases 1–5 are built and tested here; phase 6 (documentation, CI file and
+this report) is what you are reading. What has *not* been verified is listed, without hedging, under
+[What has not been verified](#what-has-not-been-verified).
+
 ---
 
-## What works today (Phase 1)
+## What works
+
+### Public, no account, no backend
 
 | Route | What it does |
 |---|---|
-| `/` | Editorial home page: search entry, how the flow works, board shortcuts, three sample schools, role overview. |
-| `/schools` | Search and filter 11 fictional schools by board, boarding type, gender, state, annual fee band, class offered and scholarships. Sort by fee, name or year founded. |
-| `/schools/:slug` | Full profile: fees, grades, boards, campus life, facilities, admissions notes, key dates, location. |
-| `/compare` | Compare up to three schools in a single responsive table: a sticky header keeps the school names on screen while you read down, and three schools fit a 320px phone without sideways scrolling. |
+| `/` | Editorial home page, opening sequence (once per session, skippable), search entry, scroll-driven admission journey, board shortcuts, sample schools, role overview. |
+| `/schools` | Search and filter 11 fictional schools by board, boarding type, gender, state, annual fee band, classes offered and scholarships, sorted by fee, name or year founded. Filters live in the URL. |
+| `/schools/:slug` | Full profile: fees, grades, boards, campus life, facilities, admissions note, key dates, location, plus a working **Send an enquiry** button. |
+| `/quiz` | *Find my school*: five questions, every school scored on the same rules, each result listing the facts that earned it points and the ones that cost it. Answers live in the URL. |
+| `/compare` | Up to three schools in one table, a sticky header, no sideways scrolling at 320px, and a shareable link that reopens the same comparison. |
 | `/about` | What this is, what works, what does not, privacy, stack. |
 | anything else | A real 404 page. |
 
-Also working:
+### Accounts and roles (Supabase)
 
-- Every filter, sort and chip is reflected in the URL (`#/schools?board=IB&fee=under-3`), so a
-  filtered view can be shared, refreshed or bookmarked.
-- The compare list persists in `localStorage` and syncs across tabs.
-- An empty result set names the filters that are actually on, works out which single filter is costing the most results, and offers to remove exactly that one ("Removing the fee filter (₹3–5 lakh) would show 4 schools").
-- Mobile navigation, filter sheet and dialog are keyboard accessible and trap focus (Radix).
+| Route | What it does |
+|---|---|
+| `/signin`, `/signup`, `/forgot-password`, `/reset-password` | Email + password with the **PKCE** flow. Sign-up creates **parents only**. Each page explains itself instead of showing a dead form when the build has no Supabase configuration. |
+| `/app` | Signed-in account page: role, name, phone and city (really saved), and the link into your area. |
+| `/enquiry/:schoolSlug` | The enquiry form. Signed-in parents only: it carries a child's name, and the database refuses the insert from any other role. |
+| `/app/parent`, `/app/parent/enquiries/:id` | A parent's own enquiries with status, plus one enquiry as a timeline of status changes. Staff notes are never sent to a parent by the database. |
+| `/app/school` | Lead board by status for that school, with the next step on each card, agent assignment and notes. |
+| `/app/agent` | The leads assigned to that agent, with status changes and notes (no reassignment), plus a link to the quiz to score schools for a family. |
+| `/app/admin` | Every enquiry, counts by status, read-only. |
+| `/app/leads/:id` | One lead: forward-only status actions, agent picker (school/admin), internal notes, full timeline. |
+
+### Cross-cutting
+
+- **Prerendered public pages.** The build writes real HTML for every public route with its own title,
+  description, canonical, social tags and JSON-LD, plus `sitemap.xml` and `robots.txt`. Deep links
+  work on both hosts; `404.html` is the app shell GitHub Pages needs.
+- **Path routing** (`BrowserRouter`) with the deploy base as the router basename, so one build serves
+  a domain root and a repo sub-folder.
+- **Motion as decoration only:** an opening sequence under two seconds that runs once per session and
+  can be skipped, a scroll-linked journey story, section reveals, and a card-plate → profile-plate
+  view transition. Reduced motion turns all of it off; no content depends on it.
+- **Share links** for the compare list and for quiz answers — the payload is slugs and answers, never
+  personal detail.
+- **Honest empty and error states** everywhere data is loaded, including "removing *this* filter would
+  show 4 schools".
 - Skip link, semantic landmarks, one `<h1>` per page, labelled controls, `aria-live` result counts,
-  `prefers-reduced-motion` support, and colour contrast that was measured rather than assumed.
+  visible focus, measured contrast.
 
-## What does **not** work yet
+## What has not been verified
 
 Stated plainly, because a prototype that pretends otherwise is useless:
 
-- **No accounts, sign-in, password reset.** Phase 2.
-- **No admission enquiry form, no dashboards** for parents, schools, agents or admins. Phase 3–4.
-- **No database.** The directory reads from a typed TypeScript module.
-- **No Playwright end-to-end suite and no security review yet.** Phase 5.
-- Compare is per-browser only; it is not saved to an account.
-- No school photographs are used. Each school gets a full-bleed geometric "plate" drawn in the brand
-  palette (colonnade, jaali lattice, terraces, lake, river), because inventing campus photography for
-  fictional schools would be dishonest. Plates are drawn to bleed past every edge and scaled with
-  `xMidYMid slice`, so the same artwork fills a 56px compare thumb and a 176px profile header without
-  letterboxing or stretched shapes.
-- No embedded map: it would require a third-party key and an external request.
-- Only 11 demo schools, and only the facts a demo can honestly state.
-- Not yet audited with a real screen reader.
+- **The SQL has not been run against the hosted Supabase project by me.** It is verified in `pglite`
+  (an in-process Postgres, 79 rules, all passing), which is a close imitation, not Supabase. You run
+  `0001`–`0006` in the SQL editor and then the demo accounts work.
+- **Live sign-in and dashboard flows over the network** were not exercised from the build sandbox
+  (no network path to the Supabase project). Every screen is written against the verified rule set.
+- **The Playwright suite is written but has never been executed** — the sandbox could not download
+  browsers. `npx playwright install && npm run test:e2e` runs it locally; `docs/workflows/ci.yml`
+  runs it on GitHub Actions once you paste it in.
+- **The Vercel deployment has not been performed.** `vercel.json` is ready and the rewrites are
+  explicit; `docs/deployment.md` §5 lists what to check on the first deploy.
+- **No `og:image`** — there is no designed social image yet, and pointing at the favicon would be
+  dishonest.
+- **Not audited with a real screen reader or Lighthouse.** Contrast and focus were checked by hand.
+- **No email template customisation:** Supabase's default wording is used.
+- **Compare is per browser.** It is shareable by link, but not stored on an account.
+- **No school photographs and no map embed**, on purpose: stock photography of real campuses would
+  misrepresent fictional schools, and a map needs a third-party key.
 
 ---
 
-## Stack
+## Database
 
-- **React 19** + **Vite 8**, **TypeScript** in strict mode (`noUncheckedIndexedAccess`,
-  `noUnusedLocals`, `verbatimModuleSyntax`).
-- **React Router** with **HashRouter** — GitHub Pages serves static files with no rewrite rules, so a
-  path-based router would 404 on refresh. This is also why Supabase Auth will use the **PKCE** flow:
-  its callback arrives in the query string, not in the URL fragment the router owns.
-- **Tailwind CSS 4** with tokens in `src/index.css`; **shadcn/ui**-style components vendored into
-  `src/components/ui`.
-- **Motion** for entrance animation, always behind `useReducedMotion`.
-- **Lucide** icons.
-- **Manrope** (headings) and **Inter** (body), self-hosted through `@fontsource-variable` — no Google
-  Fonts request at runtime.
-- **Vitest** + **Testing Library** for unit and component tests.
-- **GitHub Actions** → **GitHub Pages**.
-- Planned: **Supabase** (Postgres, Auth, RLS), **Playwright**.
+Six SQL files in [`supabase/migrations/`](./supabase/migrations), run by hand in the Supabase SQL
+Editor, in order:
+
+| File | What it creates |
+|---|---|
+| `0001_schema.sql` | `private` schema, the four roles (`parent`, `school`, `agent`, `admin`), seven tables |
+| `0002_helpers.sql` | helper functions, safety triggers, four RPCs (`set_enquiry_status`, `assign_enquiry`, `list_active_agents`, `get_enquiry_detail`) |
+| `0003_rls.sql` | grants and row-level security policies |
+| `0004_seed_schools.sql` | the 11 fictional demo schools, generated from `src/data/schools.ts` |
+| `0005_agent_lifecycle.sql` | deleting an agent account works and leaves an honest trail; a deactivated agent loses their leads; a parent can follow their enquiry's status history but never read internal notes |
+| `0006_enquiry_queries.sql` | `list_enquiries()` and `enquiry_status_counts()` — the read models the dashboards use, filtered through the same access rule as the policies |
+
+Two defences back every rule: `GRANT` decides which **columns** a role may write, and RLS decides
+which **rows**. `enquiries.status` has no `UPDATE` grant at all — the only route to it is an RPC that
+checks access, enforces a forward-only flow and writes an audit event. A trigger refuses any change to
+`profiles.role`, so nobody can promote themselves.
+
+Verify the rules without a database server:
+
+```bash
+npm install --no-save @electric-sql/pglite
+npm run verify:migrations
+```
+
+It applies all six files in order, re-runs them to prove they are re-runnable, and checks **79 access
+rules** across six simulated accounts. Last run: **79 passed, 0 failed.**
+
+Regenerate the seed after editing the demo dataset:
+
+```bash
+npm run seed:schools
+```
+
+Step-by-step setup, the four demo accounts and the permission table are in
+[`supabase/README.md`](./supabase/README.md). Nothing in this repository contains a password or a
+`service_role` key; the browser only ever holds the project URL and the publishable key.
 
 ## Run it locally
 
 ```bash
-npm install
-npm run dev       # http://localhost:5173/boardingedu-prototype/
+cp .env.example .env      # optional: URL + anon key. Leave empty to run without Supabase.
+npm ci
+npm run dev               # http://localhost:5174/boardingedu-prototype/
 ```
 
-The base path is `/boardingedu-prototype/`, so the local URL includes it too. That is intentional:
-the app behaves the same locally as it does on Pages, and no environment variables are needed in
-Phase 1.
+With no `.env` the public site is fully usable and every account screen says accounts are switched
+off. That is a supported state, not a broken one.
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | Vite dev server. |
-| `npm run build` | Typecheck, then production build to `dist/`. |
-| `npm run preview` | Serve the production build locally. |
-| `npm run typecheck` | `tsc --noEmit`. |
-| `npm test` | Vitest: pure logic + component tests. |
-| `npm run test:e2e` | Placeholder for Playwright (Phase 5). |
+| `npm run dev` | Dev server on the Pages base path |
+| `npm run build` | `tsc --noEmit`, client build, SSR bundle, prerender, mirror script |
+| `npm run preview` | Serve `dist/` |
+| `npm test` | Vitest: unit and component tests |
+| `npm run test:e2e` | Playwright (needs `npx playwright install`) |
+| `npm run typecheck` | Strict TypeScript |
+| `npm run verify:migrations` | The 79 SQL access rules in `pglite` |
+| `npm run seed:schools` | Regenerate `0004` from the TypeScript dataset |
 
 ## Test coverage so far
 
-`npm test` currently runs 57 tests across five files:
+`npx vitest run` → **159 passed / 18 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
-- `src/lib/filters.test.ts` — query matching, fee-band overlap, AND/OR filter behaviour, grade
-  coverage, sorting without mutation, URL round-trips, junk-parameter tolerance, filter counting.
-- `src/lib/compare.test.ts` — add/remove, the three-school cap, corrupt `localStorage` recovery,
-  fee formatting.
-- `src/pages/SchoolsPage.test.tsx` — renders the full list from the URL, filters by checkbox and by
-  search, adds a school to compare, and checks that an empty result set names only the filters that
-  are on and offers to remove the one that is actually costing results.
-- `src/pages/SchoolProfileCompare.test.tsx` — profile renders the right school, an unknown slug gets
-  a real "not found" screen, compare renders three schools as one table with a column each (and no
-  scroll container), entries can be removed, stale slugs are dropped.
-- `src/App.test.tsx` — mounts the real router, layout, header, footer and the lazy home page, so a
-  missing provider or a throwing route fails the suite.
+| Area | Where |
+|---|---|
+| Filters, sorting, URL round-trip, the "which filter costs you results" logic | `src/lib/filters.test.ts`, `src/pages/SchoolsPage.test.tsx` |
+| Compare list, storage, share links, shared-link seeding | `src/lib/compare.test.ts`, `src/pages/SchoolProfileCompare.test.tsx` |
+| Rule-based matching and quiz URL round-trip | `src/lib/match.test.ts`, `src/lib/matchUrl.test.ts` |
+| Quiz page behaviour | `src/pages/QuizPage.test.tsx` |
+| Enquiry types, status workflow, timeline, lead board | `src/types/enquiry.test.ts`, `src/components/enquiry/*.test.tsx` |
+| Auth messages, redirect URLs, form states, "no Supabase" states | `src/lib/authMessages.test.ts`, `src/pages/SignInSubmit.test.tsx`, `src/pages/Accounts.test.tsx` |
+| SEO: unique titles, canonicals, noindex, escaping, no rating claims | `src/lib/seo.test.ts` |
+| Motion: opening sequence, reduced motion, view transitions | `src/components/motion/OpeningSequence.test.tsx`, `src/lib/viewTransition.test.ts` |
+| Clipboard fallback | `src/components/CopyLinkButton.test.tsx` |
+| App shell, layout, 404 | `src/App.test.tsx` |
 
-The tests have already earned their keep:
-
-- An `sr-only` span appended to a button label produced the accessible name `RemoveKaveri Valley…`
-  with no space. Those buttons now take an explicit `aria-label`, and the tests assert against the
-  accessible name rather than the visible text.
-- The whole-app smoke test exposed that Motion's `whileInView` throws when `IntersectionObserver` is
-  missing. `Reveal` now falls back to plain rendering instead of letting a decoration crash a page.
+Full detail, including what was *not* run and why, is in [`docs/test-plan.md`](./docs/test-plan.md).
 
 ## Project structure
 
 ```
 src/
-  components/
-    layout/      header, footer, layout shell, error boundary, wordmark
-    ui/          shadcn/ui-style primitives (button, input, label, checkbox, select, dialog, badge)
-    ...          SchoolCard, FilterPanel, CompareToggle, CompareBar, Motif, Reveal, states, ErrorBoundary
-  data/          schools.ts — the fictional demo dataset, typed as demo data
-  lib/           filters.ts, compare.ts, format.ts, useCompare, useDocumentTitle, utils
-  pages/         Home, Schools, SchoolProfile, Compare, About, NotFound
-  test/          setup and render helpers
-  types/         domain types
-.github/workflows/  ci.yml (checks on PRs), deploy.yml (Pages on push to main)
+  pages/            one file per route
+  components/       layout, enquiry UI, motion, UI primitives
+  lib/              pure logic: filters, compare, match, seo, auth, enquiries
+  data/schools.ts   the fictional dataset — the only source of school facts
+  prerender/        eager route list used by the prerenderer
+supabase/migrations 0001 → 0006
+scripts/            prerender, mirror noindex, migration verifier, school seed
+e2e/                Playwright specs (written, not run here)
+docs/               requirements, design, test plan, deployment, maintenance, workflow copies
 ```
-
-## Design and accessibility decisions
-
-- Palette: navy `#142B45`, forest `#1E6653`, ivory `#F8F7F2`, gold `#C49B58`, text `#202C39`.
-- **Gold is never used for text on ivory.** Measured contrast for gold on ivory is **2.39:1**, which
-  fails WCAG AA. It is used only for rules, small marks, and on navy (5.6:1). Where gold-coloured text
-  would be needed on a light surface, `#8A6A33` is used instead (4.67:1).
-- Body text on ivory is 13.2:1; forest on ivory is 6.4:1.
-- No glassmorphism, no purple gradients, no stock photography, no invented social proof.
 
 ## Deployment
 
-Pages is already enabled for this repository with the **GitHub Actions** build type and `main` as the
-source branch.
+Vercel is canonical; GitHub Pages is a noindex mirror of the same build. The differences are three
+build variables:
 
-> **One-time setup step.** The CI and deploy workflows are written and ready in this checkout
-> (`.github/workflows/ci.yml`, `.github/workflows/deploy.yml`), but they could not be pushed from the
-> sandbox this work was done in: its GitHub connection is a GitHub App without the `workflows`
-> permission, so GitHub rejects any commit that adds a file under `.github/workflows/`. Add those two
-> files through the GitHub web editor (or reconnect GitHub with workflow permission) before the first
-> deploy. Until then, merging does not publish anything, and the live URL serves nothing.
+| | Vercel | GitHub Pages |
+|---|---|---|
+| `VITE_BASE_PATH` | `/` | `/boardingedu-prototype/` |
+| `VITE_NOINDEX` | unset | `1` |
+| Deep app links | `vercel.json` rewrites to `app.html` | `404.html` shell boots the router |
 
-`.github/workflows/deploy.yml` runs on every push to `main` (and on manual dispatch):
+`VITE_SITE_ORIGIN` must be the canonical origin on both builds, because it is written into the
+canonical tags and the sitemap.
 
-1. `npm ci` → typecheck → tests → `npm run build`
-2. upload `dist/` as the Pages artifact
-3. deploy to https://developer3477.github.io/boardingedu-prototype/
+**Workflow files:** the CI workflow is at [`docs/workflows/ci.yml`](./docs/workflows/ci.yml) and the
+updated Pages deploy workflow at [`docs/workflows/deploy.yml`](./docs/workflows/deploy.yml). Copy them
+into `.github/workflows/` — the token used to push these branches is not permitted to modify workflow
+files, so they cannot be applied from here. Note that the stray `.github/workflo.github/` directory on
+`main` can be deleted while you are in there; it is a misnamed leftover and does nothing.
 
-`vite.config.ts` sets `base: '/boardingedu-prototype/'`, which must stay in sync with `BASE_PATH` in
-`src/lib/constants.ts` if the repository is ever renamed.
+Auth redirect URLs must be updated in Supabase for path routing; the full list is in
+[`docs/deployment.md`](./docs/deployment.md) §4. In short: `https://<canonical>/reset-password` and
+`https://<canonical>/app`, plus the localhost equivalents.
+
+## Design and accessibility decisions
+
+- **Palette:** navy `#142B45`, forest `#1E6653`, ivory `#F8F7F2`, gold `#C49B58` used sparingly, ink
+  `#202C39`. Manrope headings, Inter body.
+- **No glassmorphism, no purple gradients, no stock photography.** School "plates" are geometric
+  illustrations drawn in the palette, bleeding past every edge and scaled with `xMidYMid slice`, so
+  the same artwork fills a 56px compare thumbnail and a 176px profile header.
+- **Motion is decoration.** Every animation has a reduced-motion path, and the journey story is a
+  plain ordered list when motion is off.
+- **Copy never sells.** No "top", "best", "rated" or "verified" language, because none of it can be
+  supported by a fictional dataset.
 
 ## Roadmap
 
-| Phase | Content | Status |
-|---|---|---|
-| 0 | Plan: pages, tables, permissions, risks | Done — [PLAN.md](./PLAN.md) |
-| 1 | Public site with demo data, deployed | Done |
-| 2 | Supabase schema, auth (PKCE), roles, RLS | Next |
-| 3 | Enquiry saved to the database, parent/school/admin dashboards | Not started |
-| 4 | Agent dashboard and explained rule-based recommendations | Not started |
-| 5 | Playwright, security review, README, 5-minute demo script | Not started |
+| Phase | State |
+|---|---|
+| 1 — Public site | Done: directory, profiles, compare, about, 404 |
+| 2 — Schema, accounts, roles, RLS | Done: six migrations, PKCE auth, four roles |
+| 3 — Enquiries and dashboards | Done: enquiry form, parent/school/admin dashboards, status trail and notes |
+| 4 — Agents and recommendations | Done: agent dashboard, rule-based matching quiz with explained scores, shareable compare links |
+| 5 — Stand out and ship | Done: motion, path routing, prerendered pages, SEO, shareable links |
+| 6 — QA and documentation | This pass: `docs/`, CI file, final QA run |
 
-Security posture for Phases 2–5, decided up front (see PLAN.md §4–5): RLS is the permission system,
-the anon key is the only key that ever reaches the browser, public signup can only create parents, and
-`role` is protected by both a column-level grant and a trigger.
+Deliberately cut, and listed so their absence is a decision: real school data, ratings and reviews,
+agent commissions, notifications by email or SMS, payments, document upload, i18n, dark mode, an
+`og:image`, and a map embed.
 
 ## Credits
 
-Fonts: Manrope and Inter (SIL Open Font License). Icons: Lucide (ISC). No other third-party assets,
-code or copy are used.
+Built with React, Vite, TypeScript, Tailwind, Radix primitives, Motion, Lucide, Supabase and Vitest.
+Fonts: Manrope and Inter (SIL Open Font License). No third-party layout, copy or code was copied from
+any other admissions site.

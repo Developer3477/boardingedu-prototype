@@ -149,6 +149,30 @@ Anyone with the anon key can call your API. So the plan treats RLS as *the* perm
 
 ---
 
+### Phase 2 as built (what changed against the plan above)
+
+Written after the migrations existed, verified against Postgres 17. Where the built schema
+differs from the plan, the README and the SQL are the truth:
+
+- **Status enum is `new | contacted | visit_scheduled | offer | closed`.** The plan said
+  `admitted`; `offer` is the honest word for what a school can actually tell a family, and
+  the flow is forward-only through a `security definer` RPC. A closed enquiry cannot reopen.
+- **Parents never update `enquiries`.** The plan allowed a parent to cancel while the status
+  was `new`. There is no `UPDATE` grant for that table at all now, which is simpler to reason
+  about and closes the "change the assignment while you are at it" hole. Cancelling is a
+  status change a parent asks the school for, and Phase 3 can add a narrow
+  `cancel_own_enquiry()` RPC if it is wanted.
+- **The enquiry read rule is duplicated once, on purpose.** The policy is inline because
+  Postgres applies it to rows an `INSERT ... RETURNING` produces, and a function cannot see
+  the row being inserted. `private.can_view_enquiry()` is the same rule for reads of existing
+  rows, and the harness asserts the two agree for every role.
+- **`enquiry_events` distinguishes `kind`** (`created | note | status | assigned |
+  unassigned`) so a parent can be shown the history without the staff notes, and so a forged
+  client insert can be reduced to an honest note by a trigger.
+- **A deactivated agent loses their leads** (`agent_profiles.active`, checked in the read and
+  write predicates), and deleting an agent account unassigns their enquiries and records why
+  instead of failing on a check constraint.
+
 ## 5. Auth approach (and why PKCE is right here)
 
 - Supabase Auth with `flowType: 'pkce'`. With HashRouter, everything after `#` belongs to the router, so implicit-flow tokens arriving in the fragment would collide with route parsing. PKCE returns `?code=…` in the query string, which the router ignores — you called this correctly.
@@ -217,3 +241,23 @@ Anyone with the anon key can call your API. So the plan treats RLS as *the* perm
 **Before Phase 3:** tell me which school each demo partner account belongs to, and create the demo users in the Supabase dashboard — I will give you exact email addresses and roles. Say if you want different school names or cities from the ones I invent.
 
 **Before Phase 5:** the Pages URL, so I write the demo script against the real deployment.
+
+---
+
+## 11. Where the plan actually landed
+
+Kept as written, so the difference between the plan and the build is visible.
+
+| Phase | Planned | Built |
+|---|---|---|
+| 1 | Public site | Done as planned (11 schools, not 10) |
+| 2 | Schema, auth, RLS | Done; migrations `0001`–`0004`, PKCE, four roles |
+| 3 | Enquiries + dashboards | Done; `0006` added read models for the boards |
+| 4 | Agents + recommendations | Done; agent dashboard in phase 3, matching quiz and share links in phase 4 |
+| 5 | Motion + ship | Scroll story and card→profile transitions instead of a long "journey" film; path routing with prerendered pages, `sitemap.xml`, `robots.txt`, noindex mirror |
+| 6 | QA + docs | `docs/` written; CI workflow supplied as `docs/workflows/ci.yml` because the push token may not write workflow files |
+
+Two planned items moved rather than dropped: the **Playwright** suite is written but could not be run
+in the build sandbox (no browser download), and the **live adversarial RLS check** was performed
+against `pglite` instead of the hosted project, because the sandbox has no network path to Supabase.
+Both are stated as not-run in `docs/test-plan.md`.

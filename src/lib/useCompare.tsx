@@ -21,6 +21,8 @@ interface CompareContextValue {
   toggle: (slug: string) => void
   remove: (slug: string) => void
   clear: () => void
+  /** Replace the whole list, e.g. when opening a shared compare link. */
+  replaceAll: (slugs: string[]) => void
   /** True while the "compare list is full" message should be shown. */
   isFull: boolean
   max: number
@@ -28,7 +30,14 @@ interface CompareContextValue {
 
 const CompareContext = createContext<CompareContextValue | null>(null)
 
+/** Shared links are untrusted input: dedupe, keep known slugs only, cap at three. */
+function dedupeCapped(slugs: readonly string[]): string[] {
+  return [...new Set(slugs)].slice(0, MAX_COMPARE)
+}
+
 function readStored(): string[] {
+  // The prerenderer runs these components in Node, where there is no storage.
+  if (typeof window === 'undefined') return []
   try {
     return parseStoredCompare(window.localStorage.getItem(COMPARE_STORAGE_KEY))
   } catch {
@@ -82,6 +91,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
       toggle,
       remove: (slug: string) => setSlugs((previous) => removeFromCompare(previous, slug)),
       clear: () => setSlugs([]),
+      replaceAll: (next: string[]) => setSlugs(dedupeCapped(next)),
       isFull,
       max: MAX_COMPARE,
     }),

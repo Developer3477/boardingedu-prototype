@@ -1,8 +1,20 @@
 /**
  * Constants shared by the app.
- * BASE_PATH must stay in sync with `base` in vite.config.ts.
  */
-export const BASE_PATH = '/boardingedu-prototype/'
+
+/**
+ * Where the app is mounted, read from Vite's own `base` rather than hard-coded.
+ * Vercel builds at `/`, GitHub Pages builds at `/boardingedu-prototype/`, and
+ * both get the right value without a second place to keep in sync.
+ * Always ends with a slash.
+ */
+function normaliseBase(value: string | undefined): string {
+  if (!value) return '/'
+  const withLeading = value.startsWith('/') ? value : `/${value}`
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
+}
+
+export const BASE_PATH = normaliseBase(import.meta.env.BASE_URL)
 
 export const SITE_NAME = 'BoardingEdu One'
 

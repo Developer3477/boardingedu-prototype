@@ -4,12 +4,15 @@ import { Link, NavLink } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogClose, DialogTrigger } from '@/components/ui/dialog'
+import { useAuth } from '@/lib/auth'
+import { roleHome } from '@/lib/roleRoutes'
 import { useCompare } from '@/lib/useCompare'
 import { cn } from '@/lib/utils'
 import { HomeWordmarkLink } from '@/components/layout/Wordmark'
 
 const NAV_LINKS = [
   { to: '/schools', label: 'Find schools' },
+  { to: '/quiz', label: 'Find my school' },
   { to: '/compare', label: 'Compare' },
   { to: '/about', label: 'About' },
 ] as const
@@ -17,6 +20,9 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { slugs } = useCompare()
+  // 'loading' renders nothing so the header does not flicker between states.
+  const { status, profile } = useAuth()
+  const dashboardHref = roleHome(profile?.role)
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand bg-ivory">
@@ -46,6 +52,16 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {status === 'signed-in' ? (
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to={dashboardHref}>Dashboard</Link>
+            </Button>
+          ) : status === 'signed-out' ? (
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to="/signin">Sign in</Link>
+            </Button>
+          ) : null}
+
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
             <Link to="/schools">Search all schools</Link>
           </Button>
@@ -82,8 +98,37 @@ export function SiteHeader() {
               </nav>
               <div className="mt-6 space-y-3">
                 <Button asChild variant="primary" className="w-full">
-                  <Link to="/schools">Search all schools</Link>
+                  <DialogClose asChild>
+                    <Link to="/schools">Search all schools</Link>
+                  </DialogClose>
                 </Button>
+                {status === 'signed-in' ? (
+                  <>
+                    <Button asChild variant="outline" className="w-full">
+                      <DialogClose asChild>
+                        <Link to={dashboardHref}>Dashboard</Link>
+                      </DialogClose>
+                    </Button>
+                    <Button asChild variant="ghost" className="w-full">
+                      <DialogClose asChild>
+                        <Link to="/app">Account details</Link>
+                      </DialogClose>
+                    </Button>
+                  </>
+                ) : status === 'signed-out' ? (
+                  <>
+                    <Button asChild variant="outline" className="w-full">
+                      <DialogClose asChild>
+                        <Link to="/signin">Sign in</Link>
+                      </DialogClose>
+                    </Button>
+                    <Button asChild variant="ghost" className="w-full">
+                      <DialogClose asChild>
+                        <Link to="/signup">Create an account</Link>
+                      </DialogClose>
+                    </Button>
+                  </>
+                ) : null}
                 <p className="text-xs leading-relaxed text-muted">
                   Demo prototype. Every school shown is fictional sample data.
                 </p>

@@ -12,14 +12,17 @@ const BUILT = [
   `${SCHOOLS.length} fictional school profiles with fees, grades, facilities and admissions notes.`,
   'Compare up to three schools, saved in this browser only.',
   'Responsive from 360px up, keyboard navigable, with measured colour contrast and reduced-motion support.',
-  'Unit tests for the filtering, sorting, URL and compare logic (Vitest).',
+  'Unit and component tests for filters, matching, permissions screens and the enquiry flow (Vitest).',
+  'Accounts with PKCE sign-in, and row-level security enforced in Postgres rather than the interface.',
+  'A saved admission enquiry with a status trail, and dashboards for parents, schools, agents and administrators.',
+  'A rule-based matching quiz where every point is explained, and shareable compare links.',
 ]
 
 const NOT_BUILT = [
-  'Accounts, sign-in and password reset (Phase 2).',
-  'Admission enquiry form and the parent, school and admin dashboards (Phase 3).',
-  'Agent dashboard and rule-based recommendations (Phase 4).',
-  'Playwright end-to-end tests, the security review and the demo script (Phase 5).',
+  'Real school data, real admissions deadlines or any verification of either.',
+  'Ratings, reviews, pass rates or placement statistics — this prototype has no source for them.',
+  'A real agent commission or referral-payment flow.',
+  'Email or SMS notifications: status changes are visible in the dashboards only.',
 ]
 
 export function AboutPage() {

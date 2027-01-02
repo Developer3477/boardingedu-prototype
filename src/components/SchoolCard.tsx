@@ -1,13 +1,31 @@
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import type { MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { CompareToggle } from '@/components/CompareToggle'
 import { Motif } from '@/components/Motif'
 import { Badge } from '@/components/ui/badge'
 import { formatClassRange, formatFeeRange } from '@/lib/format'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { isPlainLeftClick, plateTransitionName, withViewTransition } from '@/lib/viewTransition'
 import { cn } from '@/lib/utils'
 import type { School } from '@/types/school'
 
 export function SchoolCard({ school, className }: { school: School; className?: string }) {
+  const navigate = useNavigate()
+  const reduceMotion = usePrefersReducedMotion()
+  const href = `/schools/${school.slug}`
+
+  /**
+   * The card plate and the profile plate share a view-transition name, so the
+   * plate grows into the profile header instead of the page hard-cutting. The
+   * link still works without JavaScript, in a new tab, and with reduced motion.
+   */
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (!isPlainLeftClick(event)) return
+    event.preventDefault()
+    withViewTransition(() => navigate(href), { reduceMotion })
+  }
+
   return (
     <article
       className={cn(
@@ -15,7 +33,10 @@ export function SchoolCard({ school, className }: { school: School; className?: 
         className,
       )}
     >
-      <div className="relative h-24 overflow-hidden border-b border-sand bg-ivory-deep">
+      <div
+        className="relative h-24 overflow-hidden border-b border-sand bg-ivory-deep"
+        style={{ viewTransitionName: plateTransitionName(school.slug) }}
+      >
         <Motif index={school.motif} />
         <Badge variant="demo" className="absolute right-3 top-3 bg-ivory/90">
           Demo data
@@ -29,7 +50,8 @@ export function SchoolCard({ school, className }: { school: School; className?: 
 
         <h3 className="display-3 mt-2">
           <Link
-            to={`/schools/${school.slug}`}
+            to={href}
+            onClick={handleClick}
             className="rounded-sm decoration-sand-deep underline-offset-4 transition-colors hover:underline hover:decoration-forest"
           >
             {school.name}
@@ -67,7 +89,8 @@ export function SchoolCard({ school, className }: { school: School; className?: 
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-5">
           <Link
-            to={`/schools/${school.slug}`}
+            to={href}
+            onClick={handleClick}
             className="inline-flex items-center gap-1.5 rounded-sm font-heading text-sm font-semibold text-navy underline decoration-transparent underline-offset-4 transition-colors hover:decoration-forest"
           >
             View profile

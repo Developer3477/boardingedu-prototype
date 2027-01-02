@@ -560,7 +560,7 @@ export const ADMISSION_STEPS: AdmissionStep[] = [
   },
   {
     title: 'Speak to the school',
-    detail: 'Every profile lists an admissions note and a key-date window. In this prototype the enquiry form is not built yet.',
+    detail: 'Every profile lists an admissions note and a key-date window, and carries a working enquiry form if you would rather write than call.',
   },
   {
     title: 'Visit before you commit',

@@ -25,6 +25,16 @@ describe('SchoolProfilePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: /not in the demo set/i })).toBeInTheDocument()
   })
 
+  it('gives the profile a working way into the enquiry form', () => {
+    renderPage(`/schools/${school.slug}`, <SchoolProfilePage />, '/schools/:slug')
+
+    const links = screen.getAllByRole('link', { name: /enquiry/i })
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link).toHaveAttribute('href', `/enquiry/${school.slug}`)
+    }
+  })
+
   it('lets a visitor add the school to compare', async () => {
     const user = userEvent.setup()
     renderPage(`/schools/${school.slug}`, <SchoolProfilePage />, '/schools/:slug')
@@ -36,6 +46,25 @@ describe('SchoolProfilePage', () => {
 })
 
 describe('ComparePage', () => {
+  it('opens a shared link with that list already loaded', () => {
+    renderPage(
+      `/compare?schools=${SCHOOLS[0]!.slug},${SCHOOLS[1]!.slug},not-a-real-school`,
+      <ComparePage />,
+      '/compare',
+    )
+
+    const table = screen.getByRole('table')
+    expect(within(table).getByRole('link', { name: SCHOOLS[0]!.name })).toBeInTheDocument()
+    expect(within(table).getByRole('link', { name: SCHOOLS[1]!.name })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/Loaded 2 schools from a shared link/i)
+  })
+
+  it('ignores a link with no usable schools', () => {
+    renderPage('/compare?schools=gone-one,gone-two', <ComparePage />, '/compare')
+    expect(screen.getByText('Nothing to compare yet')).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('explains the empty state instead of showing a blank table', () => {
     renderPage('/compare', <ComparePage />, '/compare')
     expect(screen.getByText('Nothing to compare yet')).toBeInTheDocument()

@@ -249,7 +249,7 @@ export function SchoolsPage() {
             {/* Result summary */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-sand pb-4">
               <p className="text-sm text-muted" aria-live="polite">
-                <span className="font-semibold text-navy">
+                <span className="font-semibold text-navy" data-testid="result-count">
                   {results.length} of {SCHOOLS.length} schools
                 </span>
                 {feeRange ? <span className="ml-2">· fees {feeRange}</span> : null}

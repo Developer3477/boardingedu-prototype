@@ -1,8 +1,9 @@
-import { ArrowRight, Compass, ListChecks, Search, Send } from 'lucide-react'
+import { ArrowRight, Compass, Search } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SchoolCard } from '@/components/SchoolCard'
 import { Reveal } from '@/components/Reveal'
+import { JourneyStory } from '@/components/motion/JourneyStory'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SCHOOLS } from '@/data/schools'
@@ -18,44 +19,26 @@ function schoolsHref(patch: Partial<SchoolFilters>): string {
   return query ? `/schools?${query}` : '/schools'
 }
 
-const STEPS = [
-  {
-    icon: Search,
-    title: 'Search with filters that matter',
-    text: 'Board, boarding type, gender, grades offered, annual fee band and scholarships. Filters live in the URL, so a shortlist can be sent to a partner or a parent.',
-  },
-  {
-    icon: ListChecks,
-    title: 'Compare up to three schools',
-    text: 'Put three profiles side by side on the facts that actually decide a boarding choice: fees, boards, grades covered and campus facilities.',
-  },
-  {
-    icon: Send,
-    title: 'Enquire, then track it',
-    text: 'Phase 3 adds a saved enquiry that a parent, the school and an agent can all see — with an audit trail, not a lost email.',
-  },
-] as const
-
 const ROLES = [
   {
     name: 'Parents',
     body: 'Search, compare and enquire without creating an account just to look. An account is only needed to track enquiries.',
-    phase: 'Phases 1 and 3',
+    phase: 'Live: search, compare, enquire, track',
   },
   {
     name: 'School partners',
     body: 'A partner account sees enquiries for its own school only — enforced in the database, not just hidden in the interface.',
-    phase: 'Phase 3',
+    phase: 'Live: lead board and status changes',
   },
   {
     name: 'Education agents',
     body: 'Agents see the families they referred and can add a note to a lead, so a recommendation has a record behind it.',
-    phase: 'Phases 4 and 5',
+    phase: 'Live: assigned leads, notes, matching',
   },
   {
     name: 'Administrators',
     body: 'Read access to every school and enquiry, plus the demo accounts. Deliberately narrow: admin is not a superuser by default.',
-    phase: 'Phase 3',
+    phase: 'Live: read-only oversight',
   },
 ] as const
 
@@ -196,25 +179,10 @@ export function HomePage() {
         <Reveal>
           <p className="eyebrow text-gold-deep">How this works</p>
           <h2 id="how-heading" className="display-2 mt-3 max-w-2xl">
-            Three steps, and no enquiry leaves the building until it is saved
+            Five steps, and no enquiry leaves the building until it is saved
           </h2>
         </Reveal>
-        <ol className="mt-10 grid gap-px border border-sand bg-sand sm:grid-cols-3">
-          {STEPS.map((step, index) => (
-            <Reveal as="li" key={step.title} delay={index * 0.06} className="bg-ivory p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-sm bg-navy text-ivory">
-                  <step.icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="font-heading text-sm font-bold text-sand-deep">
-                  0{index + 1}
-                </span>
-              </div>
-              <h3 className="display-3 mt-5">{step.title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{step.text}</p>
-            </Reveal>
-          ))}
-        </ol>
+        <JourneyStory />
       </section>
 
       {/* Browse by board */}
@@ -290,8 +258,9 @@ export function HomePage() {
               Four kinds of user, four different views of one enquiry
             </h2>
             <p className="mt-3 max-w-2xl text-[0.9375rem] text-muted">
-              Only the public site exists today. Sign-in, enquiries and dashboards are Phases 2 to 4,
-              and nothing on this page pretends otherwise.
+              Sign-in, enquiries and all four dashboards are built and connected to the database.
+              Accounts beyond the demo set are not open yet, and nothing on this page pretends
+              otherwise.
             </p>
           </Reveal>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -320,6 +289,9 @@ export function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link to="/schools">Find schools</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/quiz">Find my school</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link to="/compare">See the compare view</Link>
