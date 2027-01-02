@@ -76,6 +76,27 @@ test.describe('with motion enabled', () => {
     await expect(page.getByText(/match|score|%|out of/i).first()).toBeVisible()
   })
 
+  test('the split headings render with real spaces between the words', async ({ page }) => {
+    await page.goto('')
+
+    // `innerText` is layout-aware, and that is the whole point: the words are
+    // per-word masks with `overflow: hidden`, and a space placed *inside* a mask
+    // is clipped. This heading shipped as
+    // "Chooseaboardingschoolwithfewerguesses." while textContent and the DOM
+    // looked perfect, so textContent-based assertions cannot catch it.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Choose a boarding school with fewer guesses.',
+      { useInnerText: true },
+    )
+
+    // The same component renders the "how it works" heading further down.
+    await expect(
+      page.getByRole('heading', { level: 2, name: /five steps/i }).first(),
+    ).toHaveText('Five steps, and no enquiry leaves the building until it is saved', {
+      useInnerText: true,
+    })
+  })
+
   test('the layout does not scroll sideways', async ({ page }) => {
     for (const path of ['', 'schools', 'quiz', 'compare', 'about']) {
       await page.goto(path)

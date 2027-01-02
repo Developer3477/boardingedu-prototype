@@ -157,7 +157,7 @@ off. That is a supported state, not a broken one.
 
 ## Test coverage so far
 
-`npx vitest run` → **208 passed / 30 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
+`npx vitest run` → **209 passed / 30 files**, 0 failed. `npm run verify:migrations` → **79 passed, 0
 failed**. `npm run build` → prerendered 16 pages + `404.html` + `sitemap.xml` + `robots.txt`.
 
 | Area | Where |
