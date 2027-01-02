@@ -188,8 +188,10 @@ flowchart TD
 - **Type:** Manrope for headings and numbers, Inter for body. Tight tracking on display sizes.
 - **Layout:** a single `wrap` measure, generous vertical rhythm, hairlines instead of cards-in-cards,
   and a sticky "at a glance" rail on profiles.
-- **Illustration:** `Motif.tsx` draws opaque geometric plates with the palette only — no stock
-  photography, so no image can imply a real campus.
+- **Illustration:** `Motif.tsx` draws opaque geometric plates with the palette only, and it is still
+  the fallback for any listing without a photograph. Listings may carry a generated *illustrative*
+  photograph, captioned as such on the profile and prefixed in its `alt` — never a photograph of a
+  real school, so no image can claim a campus that the listing does not have. See `docs/images.md`.
 - **Motion:** the opening sequence (< 2 s, once per session, skippable), `Reveal` for sections, view
   transitions from card plate to profile plate, and the motion kit in §6.1. Every one of them is
   decoration: reduced motion turns them off, `VITE_MOTION=off` removes the layer entirely, and no
