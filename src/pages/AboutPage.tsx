@@ -59,9 +59,9 @@ export function AboutPage() {
                 </p>
                 <p>
                   This prototype puts those facts first, keeps the search state in the URL, and makes
-                  comparison a feature rather than a spreadsheet. Later phases add the part that
-                  usually breaks: an enquiry that is saved, owned by a named person and visible only
-                  to the people allowed to see it.
+                  comparison a feature rather than a spreadsheet. Then it does the part that usually
+                  breaks: an enquiry that is saved, owned by a named person and visible only to the
+                  people allowed to see it — enforced by row-level security, not by the interface.
                 </p>
               </div>
             </section>
@@ -127,9 +127,9 @@ export function AboutPage() {
               <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink/90">
                 The only thing stored in your browser is the compare list, in local storage. There is
                 no analytics script, no advertising pixel and no third-party font request: the type is
-                self-hosted with the site. When accounts arrive in Phase 2, only the Supabase project
-                URL and its public anon key will be shipped to the browser — the database enforces the
-                permissions, not the interface.
+                self-hosted with the site. The account screens send only the Supabase project URL and
+                its public anon key to the browser; the database enforces the permissions, not the
+                interface.
               </p>
             </section>
           </div>
@@ -140,13 +140,13 @@ export function AboutPage() {
               <dl className="mt-3 space-y-2 text-sm">
                 {[
                   ['Interface', 'React 19, Vite, TypeScript (strict)'],
-                  ['Routing', 'React Router, HashRouter'],
+                  ['Routing', 'React Router (BrowserRouter), prerendered pages'],
                   ['Styling', 'Tailwind CSS, shadcn/ui-style components'],
                   ['Motion', 'Motion, reduced-motion aware'],
                   ['Icons', 'Lucide'],
-                  ['Planned backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
-                  ['Tests', 'Vitest now, Playwright in Phase 5'],
-                  ['Delivery', 'GitHub Actions to GitHub Pages'],
+                  ['Backend', 'Supabase: Postgres, Auth (PKCE), RLS'],
+                  ['Tests', 'Vitest (159 tests, 79 SQL access rules), Playwright suite in the repo'],
+                  ['Delivery', 'Vercel (canonical) and a noindex GitHub Pages mirror'],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b border-sand pb-2 last:border-b-0 last:pb-0">
                     <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>

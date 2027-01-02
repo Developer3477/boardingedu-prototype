@@ -112,7 +112,7 @@ checks access, enforces a forward-only flow and writes an audit event. A trigger
 Verify the rules without a database server:
 
 ```bash
-npm install --no-save @electric-sql/pglite
+npm ci                      # PGlite is a devDependency, so nothing else to install
 npm run verify:migrations
 ```
 
@@ -194,7 +194,7 @@ build variables:
 | | Vercel | GitHub Pages |
 |---|---|---|
 | `VITE_BASE_PATH` | `/` | `/boardingedu-prototype/` |
-| `VITE_NOINDEX` | unset | `1` |
+| `VITE_NOINDEX` | unset (base `/` already means canonical) | inferred `1`; set it explicitly to be safe |
 | Deep app links | `vercel.json` rewrites to `app.html` | `404.html` shell boots the router |
 
 `VITE_SITE_ORIGIN` must be the canonical origin on both builds, because it is written into the
