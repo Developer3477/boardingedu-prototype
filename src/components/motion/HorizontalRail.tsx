@@ -58,7 +58,7 @@ export function HorizontalRail() {
       className="relative mt-10 hidden lg:block"
       style={{ height: `calc(100vh + ${JOURNEY_STEPS.length * 45}vh)` }}
     >
-      <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden">
+      <div className="sticky top-[var(--header-h)] flex h-[calc(100dvh-var(--header-h))] flex-col justify-center overflow-hidden">
         <motion.ol
           ref={trackRef}
           style={{ x }}

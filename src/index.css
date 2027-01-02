@@ -24,6 +24,21 @@
   schools while a child is in the room.
 */
 :root {
+  /*
+   * Device safe areas.
+   *
+   * `viewport-fit=cover` in index.html is what makes these non-zero on a notched
+   * phone. Without that meta tag `env()` resolves to 0px everywhere, which is why
+   * the bottom compare bar sat under the home indicator: the geometry was right,
+   * the coordinates were wrong.
+   */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Header height in one place: sticky offsets and full-height panes read it. */
+  --header-h: 4rem;
+
   /* Durations */
   --dur-instant: 120ms;   /* press states, toggles */
   --dur-fast: 220ms;      /* hover, focus, small reveals */
@@ -238,6 +253,33 @@
   .anim-sheet[data-state='open'] {
     animation: be-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  @keyframes be-menu-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
+   * The mobile menu's links arrive in reading order, 35ms apart — the tight
+   * stagger, because anything slower makes the menu feel like it is loading.
+   *
+   * Declared only under `data-motion='on'` *and* a no-preference media query.
+   * The global kill switch shortens durations but cannot remove a delay, so an
+   * `animation-delay` on an element that starts at opacity 0 would leave the menu
+   * briefly empty for exactly the people who asked for no motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-motion='on'] .anim-menu-item {
+      animation: be-menu-item-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--menu-index, 0) * 35ms);
+    }
+  }
 }
 
 /* The opening sequence: a gold rule that draws itself once, then leaves. */
@@ -406,6 +448,12 @@
 .link-sweep:hover::after,
 .link-sweep:focus-visible::after {
   transform: scaleX(1);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 /* Motion is decoration only; it must never be required to use the site. */

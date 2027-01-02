@@ -216,7 +216,7 @@ export function ComparePage() {
                         size="sm"
                         aria-label={`Remove ${school.name} from comparison`}
                         onClick={() => remove(school.slug)}
-                        className="mt-1 h-7 w-7 px-0 sm:mt-2 sm:h-9 sm:w-auto sm:px-3"
+                        className="mt-1 size-10 px-0 sm:mt-2 sm:h-9 sm:w-auto sm:px-3"
                       >
                         <X aria-hidden="true" />
                         <span aria-hidden="true" className="hidden sm:inline">

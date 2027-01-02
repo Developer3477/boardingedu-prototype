@@ -60,10 +60,15 @@ export function SiteLayout() {
       {pathname === '/' ? <OpeningSequence /> : null}
       <DemoStrip />
       <SiteHeader />
+      {/* The compare bar is fixed, so the page reserves its height *and* its
+          safe-area inset; otherwise the last row of content stays under it. */}
       <main
         id="main"
         tabIndex={-1}
-        className={cn('flex-1 focus:outline-none', compareBarVisible && 'pb-24')}
+        className={cn(
+          'flex-1 focus:outline-none',
+          compareBarVisible && 'pb-[calc(6rem+var(--safe-bottom))]',
+        )}
       >
         <Suspense fallback={<PageLoading />}>
           <PageTransition>

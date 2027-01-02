@@ -35,7 +35,7 @@ export function DialogContent({
           side === 'center' &&
             'anim-panel left-1/2 top-1/2 max-h-[88vh] w-[min(94vw,42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm border border-sand',
           side === 'right' &&
-            'anim-sheet inset-y-0 right-0 h-full w-[min(94vw,26rem)] overflow-y-auto border-l border-sand',
+            'anim-sheet inset-y-0 right-0 h-full w-[min(94vw,26rem)] overflow-y-auto border-l border-sand pt-[var(--safe-top)] pb-[var(--safe-bottom)]',
           className,
         )}
       >
@@ -52,8 +52,10 @@ export function DialogContent({
               </DialogPrimitive.Description>
             ) : null}
           </div>
+          {/* 36px was a mouse-sized target. 44px on touch, back to 36 from sm
+              where a cursor is doing the pointing. */}
           <DialogPrimitive.Close
-            className="-mr-1 flex size-9 shrink-0 items-center justify-center rounded-sm text-navy transition-colors hover:bg-navy/5"
+            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-sm text-navy transition-colors hover:bg-navy/5 sm:size-9"
             aria-label="Close"
           >
             <X className="size-5" aria-hidden="true" />

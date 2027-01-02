@@ -39,18 +39,24 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /motion\.spec\.ts/,
+      testIgnore: [/motion\.spec\.ts/, /mobile\.spec\.ts/],
       use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
     },
     {
       name: 'mobile',
-      testIgnore: /motion\.spec\.ts/,
+      testIgnore: [/motion\.spec\.ts/, /mobile\.spec\.ts/],
       use: { ...devices['Pixel 7'], reducedMotion: 'reduce' },
     },
     {
       name: 'motion-on',
       testMatch: /motion\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], reducedMotion: 'no-preference' },
+    },
+    {
+      // Sets its own viewport per test, so it runs once rather than per device.
+      name: 'mobile-viewports',
+      testMatch: /mobile\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
     },
   ],
   webServer: {

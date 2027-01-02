@@ -187,7 +187,9 @@ export function QuizPage() {
                 {PRIORITIES.map((priority) => (
                   <label
                     key={priority}
-                    className="flex cursor-pointer items-start gap-2.5 text-sm text-ink"
+                    // `min-h-11` + padding: the tap target is the whole row, and a
+                    // 20px line of text is a 20px target on a phone.
+                    className="flex min-h-11 cursor-pointer items-start gap-2.5 py-1.5 text-sm text-ink"
                   >
                     <input
                       type="checkbox"

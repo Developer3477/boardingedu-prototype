@@ -1,5 +1,5 @@
-import { Menu } from 'lucide-react'
-import { useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,7 +26,11 @@ export function SiteHeader() {
   const dashboardHref = roleHome(profile?.role)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand bg-ivory">
+    <header
+      className="sticky top-0 z-40 border-b border-sand bg-ivory"
+      // The header is the element that meets the notch, so it takes the inset.
+      style={{ paddingTop: 'var(--safe-top)' }}
+    >
       <div className="wrap flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
         <HomeWordmarkLink />
 
@@ -76,25 +80,49 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
-                aria-label="Open menu"
+                // 44px on touch, 40px from lg where a pointer is likely. WCAG 2.5.8
+                // asks for 24px; the number that matters for a thumb is 44.
+                className="size-11 active:bg-navy/10 lg:size-10"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={menuOpen}
               >
-                <Menu aria-hidden="true" />
+                {/* One icon slot, two glyphs: the menu rotates into a close,
+                    which tells the thumb what the next tap does without moving
+                    the target. Under `data-motion='off'` the global kill switch
+                    makes both transitions instant, so this is still a swap. */}
+                <span className="relative block size-[1.125rem]" aria-hidden="true">
+                  <Menu
+                    className={
+                      menuOpen
+                        ? 'absolute inset-0 rotate-90 opacity-0 transition-[transform,opacity] duration-200'
+                        : 'absolute inset-0 rotate-0 opacity-100 transition-[transform,opacity] duration-200'
+                    }
+                  />
+                  <X
+                    className={
+                      menuOpen
+                        ? 'absolute inset-0 rotate-0 opacity-100 transition-[transform,opacity] duration-200'
+                        : 'absolute inset-0 -rotate-90 opacity-0 transition-[transform,opacity] duration-200'
+                    }
+                  />
+                </span>
               </Button>
             </DialogTrigger>
             <DialogContent title="Menu" side="right" hideTitle>
               <nav aria-label="Main" className="flex flex-col">
-                {NAV_LINKS.map((link) => (
+                {NAV_LINKS.map((link, index) => (
                   <DialogClose asChild key={link.to}>
                     <NavLink
                       to={link.to}
+                      // `min-h-12` keeps every row a comfortable thumb target even
+                      // with a two-word label.
                       className={({ isActive }) =>
                         cn(
-                          'border-b border-sand py-4 font-heading text-lg font-semibold',
+                          'anim-menu-item flex min-h-12 items-center border-b border-sand py-4 font-heading text-lg font-semibold',
                           isActive ? 'text-navy' : 'text-muted',
                         )
                       }
+                      style={{ '--menu-index': index } as CSSProperties}
                     >
                       {link.label}
                     </NavLink>
