@@ -678,6 +678,11 @@ html[data-motion='on'] .flip-frame[data-frame='0'] {
   100% { opacity: 0; }
 }
 
+@keyframes be-presence-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
 .stopmo-step {
   opacity: 0;
   transform: translateY(6px);
