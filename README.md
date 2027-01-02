@@ -6,7 +6,9 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 
 - **Live site:** https://developer3477.github.io/boardingedu-prototype/
 - **Phase plan:** [PLAN.md](./PLAN.md)
-- **Status:** Phase 1 of 5 complete — public site (search, profiles, compare).
+- **Status:** Phase 2 of 5 complete — public site plus accounts, roles and row level security.
+  The SQL is in `supabase/migrations/`; it has to be run on the Supabase project by hand (see
+  [Database](#database-phase-2)).
 
 > **All school data in this repository is fictional.** Names, cities, fees, dates and facilities were
 > invented so the interface can be demonstrated without copying any real school. Every listing is
@@ -16,7 +18,7 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 
 ---
 
-## What works today (Phase 1)
+## What works today (Phases 1–2)
 
 | Route | What it does |
 |---|---|
@@ -25,6 +27,11 @@ endorsed by, or connected to BoardingEdu or any school mentioned here.
 | `/schools/:slug` | Full profile: fees, grades, boards, campus life, facilities, admissions notes, key dates, location. |
 | `/compare` | Compare up to three schools in a single responsive table: a sticky header keeps the school names on screen while you read down, and three schools fit a 320px phone without sideways scrolling. |
 | `/about` | What this is, what works, what does not, privacy, stack. |
+| `/signin` | Email and password sign-in (PKCE flow). Shows a clear explanation instead of a dead form when the build has no Supabase configuration. |
+| `/signup` | Creates a **parent** account, sends one confirmation email, and offers to resend it. |
+| `/forgot-password` | Sends a reset link. The wording is identical whether or not the address has an account. |
+| `/reset-password` | Chooses a new password after the emailed link; explains plainly when a link has expired. |
+| `/app` | Signed-in account page: your role, your name, phone and city (really saved), sign out. Requires a session. |
 | anything else | A real 404 page. |
 
 Also working:
@@ -41,9 +48,9 @@ Also working:
 
 Stated plainly, because a prototype that pretends otherwise is useless:
 
-- **No accounts, sign-in or password reset in the app yet.** The database side of Phase 2 is written
-  (see [Database](#database-phase-2)); the browser-side auth pages are the next step.
-- **No admission enquiry form, no dashboards** for parents, schools, agents or admins. Phase 3–4.
+- **No admission enquiry form and no role dashboards yet.** Phase 3–4. The role a database account has
+  already decides what it may read and write; the screens that use it come next.
+- **No email template customisation.** Confirmation and reset emails use Supabase's default wording.
 - **The SQL migrations have not been run on the live Supabase project yet** — that is a manual step the
   project owner performs (instructions below). Until then the public directory still reads from a typed
   TypeScript module, which is also why the public site works with no backend at all.
@@ -62,7 +69,7 @@ Stated plainly, because a prototype that pretends otherwise is useless:
 
 ## Database (Phase 2)
 
-The whole schema is four SQL files in [`supabase/migrations/`](./supabase/migrations), written to be
+The whole schema is five SQL files in [`supabase/migrations/`](./supabase/migrations), written to be
 run by hand in the Supabase SQL Editor, in order:
 
 | File | What it creates |
@@ -71,6 +78,7 @@ run by hand in the Supabase SQL Editor, in order:
 | `0002_helpers.sql` | helper functions, safety triggers, four RPCs (`set_enquiry_status`, `assign_enquiry`, `list_active_agents`, `get_enquiry_detail`) |
 | `0003_rls.sql` | grants and Row Level Security policies |
 | `0004_seed_schools.sql` | the 11 fictional demo schools, generated from `src/data/schools.ts` |
+| `0005_agent_lifecycle.sql` | deleting an agent account works and leaves an honest trail, a deactivated agent loses their leads, and a parent can follow their enquiry's status history but never read internal notes |
 
 Step-by-step instructions, the four-role demo-account setup and the full permission table are in
 [`supabase/README.md`](./supabase/README.md). Nothing in this repository contains a password or a
@@ -83,9 +91,9 @@ change to `profiles.role`, so a user cannot promote themselves even if a grant w
 
 SQL cannot be executed against the hosted project from the sandbox this was built in, so the files were
 verified against a real Postgres 17 compiled to WebAssembly instead:
-`npm install --no-save @electric-sql/pglite && npm run verify:migrations` executes all four files in
-order, re-runs them to prove they are re-runnable, and checks 56 access rules across six simulated
-accounts (two parents, staff of two different schools, an agent, an admin). Last run: **56 passed, 0
+`npm install --no-save @electric-sql/pglite && npm run verify:migrations` executes all five files in
+order, re-runs them to prove they are re-runnable, and checks 68 access rules across six simulated
+accounts (two parents, staff of two different schools, an agent, an admin). Last run: **68 passed, 0
 failed.** That is a close imitation of Supabase, not Supabase, so the real project still has to run the
 files once.
 
@@ -94,6 +102,43 @@ Regenerate the seed after editing the demo dataset:
 ```bash
 npm run seed:schools
 ```
+
+## Accounts (Phase 2)
+
+Four roles, one sign-in form: parent, school staff, education agent, administrator. Public signup
+creates **parents only** — not by convention, but because `profiles.role` has no column grant and a
+trigger refuses the change, so a crafted request cannot promote itself.
+
+**PKCE, because of the hash router.** GitHub Pages has no rewrite rules, so the app routes with
+`HashRouter` and the router owns the URL fragment. PKCE puts its callback in the query string instead
+(`…/boardingedu-prototype/?code=…`), which leaves the fragment — and the current route — intact. The
+Supabase client exchanges the code for a session when it initialises, then removes it from the URL.
+`flowType: 'pkce'` is set in `src/lib/supabase.ts`, not left to chance.
+
+**What each page does**
+
+| Page | Behaviour |
+|---|---|
+| `/signin` | Field validation first, then one call. Wrong password, unconfirmed email, rate limit, expired link and unreachable project each get their own sentence (`src/lib/authMessages.ts`). |
+| `/signup` | Creates a parent, sends one confirmation email, and shows a "check your inbox" state with a resend button — the free plan's email limit is mentioned rather than hidden. |
+| `/forgot-password` | Always answers the same way, whether or not the address has an account, so the form cannot be used to find out who is registered. |
+| `/reset-password` | Waits for the link's session, then sets a new password. A used or expired link gets its own screen with a way to request another. |
+| `/app` | Requires a session. Shows your role, edits your name, phone and city through a real `profiles` update, and signs out. |
+
+**Resilience is part of the design, not an afterthought.** `src/lib/supabase.ts` exports `supabase` as
+`null` when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are missing, and every account screen
+renders an explanation instead of a form that cannot work. Nothing on a public page awaits Supabase:
+the directory, profiles, compare and about pages render from the demo dataset immediately, whether the
+project is running, paused or over quota. The session is read from local storage and never blocks paint.
+
+**Configuration.** Copy `.env.example` to `.env` for local work. The Pages deploy maps the repository
+variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into the build. In Supabase, add your
+deployed and local origins under **Authentication → URL Configuration**: the Site URL plus
+`https://developer3477.github.io/boardingedu-prototype/**` and `http://localhost:5173/**` as redirect
+URLs, or the confirmation and reset emails will bounce.
+
+Only the publishable key ever reaches the browser. The `service_role` key is not used in the app, the
+SQL, the scripts or CI.
 
 ## Stack
 
@@ -119,9 +164,12 @@ npm install
 npm run dev       # http://localhost:5173/boardingedu-prototype/
 ```
 
-The base path is `/boardingedu-prototype/`, so the local URL includes it too. That is intentional:
-the app behaves the same locally as it does on Pages, and no environment variables are needed in
-Phase 1.
+The base path is `/boardingedu-prototype/`, so the local URL includes it too. That is intentional: the
+app behaves locally exactly as it does on Pages.
+
+No environment variables are needed to *browse* the site — that is the point of the static fallback.
+To use the account pages against your own project, copy `.env.example` to `.env` and fill in the
+project URL and publishable key, then restart `npm run dev`.
 
 | Script | What it does |
 |---|---|
@@ -131,10 +179,12 @@ Phase 1.
 | `npm run typecheck` | `tsc --noEmit`. |
 | `npm test` | Vitest: pure logic + component tests. |
 | `npm run test:e2e` | Placeholder for Playwright (Phase 5). |
+| `npm run seed:schools` | Regenerates `supabase/migrations/0004_seed_schools.sql` from `src/data/schools.ts`. |
+| `npm run verify:migrations` | Runs the migrations and the RLS checks against Postgres in WebAssembly (needs `npm i --no-save @electric-sql/pglite`). |
 
 ## Test coverage so far
 
-`npm test` currently runs 57 tests across five files:
+`npm test` currently runs 75 tests across eight files:
 
 - `src/lib/filters.test.ts` — query matching, fee-band overlap, AND/OR filter behaviour, grade
   coverage, sorting without mutation, URL round-trips, junk-parameter tolerance, filter counting.
@@ -148,6 +198,17 @@ Phase 1.
   scroll container), entries can be removed, stale slugs are dropped.
 - `src/App.test.tsx` — mounts the real router, layout, header, footer and the lazy home page, so a
   missing provider or a throwing route fails the suite.
+- `src/lib/authMessages.test.ts` — field validation, Supabase error codes turned into sentences, and the
+  redirect URL that keeps the PKCE code in front of the hash.
+- `src/pages/Accounts.test.tsx` — the whole app with **no** Supabase configuration: sign-in, account and
+  reset pages each explain themselves, no dead form is rendered, and the public directory still works.
+- `src/pages/SignInSubmit.test.tsx` — the submit path against a stand-in client: local validation runs
+  before any request, the button is disabled and `aria-busy` while in flight, and a rejected sign-in
+  shows a readable alert and leaves the form usable.
+
+The database side has its own harness, outside `npm test` because PGlite is not a declared dependency:
+`node scripts/verify-migrations.mjs` runs all five migrations against Postgres 17 in WebAssembly and
+checks 68 access rules across six simulated accounts. See [`supabase/README.md`](./supabase/README.md).
 
 The tests have already earned their keep:
 
@@ -162,15 +223,23 @@ The tests have already earned their keep:
 ```
 src/
   components/
+    auth/        AuthCard, FormField, ProtectedRoute, "accounts not configured" screen
     layout/      header, footer, layout shell, error boundary, wordmark
     ui/          shadcn/ui-style primitives (button, input, label, checkbox, select, dialog, badge)
-    ...          SchoolCard, FilterPanel, CompareToggle, CompareBar, Motif, Reveal, states, ErrorBoundary
+    ...          SchoolCard, FilterPanel, CompareToggle, CompareBar, Motif, Reveal, states
   data/          schools.ts — the fictional demo dataset, typed as demo data
-  lib/           filters.ts, compare.ts, format.ts, useCompare, useDocumentTitle, utils
-  pages/         Home, Schools, SchoolProfile, Compare, About, NotFound
+  lib/           supabase.ts (nullable client), auth.tsx (session + role), authMessages.ts,
+                 filters.ts, compare.ts, format.ts, useCompare, useDocumentTitle, utils
+  pages/         Home, Schools, SchoolProfile, Compare, About, NotFound,
+                 SignIn, SignUp, ForgotPassword, ResetPassword, Account
   test/          setup and render helpers
   types/         domain types
-.github/workflows/  ci.yml (checks on PRs), deploy.yml (Pages on push to main)
+supabase/
+  migrations/    0001 schema, 0002 helpers, 0003 RLS, 0004 seed, 0005 agent lifecycle
+  demo-roles.sql the four demo accounts, run by the project owner
+  README.md      run order, demo setup, permission table
+scripts/         generate-school-seed.mjs, verify-migrations.mjs
+.github/workflows/  deploy.yml (Pages on push to main). ci.yml still needs adding by hand.
 ```
 
 ## Design and accessibility decisions
@@ -211,7 +280,7 @@ source branch.
 |---|---|---|
 | 0 | Plan: pages, tables, permissions, risks | Done — [PLAN.md](./PLAN.md) |
 | 1 | Public site with demo data, deployed | Done |
-| 2 | Supabase schema, auth (PKCE), roles, RLS | In progress — SQL written and verified; auth pages next |
+| 2 | Supabase schema, auth (PKCE), roles, RLS | Done — SQL verified against Postgres 17; migrations still to be run on the hosted project |
 | 3 | Enquiry saved to the database, parent/school/admin dashboards | Not started |
 | 4 | Agent dashboard and explained rule-based recommendations | Not started |
 | 5 | Playwright, security review, README, 5-minute demo script | Not started |

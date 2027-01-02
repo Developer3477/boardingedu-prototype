@@ -2,6 +2,8 @@ import { lazy } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
+import { AuthProvider } from '@/lib/auth'
 import { CompareProvider } from '@/lib/useCompare'
 
 /**
@@ -24,6 +26,21 @@ const AboutPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
 )
+const SignInPage = lazy(() =>
+  import('@/pages/SignInPage').then((module) => ({ default: module.SignInPage })),
+)
+const SignUpPage = lazy(() =>
+  import('@/pages/SignUpPage').then((module) => ({ default: module.SignUpPage })),
+)
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })),
+)
+const AccountPage = lazy(() =>
+  import('@/pages/AccountPage').then((module) => ({ default: module.AccountPage })),
+)
 
 /**
  * HashRouter is deliberate: GitHub Pages serves static files with no rewrite
@@ -33,21 +50,38 @@ const NotFoundPage = lazy(() =>
  */
 export function App() {
   return (
-    <HashRouter>
-      <CompareProvider>
-        <ErrorBoundary>
-          <Routes>
-            <Route element={<SiteLayout />}>
-              <Route index element={<HomePage />} />
-              <Route path="schools" element={<SchoolsPage />} />
-              <Route path="schools/:slug" element={<SchoolProfilePage />} />
-              <Route path="compare" element={<ComparePage />} />
-              <Route path="about" element={<AboutPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </ErrorBoundary>
-      </CompareProvider>
-    </HashRouter>
+    <AuthProvider>
+      <HashRouter>
+        <CompareProvider>
+          <ErrorBoundary>
+            <Routes>
+              <Route element={<SiteLayout />}>
+                <Route index element={<HomePage />} />
+                <Route path="schools" element={<SchoolsPage />} />
+                <Route path="schools/:slug" element={<SchoolProfilePage />} />
+                <Route path="compare" element={<ComparePage />} />
+                <Route path="about" element={<AboutPage />} />
+
+                {/* Accounts. PKCE callback lands on ?code=… with this route after the #. */}
+                <Route path="signin" element={<SignInPage />} />
+                <Route path="signup" element={<SignUpPage />} />
+                <Route path="forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="reset-password" element={<ResetPasswordPage />} />
+                <Route
+                  path="app"
+                  element={
+                    <ProtectedRoute>
+                      <AccountPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </ErrorBoundary>
+        </CompareProvider>
+      </HashRouter>
+    </AuthProvider>
   )
 }
