@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogClose, DialogTrigger } from '@/components/ui/dialog'
+import { SignOutButton } from '@/components/auth/SignOutButton'
 import { useAuth } from '@/lib/auth'
 import { roleHome } from '@/lib/roleRoutes'
 import { useCompare } from '@/lib/useCompare'
@@ -53,9 +54,13 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           {status === 'signed-in' ? (
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link to={dashboardHref}>Dashboard</Link>
-            </Button>
+            <>
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Link to={dashboardHref}>Dashboard</Link>
+              </Button>
+              {/* The way out belongs next to the way in, not three clicks deep. */}
+              <SignOutButton variant="ghost" className="hidden sm:inline-flex" />
+            </>
           ) : status === 'signed-out' ? (
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/signin">Sign in</Link>
@@ -114,6 +119,9 @@ export function SiteHeader() {
                         <Link to="/app">Account details</Link>
                       </DialogClose>
                     </Button>
+                    <DialogClose asChild>
+                      <SignOutButton variant="ghost" label="Sign out" className="w-full justify-start" />
+                    </DialogClose>
                   </>
                 ) : status === 'signed-out' ? (
                   <>

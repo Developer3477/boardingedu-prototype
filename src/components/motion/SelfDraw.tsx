@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 type Tone = 'gold' | 'forest' | 'sand'
 
@@ -38,7 +38,7 @@ export function SelfDraw({
   tone?: Tone
   delay?: number
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   // `whileInView` is built on IntersectionObserver. Without it — a test DOM, an
   // old browser — Motion throws inside the SVG visual element, so the path is
   // drawn complete instead of animated. Same guard as `Reveal` and `JourneyStory`.

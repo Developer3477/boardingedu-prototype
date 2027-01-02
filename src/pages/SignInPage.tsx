@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AccountsNotConfigured, AuthCard, FormAlert } from '@/components/auth/AuthCard'
 import { FormField } from '@/components/auth/FormField'
+import { SignOutButton } from '@/components/auth/SignOutButton'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth'
 import { describeAuthError, validateEmail } from '@/lib/authMessages'
@@ -25,7 +26,11 @@ export function SignInPage() {
   const from = state?.from && state.from !== '/signin' ? state.from : '/app'
 
   if (status === 'disabled') return <AccountsNotConfigured />
-  if (status === 'signed-in') return <Navigate to={from} replace />
+  // Deliberately NOT a redirect. A redirect here means that anyone holding a
+  // session they cannot clear — a failed revoke, a shared laptop, a demo account
+  // someone else left open — can never reach this form, so "switch user" is
+  // impossible. Offer the way out instead.
+  if (status === 'signed-in') return <AlreadySignedIn from={from} />
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -102,6 +107,45 @@ export function SignInPage() {
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
+    </AuthCard>
+  )
+}
+
+/**
+ * Shown instead of the form when a session already exists. Signing out here keeps
+ * you on the page, so the form appears underneath — one click to switch account,
+ * which is what a shared laptop needs.
+ */
+function AlreadySignedIn({ from }: { from: string }) {
+  const { session } = useAuth()
+
+  return (
+    <AuthCard
+      title="You are already signed in"
+      intro={
+        session?.user.email
+          ? `Signed in as ${session.user.email}. Sign out to use a different account.`
+          : 'This browser already holds a session. Sign out to use a different account.'
+      }
+      footer={
+        <>
+          Not you?{' '}
+          <Link
+            to="/about"
+            className="font-medium text-navy underline decoration-sand-deep underline-offset-4 hover:decoration-forest"
+          >
+            Read what this site stores
+          </Link>
+          .
+        </>
+      }
+    >
+      <div className="flex flex-wrap gap-3">
+        <Button asChild variant="primary">
+          <Link to={from}>Go to my account</Link>
+        </Button>
+        <SignOutButton variant="outline" size="md" label="Sign out and switch account" showNotice afterSignOut={() => undefined} />
+      </div>
     </AuthCard>
   )
 }

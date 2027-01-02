@@ -12,6 +12,41 @@
     gold  on navy    5.6:1  -> allowed for small accents and eyebrows on navy.
     gold-deep on ivory 4.7:1 -> the accessible stand-in when gold text is needed.
 */
+/*
+  Motion tokens (see MOTION.md).
+
+  These are the single source of truth for timing across the whole layer: CSS
+  animations read them directly, and `src/lib/motion/tokens.ts` reads them back
+  through getComputedStyle so a WAAPI or FLIP call cannot drift from the CSS.
+
+  Durations are deliberately short. A trust-first product should feel quick and
+  certain; every extra 100ms on a fee band is a tax on someone comparing three
+  schools while a child is in the room.
+*/
+:root {
+  /* Durations */
+  --dur-instant: 120ms;   /* press states, toggles */
+  --dur-fast: 220ms;      /* hover, focus, small reveals */
+  --dur-base: 380ms;      /* cards, modals, dropdowns */
+  --dur-slow: 650ms;      /* hero, section entrances */
+  --dur-scroll: 900ms;    /* scroll-linked sequences */
+
+  /* Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot, sparingly */
+
+  /* Stagger */
+  --stagger: 60ms;
+  --stagger-tight: 35ms;
+
+  /* Travel distances */
+  --lift-sm: 8px;
+  --lift-md: 16px;
+  --lift-lg: 32px;
+}
+
 @theme {
   --color-navy: #142b45;
   --color-navy-deep: #0d1c2e;
@@ -374,6 +409,25 @@
 }
 
 /* Motion is decoration only; it must never be required to use the site. */
+/*
+  The motion layer's off switch, part two (part one is `VITE_MOTION=off`).
+  `initMotion()` writes the answer onto <html data-motion>, and these two blocks
+  are the same rule: if the build says off, or the visitor says less, nothing
+  animates and every element is simply in its final state. Content never depends
+  on either.
+*/
+html[data-motion='off'] {
+  scroll-behavior: auto;
+}
+
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

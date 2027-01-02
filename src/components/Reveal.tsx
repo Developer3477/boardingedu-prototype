@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
+import { useMotionEnabled } from '@/lib/motion'
 import type * as React from 'react'
 
 /**
@@ -16,7 +17,7 @@ export function Reveal({
   className?: string
   as?: 'div' | 'section' | 'li' | 'header'
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const MotionTag = motion[as]
 
   // whileInView needs IntersectionObserver. If the browser (or a test DOM) has no

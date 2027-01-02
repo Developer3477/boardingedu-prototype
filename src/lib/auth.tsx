@@ -10,6 +10,7 @@ import {
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { describeAuthError } from '@/lib/authMessages'
+import { signOutEverywhere, type SignOutResult } from '@/lib/signOut'
 
 export const APP_ROLES = ['parent', 'school', 'agent', 'admin'] as const
 export type AppRole = (typeof APP_ROLES)[number]
@@ -40,7 +41,7 @@ interface AuthContextValue {
   session: Session | null
   profile: Profile | null
   profileError: string | null
-  signOut: () => Promise<void>
+  signOut: () => Promise<SignOutResult>
   reloadProfile: () => void
   applyProfile: (profile: Profile) => void
 }
@@ -131,11 +132,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [userId, reloadToken])
 
-  const signOut = useCallback(async () => {
-    if (!supabase) return
-    await supabase.auth.signOut()
+  /**
+   * Signs this browser out even when the revoke call fails, and reports which
+   * happened. The local state is cleared first-class rather than left to
+   * `onAuthStateChange`, because that event never fires for a failed revoke —
+   * which is how a signed-in user ends up unable to sign out.
+   */
+  const signOut = useCallback(async (): Promise<SignOutResult> => {
+    if (!supabase) {
+      setSession(null)
+      setStatus('signed-out')
+      setProfile(null)
+      setProfileError(null)
+      return { revoked: true, localCleared: 0 }
+    }
+
+    const result = await signOutEverywhere(supabase)
+    setSession(null)
+    setStatus('signed-out')
     setProfile(null)
     setProfileError(null)
+    return result
   }, [])
 
   const reloadProfile = useCallback(() => setReloadToken((token) => token + 1), [])

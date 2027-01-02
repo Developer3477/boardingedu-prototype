@@ -24,7 +24,7 @@ vi.mock('@/lib/supabase', () => ({
       getSession: async () => ({ data: { session: null }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: mocks.unsubscribe } } }),
       signInWithPassword: mocks.signInWithPassword,
-      signOut: async () => ({ error: null }),
+      signOut: async () => ({ revoked: true, localCleared: 1 }),
     },
     from: () => ({
       select: () => ({ eq: () => ({ single: async () => ({ data: null, error: null }) }) }),
