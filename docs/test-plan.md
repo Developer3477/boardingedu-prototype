@@ -1,8 +1,9 @@
 # Test plan and results
 
 Two rules govern this document: it lists **what was actually run**, and it says plainly what was
-**not** run and why. A green number below means the command ran and passed in the author's sandbox on
-the date of the last commit.
+**not** run and why. A green number below means the run happened and passed — in the author's sandbox,
+in CI, or against the hosted project, whichever the table says; it is never carried over from an
+earlier commit without saying so.
 
 ## 1. How to run everything
 
@@ -29,8 +30,9 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Static deep links | Vercel-style static server over `dist/` | `/`, `/schools`, `/schools/<slug>`, `/compare`, `/about` → 200 with their own `<title>`; `/signin`, `/app/parent` → the app shell; unknown path → `404.html` with status 404 |
 | Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; `sitemap.xml` carries the canonical origin; noindex on the mirror |
 | Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
-| Hosted database | SQL against `kejgfsfqkpxdpavfwuvv` | 11 seeded schools, 22 policies, 22 triggers, 20 functions; four demo accounts with roles; auth, db and REST reported healthy |
-| Playwright smoke tests | CI run `53268769732`, job "Playwright smoke tests" | **Passed on both projects** (Desktop Chrome and Pixel 7) after four fixes — see §5 |
+| Hosted database, schema | SQL against `kejgfsfqkpxdpavfwuvv` | All six migrations applied; 11 seeded schools, 22 policies, 22 triggers, 20 functions; four demo accounts with roles; auth, db and REST reported healthy |
+| Hosted database, row-level security | SQL impersonating each role on `kejgfsfqkpxdpavfwuvv` | **14 checks, all as intended** — see §6 |
+| Playwright smoke tests | CI run `53269128299` on `main`, job "Playwright smoke tests" | **Passed on both projects** (Desktop Chrome and Pixel 7); CI and Deploy for that merge both green |
 
 `@electric-sql/pglite` is now a declared devDependency. It used to be an on-demand install, which meant
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
@@ -62,7 +64,7 @@ deactivated agent's `list_enquiries()` returns nothing.
 | Not run | Reason | What it means for you |
 | --- | --- | --- |
 | Playwright **locally** | The sandbox still cannot download browsers (`npx playwright install chromium` fails) | It runs in CI on every pull request and push to `main`; that is where the green result comes from |
-| Sign-in and dashboard clicks in a browser | No browser in the sandbox | The hosted project is provisioned and its schema, seed and accounts were verified by SQL; the four demo accounts and the redirect URLs are set. What is missing is a human clicking through `/signin` → `/app/*` |
+| Sign-in and dashboard clicks in a browser | No browser in the sandbox | The database the UI calls is verified against the hosted project, role by role (§6), and the redirect URLs are set. What is missing is a human typing the demo password into `/signin` and clicking through `/app/*` |
 | Vercel rewrites for signed-in routes | Only HTTP GETs were checked | `/signin` and `/app/parent` return the app shell on the live domain; a real session has not been driven through it |
 | Lighthouse / axe audits | No browser | Colour contrast and focus states were checked by hand; treat an automated audit as pending |
 
@@ -87,7 +89,50 @@ never actually empty.
 
 Nothing above is described as passing anywhere in this repository.
 
-## 5. Manual checks performed
+## 6. What the hosted database actually enforced
+
+The rule set was already verified in `pglite` (79 rules). This is the other half: the same policies
+running on the hosted project, `kejgfsfqkpxdpavfwuvv`, after `0001`–`0006` were applied.
+
+**Method.** Each statement ran in one transaction that first set
+`request.jwt.claims = {"sub": "<that user>", "role": "authenticated"}` and then
+`set role authenticated` — which is what PostgREST presents to the database for a signed-in request.
+The role, the grants and the policies are therefore the real ones. This is **not** the same as driving
+the browser: it exercises the database the UI calls, not the UI.
+
+| Actor | Attempt | Result on the hosted project |
+| --- | --- | --- |
+| Parent | Insert an enquiry for their own id | Accepted, returned `status = new` |
+| Parent | Insert an enquiry with somebody else's `parent_id` | Rejected: `42501 new row violates row-level security policy` |
+| Parent | `update enquiries set status = 'offer'` | Rejected: `42501 permission denied for table enquiries` — there is no `UPDATE` grant at all |
+| Parent | Read `enquiries`, `profiles`, `enquiry_events` | 2 enquiries (own), 1 profile (own), **0** events |
+| Parent | Call `list_active_agents()` | Rejected: `42501 Only school staff or an administrator can…` |
+| School staff | Read `enquiries` | **1** — the row for `kaveri-valley-international-school`; the other school's row is invisible |
+| School staff | `assign_enquiry()` on the other school's row | Rejected: `42501 Enquiry not found, or you do not have access to it.` |
+| School staff | `assign_enquiry()` on their own row | Accepted; wrote an `assigned` event naming the agent |
+| School staff | Insert an event claiming `kind = 'status'`, `to_status = 'offer'`, `actor_role = 'admin'` | Rejected: `42501 permission denied for table enquiry_events` — only `(enquiry_id, note)` are granted |
+| School staff | Insert a plain note | Accepted; the trigger stamped `kind = note`, `actor_role = school`, status columns `null` |
+| School staff | `set_enquiry_status('contacted')` | Accepted; status became `contacted`, 3 events in the thread |
+| Parent | Re-read the same enquiry | Timeline shows `assigned, status` only — the internal note is **absent**, the status is visible |
+| Agent (assigned, active) | Read | 1 enquiry, events `assigned, note, status` |
+| Agent (while `agent_profiles.active = false`) | Read | **0** enquiries, 0 events; set back to `active = true` afterwards |
+| Admin | Read | 2 enquiries, 4 profiles, 11 schools |
+| Anonymous | Read `enquiries` | `42501 permission denied`; `has_table_privilege('anon', …) = false` |
+| Anonymous | Read `schools` | 11 — the public read model the mirror uses |
+
+The grants themselves are worth recording, because they explain several of the refusals above:
+`authenticated` holds table-level `SELECT` on `enquiries`, `enquiry_events` and `profiles`, and every
+`INSERT` is granted column by column — `enquiries`: `school_id`, `parent_id`, `student_name`,
+`student_grade`, `message`, `contact_email`, `contact_phone`; `enquiry_events`: `enquiry_id`, `note`;
+`profiles`: `UPDATE` on `full_name`, `phone`, `city`. A client cannot name a column it was not granted,
+so the forged-status attempt fails before any trigger sees it.
+
+**Two demo enquiries now exist in that database**, created by the parent in the run above and left in
+place so the school, agent and admin boards are not empty:
+`a1ea472a-4bdb-4264-b225-d5c77df4477c` (contacted, assigned to Demo Agent, one internal note) and
+`8ae17517-918f-4234-add6-61b910d37b2c` (new, unassigned). They are demo data, like the schools.
+
+## 7. Manual checks performed
 
 1. **Public site with no Supabase configuration** — `vitest` covers it (`Accounts.test.tsx`), and the
    production build starts with no environment variables at all.
@@ -102,19 +147,19 @@ Nothing above is described as passing anywhere in this repository.
    `prefers-reduced-motion: reduce` is set (asserted in tests); the journey story renders as a plain
    list.
 
-## 6. Security checks
+## 8. Security checks
 
 | Check | Where |
 | --- | --- |
 | No `service_role` key in the repository or the browser bundle | `grep -r service_role` returns only documentation warnings |
 | Only `VITE_SUPABASE_URL` and the anon key are read by the client | `src/lib/supabase.ts` |
 | Nobody can change their own role | 0002 trigger, asserted in the verifier |
-| A parent cannot read staff notes | 0004 policy + verifier |
-| A deactivated agent sees nothing | 0005 policy + verifier |
-| Anonymous users cannot call the read models | 0006 `revoke` + verifier |
+| A parent cannot read staff notes | 0004 policy + verifier; also checked against the hosted project (§6) |
+| A deactivated agent sees nothing | 0005 policy + verifier; also checked against the hosted project (§6) |
+| Anonymous users cannot call the read models | 0006 `revoke` + verifier, and no `SELECT` grant on `enquiries` at all on the hosted project (§6) |
 | Demo pages cannot be indexed as real schools | Every page labelled; `robots.txt` disallows app routes; pages mirror is `noindex` |
 
-## 7. Definition of done used for each phase
+## 9. Definition of done used for each phase
 
 A phase is finished when: `tsc` is clean, `vitest` is green, `verify:migrations` is green (if SQL
 changed), `npm run build` succeeds, the changed routes were opened and used by hand, and the README

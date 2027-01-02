@@ -8,6 +8,14 @@ project.
 The project is `kejgfsfqkpxdpavfwuvv` (region `ap-south-1`). The frontend only
 ever holds the project URL and the publishable (anon) key.
 
+**Current state of that project:** all six migrations are applied, 11 schools are
+seeded, the four demo accounts exist with their roles, and 22 policies are in
+place. The access rules were then exercised against it, role by role, with the
+results in [`../docs/test-plan.md`](../docs/test-plan.md) §6. Two demo enquiries
+exist there from that run — they belong to `demo.parent@example.com` and are what
+the school, agent and admin boards show on an empty database. Everything below is
+still the procedure to reproduce it from scratch.
+
 ---
 
 ## 1. Run the migrations, in this order

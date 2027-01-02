@@ -76,7 +76,8 @@ listed in `docs/deployment.md` §4, then re-check `dist/sitemap.xml`.
   not pointing at the favicon.
 - **Structured data is deliberately minimal** (one `WebSite` record). Do not add
   `EducationalOrganization` markup for fictional schools.
-- **Playwright is unverified in this environment.** Run it locally before claiming it passes.
+- **Playwright only runs in CI.** The build sandbox cannot download browsers, so a green e2e
+  claim must come from a GitHub Actions run, not from a local one.
 - **The demo dataset is code.** Changing a fee in `schools.ts` changes the site; the database seed has
   to be regenerated separately.
 

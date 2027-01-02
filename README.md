@@ -4,7 +4,7 @@ A boarding-school discovery and admissions prototype, built as a Web Developer i
 **Working name only** — not an official BoardingEdu product, and not affiliated with, endorsed by, or
 connected to BoardingEdu or any school mentioned here.
 
-- **Canonical site:** Vercel (indexed, real rewrites)
+- **Canonical site:** https://boardingedu-prototype-five.vercel.app/ (Vercel, indexed, real rewrites)
 - **Mirror:** https://developer3477.github.io/boardingedu-prototype/ (noindex, kept live as a backup)
 - **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
   [test plan](./docs/test-plan.md) · [deployment](./docs/deployment.md) ·
@@ -70,16 +70,14 @@ this report) is what you are reading. What has *not* been verified is listed, wi
 
 Stated plainly, because a prototype that pretends otherwise is useless:
 
-- **The SQL has not been run against the hosted Supabase project by me.** It is verified in `pglite`
-  (an in-process Postgres, 79 rules, all passing), which is a close imitation, not Supabase. You run
-  `0001`–`0006` in the SQL editor and then the demo accounts work.
-- **Live sign-in and dashboard flows over the network** were not exercised from the build sandbox
-  (no network path to the Supabase project). Every screen is written against the verified rule set.
-- **The Playwright suite is written but has never been executed** — the sandbox could not download
-  browsers. `npx playwright install && npm run test:e2e` runs it locally; `docs/workflows/ci.yml`
-  runs it on GitHub Actions once you paste it in.
-- **The Vercel deployment has not been performed.** `vercel.json` is ready and the rewrites are
-  explicit; `docs/deployment.md` §5 lists what to check on the first deploy.
+- **No browser session has been driven through `/signin` → `/app/*`.** The build sandbox has no
+  browser and no route to Supabase, so the UI half of the signed-in flow is unproven. The database
+  half is not: `0001`–`0006` are applied to the hosted project, and the policies were exercised
+  there by impersonating each role (see [test plan](./docs/test-plan.md) §6). What is left is
+  somebody typing the demo password into the real form.
+- **Playwright runs in CI, not on this machine.** The sandbox cannot download browsers
+  (`npx playwright install chromium` fails), so every e2e result quoted here comes from the GitHub
+  Actions job — currently green on both projects, Desktop Chrome and Pixel 7.
 - **No `og:image`** — there is no designed social image yet, and pointing at the favicon would be
   dishonest.
 - **Not audited with a real screen reader or Lighthouse.** Contrast and focus were checked by hand.
@@ -182,7 +180,7 @@ src/
   prerender/        eager route list used by the prerenderer
 supabase/migrations 0001 → 0006
 scripts/            prerender, mirror noindex, migration verifier, school seed
-e2e/                Playwright specs (written, not run here)
+e2e/                Playwright specs (run in CI, both viewports)
 docs/               requirements, design, test plan, deployment, maintenance, workflow copies
 ```
 
@@ -200,11 +198,14 @@ build variables:
 `VITE_SITE_ORIGIN` must be the canonical origin on both builds, because it is written into the
 canonical tags and the sitemap.
 
-**Workflow files:** the CI workflow is at [`docs/workflows/ci.yml`](./docs/workflows/ci.yml) and the
-updated Pages deploy workflow at [`docs/workflows/deploy.yml`](./docs/workflows/deploy.yml). Copy them
-into `.github/workflows/` — the token used to push these branches is not permitted to modify workflow
-files, so they cannot be applied from here. Note that the stray `.github/workflo.github/` directory on
-`main` can be deleted while you are in there; it is a misnamed leftover and does nothing.
+**Live now:** https://boardingedu-prototype-five.vercel.app/ is serving `main`, and
+https://developer3477.github.io/boardingedu-prototype/ is the noindex mirror of the same commit.
+
+**Workflow files:** both are running in the repository — [`ci.yml`](./docs/workflows/ci.yml) (typecheck,
+159 tests, 79 SQL rules, build, then Playwright on a desktop and a phone viewport) and
+[`deploy.yml`](./docs/workflows/deploy.yml) (Pages build and deploy). The copies under `docs/workflows/`
+are kept in step with the live files, minus their header comment; the CI and Deploy runs for the last
+merge into `main` both passed.
 
 Auth redirect URLs must be updated in Supabase for path routing; the full list is in
 [`docs/deployment.md`](./docs/deployment.md) §4. In short: `https://<canonical>/reset-password` and
