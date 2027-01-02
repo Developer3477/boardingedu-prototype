@@ -13,7 +13,8 @@ Not affiliated with, endorsed by or connected to any school, school group or age
 - **Mirror:** https://developer3477.github.io/boardingedu-prototype/ (noindex, kept live as a backup)
 - **Docs:** [requirements](./docs/requirements.md) · [design](./docs/design.md) ·
   [brand](./docs/brand.md) · [images](./docs/images.md) · [test plan](./docs/test-plan.md) ·
-  [mobile audit](./docs/mobile-audit.md) · [deployment](./docs/deployment.md) ·
+  [mobile audit](./docs/mobile-audit.md) · [hyper-dynamic layer](./docs/hyper-dynamic.md) ·
+  [deployment](./docs/deployment.md) ·
   [maintenance](./docs/maintenance.md) · [phase plan](./PLAN.md)
 
 > **All school data in this repository is fictional.** Names, cities, fees, dates and facilities were
