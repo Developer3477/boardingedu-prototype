@@ -30,6 +30,7 @@ commit that carries this file. Nothing in this table is carried over from an ear
 | Prerender output | `grep` on `dist/**/index.html` | Unique title, description and canonical per page; `sitemap.xml` carries the canonical origin; noindex on the mirror |
 | Live deployment | `fetch` of the production URLs | `https://boardingedu-prototype-five.vercel.app/` and `/schools/kaveri-valley-international-school` return their prerendered titles; `/signin` returns the shell; `sitemap.xml` lists 16 URLs on that origin |
 | Hosted database | SQL against `kejgfsfqkpxdpavfwuvv` | 11 seeded schools, 22 policies, 22 triggers, 20 functions; four demo accounts with roles; auth, db and REST reported healthy |
+| Playwright smoke tests | CI run `53268769732`, job "Playwright smoke tests" | **Passed on both projects** (Desktop Chrome and Pixel 7) after four fixes — see §5 |
 
 `@electric-sql/pglite` is now a declared devDependency. It used to be an on-demand install, which meant
 `npm ci && npm run verify:migrations` failed in CI with `ERR_MODULE_NOT_FOUND` — the workflow ran a
@@ -60,10 +61,29 @@ deactivated agent's `list_enquiries()` returns nothing.
 
 | Not run | Reason | What it means for you |
 | --- | --- | --- |
-| Playwright specs (`e2e/public.spec.ts`) | The sandbox could not download browsers (the Playwright CDN is not reachable from it) | The specs are written and configured. Run `npx playwright install && npm run test:e2e` locally or let CI run them |
+| Playwright **locally** | The sandbox still cannot download browsers (`npx playwright install chromium` fails) | It runs in CI on every pull request and push to `main`; that is where the green result comes from |
 | Sign-in and dashboard clicks in a browser | No browser in the sandbox | The hosted project is provisioned and its schema, seed and accounts were verified by SQL; the four demo accounts and the redirect URLs are set. What is missing is a human clicking through `/signin` → `/app/*` |
 | Vercel rewrites for signed-in routes | Only HTTP GETs were checked | `/signin` and `/app/parent` return the app shell on the live domain; a real session has not been driven through it |
 | Lighthouse / axe audits | No browser | Colour contrast and focus states were checked by hand; treat an automated audit as pending |
+
+## 5. What the first real Playwright run caught
+
+The suite existed for two phases before it executed. The first CI run
+(`53268459933`) failed with four distinct faults, read from the check-run
+annotations because the job log and the HTML report were unreachable from the
+build sandbox:
+
+| Fault | Symptom | Fix |
+| --- | --- | --- |
+| Phone layout, not just phone width | The filter spec checked a filter checkbox on a 412px viewport, where filters live behind a Radix dialog (`hidden lg:block` vs `lg:hidden`) | Open the Filters button first (`filterCheckbox` helper) |
+| Radix checkbox and `locator.check()` | `Clicking the checkbox did not change its state` — the URL and results did change; Playwright's poll was reading a replaced DOM node | Assert the address bar (the behaviour under test) and keep a jsdom assertion that the tick follows the URL |
+| Copy-pasted heading text | Not-found screen says "That page does not exist"; the spec looked for "not found" | Widen the pattern |
+| The suite runs without a backend | The enquiry screen honestly says accounts are off; the spec demanded an enquiry heading | Accept either state; reject a blank page |
+
+Two smaller ones went with them: `evaluateAll` does not auto-wait, so the compare
+spec collected zero slugs from a client-rendered list; and the "fresh profile"
+used a second page in the same context, which shares `localStorage`, so it was
+never actually empty.
 
 Nothing above is described as passing anywhere in this repository.
 
