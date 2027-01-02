@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useSpring } from 'motion/react'
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 import { FINE_POINTER_QUERY, useMediaQuery } from '@/lib/useMediaQuery'
 
 /**
@@ -29,7 +29,7 @@ export function TiltCard({
   maxTilt?: number
   spotlight?: boolean
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const finePointer = useMediaQuery(FINE_POINTER_QUERY)
   const ref = useRef<HTMLDivElement>(null)
 

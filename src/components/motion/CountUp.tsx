@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 /**
  * A number that counts up once, when it first scrolls into view.
@@ -24,7 +24,7 @@ export function CountUp({
   suffix?: string
   className?: string
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const ref = useRef<HTMLSpanElement>(null)
   const [shown, setShown] = useState(value)
   const started = useRef(false)

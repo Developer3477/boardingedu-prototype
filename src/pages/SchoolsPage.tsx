@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FilterPanel } from '@/components/FilterPanel'
 import { SchoolCard } from '@/components/SchoolCard'
+import { useFlipGrid } from '@/lib/motion/useFlip'
 import { EmptyState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -115,6 +116,10 @@ export function SchoolsPage() {
     () => sortSchools(filterSchools(SCHOOLS, filters), sort),
     [filters, sort],
   )
+  // Filters rewrite the URL and the list with it. FLIP keeps the surviving cards
+  // connected to where they were, so a filter change reads as movement rather
+  // than a page that blinked.
+  const resultsRef = useFlipGrid(results.map((school) => school.slug))
   const activeCount = countActiveFilters(filters)
   const chips = buildChips(filters)
   const activeGroups = useMemo(() => activeFilterGroups(filters), [filters])
@@ -300,9 +305,12 @@ export function SchoolsPage() {
                 }
               />
             ) : (
-              <ul className="mt-6 grid list-none gap-5 sm:grid-cols-2">
+              <ul
+                ref={resultsRef as unknown as React.RefObject<HTMLUListElement>}
+                className="mt-6 grid list-none gap-5 sm:grid-cols-2"
+              >
                 {results.map((school) => (
-                  <li key={school.slug} className="h-full">
+                  <li key={school.slug} data-flip-key={school.slug} className="h-full">
                     <SchoolCard school={school} className="h-full" />
                   </li>
                 ))}

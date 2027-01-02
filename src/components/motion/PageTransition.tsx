@@ -1,7 +1,7 @@
 import { motion, useScroll, useSpring } from 'motion/react'
 import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 /**
  * Page transitions, kept to the one thing that cannot annoy anybody: the new
@@ -16,7 +16,7 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
 
   if (reduceMotion) return <>{children}</>
 
@@ -38,7 +38,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
  * removed entirely under reduced motion rather than animated at zero duration.
  */
 export function ScrollProgress() {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 140,

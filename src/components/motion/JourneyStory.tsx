@@ -2,7 +2,7 @@ import { motion, useScroll, useSpring } from 'motion/react'
 import { useRef } from 'react'
 import { HorizontalRail } from '@/components/motion/HorizontalRail'
 import { JOURNEY_STEPS } from '@/components/motion/journeySteps'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 import { WIDE_QUERY, useMediaQuery } from '@/lib/useMediaQuery'
 
 /**
@@ -19,7 +19,7 @@ import { WIDE_QUERY, useMediaQuery } from '@/lib/useMediaQuery'
  * the animation: the copy is identical in both.
  */
 export function JourneyStory() {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const wide = useMediaQuery(WIDE_QUERY)
 
   if (wide && !reduceMotion) return <HorizontalRail />
@@ -27,7 +27,7 @@ export function JourneyStory() {
 }
 
 function VerticalJourney() {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   // whileInView needs IntersectionObserver; without it (an old browser, a test
   // DOM) the story renders as a plain list rather than crashing the page.
   const canObserve = typeof window !== 'undefined' && 'IntersectionObserver' in window

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 const SESSION_KEY = 'boardingedu-one:opening-shown:v1'
 
@@ -40,7 +40,7 @@ function rememberShown() {
  *   * if it is dismissed, the page behind it is already fully rendered.
  */
 export function OpeningSequence() {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const [phase, setPhase] = useState<'hidden' | 'playing' | 'done'>('hidden')
 
   useEffect(() => {

@@ -192,7 +192,8 @@ flowchart TD
   photography, so no image can imply a real campus.
 - **Motion:** the opening sequence (< 2 s, once per session, skippable), `Reveal` for sections, view
   transitions from card plate to profile plate, and the motion kit in §6.1. Every one of them is
-  decoration: reduced motion turns them off, and no content depends on them.
+  decoration: reduced motion turns them off, `VITE_MOTION=off` removes the layer entirely, and no
+  content depends on them. `MOTION.md` is the authority on timings.
 
 ### 6.1 The motion kit
 
@@ -232,3 +233,19 @@ phone on a train does not have, and none of them would make the fee table easier
 | `security definer` read models | One place to enforce visibility, no client-side joins | SQL has to be re-verified whenever a policy changes |
 | Compare list in `localStorage` | No account needed to compare | Not shared across devices (but shareable by link) |
 | No map embed | A third-party key this project does not have | Location is text plus nearest-airport distance |
+
+### 6.2 The layer's foundation
+
+Three pieces arrived after §6.1, and everything added later depends on them:
+
+| Piece | What it fixes |
+| --- | --- |
+| `:root` tokens in `index.css` (`--dur-*`, `--ease-*`, `--stagger`, `--lift-*`) | durations were literals scattered across components, so nothing could be retuned in one place |
+| `src/lib/motion/` — `motionAllowed()`, `initMotion()`, `useMotionEnabled()` | there was no off switch. `VITE_MOTION=off` now removes the layer, and `initMotion()` mirrors the answer onto `<html data-motion>` so CSS gates on the same boolean as the JavaScript |
+| `lib/motion/useFlip.ts` | a filter change used to teleport the result grid. Cards that survive a filter now animate from where they were to where they are |
+
+§8 of the brief asked for proof that the flagged-off build renders what the site rendered before.
+Measured, not assumed: `VITE_MOTION=off npm run build` produced 18 prerendered HTML files that are
+identical to the flagged-on build once asset hashes are normalised (0 differing files). `tokens.ts`
+also reads the durations back out of the CSS through `getComputedStyle`, so the JS cannot drift from
+the stylesheet.

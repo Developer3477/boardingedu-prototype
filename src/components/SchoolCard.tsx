@@ -5,14 +5,14 @@ import { CompareToggle } from '@/components/CompareToggle'
 import { Motif } from '@/components/Motif'
 import { Badge } from '@/components/ui/badge'
 import { formatClassRange, formatFeeRange } from '@/lib/format'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 import { isPlainLeftClick, plateTransitionName, withViewTransition } from '@/lib/viewTransition'
 import { cn } from '@/lib/utils'
 import type { School } from '@/types/school'
 
 export function SchoolCard({ school, className }: { school: School; className?: string }) {
   const navigate = useNavigate()
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const href = `/schools/${school.slug}`
 
   /**

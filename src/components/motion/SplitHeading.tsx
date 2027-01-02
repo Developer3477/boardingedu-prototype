@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 export interface HeadingPart {
   text: string
@@ -45,7 +45,7 @@ export function SplitHeading({
   delay?: number
   stagger?: number
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const words = useMemo(
     () =>
       parts.flatMap((part) =>

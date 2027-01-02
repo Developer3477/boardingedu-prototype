@@ -1,7 +1,7 @@
 import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { useMotionEnabled } from '@/lib/motion'
 
 /**
  * Scroll-linked parallax: the child drifts against the page by `distance` pixels
@@ -24,7 +24,7 @@ export function Parallax({
   distance?: number
   className?: string
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const ref = useRef<HTMLDivElement>(null)
 
   const clamped = Math.max(-80, Math.min(80, distance))
@@ -59,7 +59,7 @@ export function ParallaxDecor({
   distance?: number
   className?: string
 }) {
-  const reduceMotion = usePrefersReducedMotion()
+  const reduceMotion = !useMotionEnabled()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: ref,
