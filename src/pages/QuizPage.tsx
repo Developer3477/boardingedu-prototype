@@ -118,10 +118,10 @@ export function QuizPage() {
                     aria-pressed={answers.boarding === option}
                     onClick={() => update({ boarding: option === 'either' ? 'either' : (option as BoardingType) })}
                     className={cn(
-                      'rounded-sm border px-3 py-1.5 text-sm transition-colors',
+                      'rounded-xl border px-3 py-1.5 text-sm transition-transform duration-150 ease-out active:scale-[0.96]',
                       answers.boarding === option
                         ? 'border-navy bg-navy text-ivory'
-                        : 'border-sand-deep bg-white text-navy hover:border-navy/50',
+                        : 'clay-surface border-sand text-navy hover:-translate-y-0.5',
                     )}
                   >
                     {option === 'either' ? 'Either' : option}

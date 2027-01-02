@@ -20,7 +20,7 @@ export function CompareBar() {
       aria-live="polite"
       className={
         visible
-          ? 'fixed inset-x-0 bottom-0 z-30 border-t border-sand bg-ivory shadow-[0_-8px_24px_-16px_rgba(20,43,69,0.35)]'
+          ? 'glass-surface fixed inset-x-0 bottom-0 z-30 rounded-none border-t border-sand shadow-[0_-8px_24px_-16px_rgba(20,43,69,0.35)]'
           : 'sr-only'
       }
     >
